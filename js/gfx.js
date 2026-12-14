@@ -9,7 +9,8 @@ IB.CAMW=480;IB.CAMH=336;
    адмінки 4x2/4x3, заводи 4x3 — усі значно вищі за героя, як у Zombie City HD */
 IB.BLD_H={khrus:88,khrus2:90,panel9:210,panel9b:210,hist2:72,hist2b:74,hist2c:76,hist3:82,admin3:126,admin4:190,shop1:64,shop2:66,factory:92,factory2:112,garage:44,khrus_dmg:86,panel9_dmg:196,hist_ruin:48,dacha1:80,dacha2:74,dacha3:86,
   panel_c1:224,panel_c2:232,panel_c3:248,tower_g:264,fnmarket:92,vill1:92,vill2:78,
-  /* батч 16: райони області */ wood1:64,wood2:60,cottage_b:88,panel_b1:168,panel_b2:184,panel_v1:176};
+  /* батч 16: райони області */ wood1:64,wood2:60,cottage_b:88,panel_b1:168,panel_b2:184,panel_v1:176,
+  /* БАТЧ 20: нові PNG-будівлі */ moderna:180,buscenter:110,stalin:96,attic:76,clinic:88};
 
 IB.GFX=(function(){
   const P=IB.PAL,M=IB.M;

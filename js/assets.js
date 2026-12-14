@@ -10,6 +10,9 @@ IB.ASSETS = (function(){
     /* батч 15 (PNG-рендери; батч-14 категорії процедурні — без PNG) */
     retroA: 1, retroB: 1, retroC: 1, retroD: 1, retroE: 1,
     towerb1: 2, towerb2: 2, bhouse1: 1, bhouse2: 2,
+    /* БАТЧ 20: нові PNG-будівлі (модерн-башти, бізнес-центр, сталінка,
+       мансардний будинок, поліклініка) — рендери assets/bld_*.png */
+    moderna: 2, buscenter: 2, stalin: 2, attic: 2, clinic: 2,
   };
   const PROPS = ['tree_o','tree_o2','pine','dumpster','traff','lamp','lamp_b','barr','cone',
                  'crate','crate2','crate3','chimney','tank','fence','bush','antenna',
