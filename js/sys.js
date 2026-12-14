@@ -1,7 +1,7 @@
 /* IBONARIUM KYIV — sys.js: виживання, місії, радіо, схованки, крафт, збереження */
 IB.DAY_LEN=360;           /* сек на добу */
 IB.G={mode:'boot',t:8,day:1,mi:0,mdone:[],flags:{},stash:{},visited:{},deaths:0,evT:90,
-      spawn:{x:31.5,y:31.5},search:null,slot:0,ending:false,
+      spawn:{x:663,y:223},search:null,slot:0,ending:false,
       stats:{att:0,saved:0},            /* статики: атак пережито / людей врятовано */
       shah:{t:300,phase:null,s1:false,sirT:0,spawnN:0,count:0,targets:[],tip:false,offT:0},
       survT:75,atBase:false};
@@ -99,8 +99,8 @@ IB.MISSIONS=[
   reward:{},
   final:true},
 ];
-/* БАТЧ 17: координати місій задані у старому ядрі 440x520 — зсуваємо на нову карту (+300, +80) */
-for(const m of IB.MISSIONS){m.x+=300;m.y+=80;if(m.x2!==undefined){m.x2+=300;m.y2+=80;}}
+/* БАТЧ 17: зсув (+300,+80); БАТЧ 22 «КИЇВ ×2»: карта подвоєна — координати ×2 */
+for(const m of IB.MISSIONS){m.x=(m.x+300)*2;m.y=(m.y+80)*2;m.r=(m.r||2)*2;if(m.x2!==undefined){m.x2=(m.x2+300)*2;m.y2=(m.y2+80)*2;}}
 
 
 /* ---------- ЛУТ ---------- */
@@ -391,7 +391,7 @@ IB.SYS={
     G.survT=IB.rnd(70,110);G.atBase=false;
     IB.clearMissionAreas();
     IB.MAIL&&IB.MAIL.spawn&&IB.MAIL.spawn();   /* квест «НЕДОСТАВЛЕНІ»: конверти по районах */
-    const sp=IB.snapFree(331.5,111.5);   /* двір на Оболоні: батч 16 +60,+80; батч 17 +240 */   /* двір на Оболоні (батч 16: контент зсунутий на +60,+80) */
+    const sp=IB.snapFree(663,223);   /* двір на Оболоні — БАТЧ 22: ((31.5+300)*2, (31.5+80)*2... ×2 від старих координат */
     G.spawn={x:sp.x,y:sp.y};
     IB.PL.x=sp.x;IB.PL.y=sp.y;
     G.visited[0]=true;

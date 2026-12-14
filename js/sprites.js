@@ -1154,6 +1154,131 @@ IB.SPR = (function(){
     roofStuff(g,f,571);
   });
 
+  /* ================================================================
+     БАТЧ 22 «КИЇВ ×2»: НОВІ БУДІВЛІ НА КОЖЕН РАЙОН (процедурні фолбеки —
+     поверх них накладаються PNG-рендери assets/bld_<cat>_<i>.png)
+     ================================================================ */
+  cat('obol_tower',6,6,300,(g,f)=>{
+    catShell(g,f,'#6a7e9c','#c8d4e4','#9ab0cc');
+    const faces=[[f.Wc[0],f.Wc[1]-f.hpx,f.wT*16,0],[f.S[0],f.S[1]-f.hpx,f.dT*16,1]];
+    for(const[x0,y0,len,fi]of faces){
+      catWin(g,x0,y0,len,f.hpx,6,16,601+fi*5,{skip:0.10,lit:0.11});
+      for(let yy=18;yy<f.hpx;yy+=36)para(g,x0,y0+yy,len,0.5,2,'#d8e2ee');
+      IB.speck(g,x0,y0,len,f.hpx,P.ash2,14,611+fi);
+    }
+    roofStuff(g,f,621);
+  });
+  cat('podil_merch',5,3,88,(g,f)=>{
+    catShell(g,f,'#8a6a3c','#e0d0a8','#c0aa7c');
+    catWin(g,f.Wc[0],f.Wc[1]-f.hpx,f.wT*16,f.hpx-34,5,2,631,{skip:0.14,lit:0.15,frame:'#4e7a52'});
+    for(let k=0;k<4;k++){
+      const ex=f.Wc[0]+8+k*26,ey=f.Wc[1]+f.hpx-26+0.5*(ex-f.Wc[0]);
+      IB.P(g,ex,ey,16,22,'#2a3e5c');IB.P(g,ex-2,ey-4,20,5,'#3e7848');
+    }
+    IB.P(g,f.Wc[0]+4,f.Wc[1]+f.hpx-34,f.wT*16-8,5,P.rd2);
+    roofStuff(g,f,641);
+  });
+  cat('old_manor',7,3,136,(g,f)=>{
+    catShell(g,f,'#7c5a34','#e8d8b0','#c8b484');
+    catWin(g,f.Wc[0],f.Wc[1]-f.hpx+40,f.wT*16,f.hpx-44,6,3,651,{skip:0.12,lit:0.13,frame:'#f0ead8'});
+    for(let r=0;r<3;r++){const yy=f.Wc[1]-f.hpx+40+6+r*((f.hpx-50)/3);
+      IB.P(g,f.Wc[0],yy,f.wT*16,2,'#f0ead8');}
+    IB.PA(g,[[f.Wc[0]+f.wT*8,f.Wc[1]-f.hpx-14],[f.Wc[0]+f.wT*8+22,f.Wc[1]-f.hpx-3],[f.Wc[0]+f.wT*8+44,f.Wc[1]-f.hpx-14]],P.r2);
+    roofStuff(g,f,661);
+  });
+  cat('khres_grand',8,5,246,(g,f)=>{
+    catShell(g,f,'#6a6048','#d8c8a0','#b0a078');
+    const x0=f.Wc[0],y0=f.Wc[1]-f.hpx;
+    catWin(g,x0,y0,f.wT*16,f.hpx,7,7,671,{skip:0.10,lit:0.10,frame:'#f0ead8'});
+    for(let k=0;k<8;k++){
+      const fx=x0+10+k*((f.wT*16-20)/7),fy=y0+0.5*(fx-x0)+4;
+      IB.P(g,fx-2,fy,4,f.hpx-40,'#e8dcc0');
+    }
+    const bx=x0+f.wT*8;
+    IB.P(g,bx-10,y0-34,20,44,'#d8c8a0');
+    IB.PA(g,[[bx-2,y0-58],[bx+2,y0-58],[bx+2,y0-40],[bx-2,y0-40]],P.rd2);
+    IB.O(g,bx,y0-62,3,3,P.y4);
+    IB.P(g,x0,y0+4,f.wT*16,4,'#f0ead8');
+    roofStuff(g,f,681);
+  });
+  cat('pech_villa',5,3,118,(g,f)=>{
+    catShell(g,f,'#4e4a46','#b8705c','#9c5844');
+    catWin(g,f.Wc[0],f.Wc[1]-f.hpx+34,f.wT*16,f.hpx-38,5,2,691,{skip:0.12,lit:0.16,frame:'#f0e8d8'});
+    IB.P(g,f.Wc[0],f.Wc[1]-f.hpx+34,5,f.hpx-34,'#f0e8d8');
+    IB.PA(g,[[f.Wc[0]+f.wT*8-9,f.Wc[1]+f.hpx-34],[f.Wc[0]+f.wT*8,f.Wc[1]+f.hpx-31],[f.Wc[0]+f.wT*8,f.Wc[1]+f.hpx-6],[f.Wc[0]+f.wT*8-9,f.Wc[1]+f.hpx-9]],'#c8bc9c');
+    roofStuff(g,f,701);
+  });
+  cat('left_panel',6,6,260,(g,f)=>{
+    catShell(g,f,'#8a8468','#d8d0b8','#b0a888');
+    const faces=[[f.Wc[0],f.Wc[1]-f.hpx,f.wT*16,0],[f.S[0],f.S[1]-f.hpx,f.dT*16,1]];
+    for(const[x0,y0,len,fi]of faces){
+      catWin(g,x0,y0,len,f.hpx,6,12,711+fi*5,{skip:0.11,lit:0.12});
+      for(let yy=14;yy<f.hpx;yy+=30)para(g,x0,y0+yy,len,0.5,2,'#e8e2c8');
+      IB.speck(g,x0,y0,len,f.hpx,P.ash1,12,721+fi);
+    }
+    roofStuff(g,f,731);
+  });
+  cat('ind_hangar',9,5,122,(g,f)=>{
+    catShell(g,f,'#5a5e66','#8a8e96','#666a72');
+    const x0=f.Wc[0],y0=f.Wc[1]-f.hpx;
+    for(let k=0;k<f.wT*16;k+=10)IB.P(g,x0+k,y0+0.5*k,4,f.hpx,'#7e828c');
+    for(let k=0;k<2;k++){
+      const gx=x0+f.wT*12+k*40,gy=y0+f.hpx-44-0.5*(gx-x0)+8;
+      IB.PA(g,[[gx,gy+36],[gx,gy+6],[gx+24,gy-4],[gx+24,gy+30]],P.arch);
+    }
+    IB.P(g,x0+6,y0+14,f.wT*16,6,P.y3);
+    IB.P(g,f.S[0]+f.dT*8-6,f.S[1]-f.hpx+8,12,f.hpx-14,P.r2);
+    roofStuff(g,f,741);
+  });
+  cat('kpi_block',8,5,150,(g,f)=>{
+    catShell(g,f,'#5a5244','#e8e0cc','#c8bc9c');
+    const x0=f.Wc[0],y0=f.Wc[1]-f.hpx;
+    catWin(g,x0,y0,f.wT*16,f.hpx,8,5,751,{skip:0.12,lit:0.11});
+    IB.P(g,x0,y0+f.hpx-12,f.wT*16,12,P.r2);
+    IB.P(g,x0,y0,f.wT*16,6,P.r2);
+    for(let k=0;k<5;k++){
+      const fx=x0+8+k*((f.wT*16-16)/4),fy=y0+0.5*(fx-x0)+6;
+      IB.P(g,fx-2,fy,4,f.hpx-20,'#f0ead8');
+    }
+    const bx=x0+f.wT*8;
+    IB.P(g,bx-8,y0-26,16,36,'#e8e0cc');
+    IB.PA(g,[[bx-8,y0-26],[bx+8,y0-26],[bx,y0-40]],P.t3);
+    roofStuff(g,f,761);
+  });
+  cat('solom_stal',6,4,124,(g,f)=>{
+    catShell(g,f,'#5c4428','#a87850','#8a6038');
+    const faces=[[f.Wc[0],f.Wc[1]-f.hpx,f.wT*16,0],[f.S[0],f.S[1]-f.hpx,f.dT*16,1]];
+    for(const[x0,y0,len,fi]of faces){
+      catWin(g,x0,y0,len,f.hpx,6,4,771+fi*5,{skip:0.12,lit:0.13,frame:'#f0ead8'});
+      for(let yy=0;yy<f.hpx;yy+=6)IB.P(g,x0,y0+yy,len,1,'#96703e');
+    }
+    const gx=f.S[0]+f.dT*8-12,gy=f.S[1]-f.hpx+f.hpx-36;
+    IB.PA(g,[[gx,gy+36],[gx,gy+10],[gx+12,gy],[gx+24,gy+10],[gx+24,gy+36]],P.arch);
+    roofStuff(g,f,781);
+  });
+  cat('holos_tower',6,6,330,(g,f)=>{
+    catShell(g,f,'#325a70','#4e7e94','#3a6278');
+    const faces=[[f.Wc[0],f.Wc[1]-f.hpx,f.wT*16,0],[f.S[0],f.S[1]-f.hpx,f.dT*16,1]];
+    for(const[x0,y0,len,fi]of faces){
+      catWin(g,x0,y0,len,f.hpx,6,20,791+fi*5,{skip:0.04,lit:0.13,glass:'#2a3e5c'});
+      for(let yy=24;yy<f.hpx;yy+=60)para(g,x0,y0+yy,len,0.5,3,'#d4d8de');
+      IB.speck(g,x0,y0,len,f.hpx,P.ash2,10,801+fi);
+    }
+    roofStuff(g,f,811);
+  });
+  cat('troj_panel',6,6,240,(g,f)=>{
+    catShell(g,f,'#8e949c','#e0e4e8','#c0c8d0');
+    const faces=[[f.Wc[0],f.Wc[1]-f.hpx,f.wT*16,0],[f.S[0],f.S[1]-f.hpx,f.dT*16,1]];
+    for(const[x0,y0,len,fi]of faces){
+      catWin(g,x0,y0,len,f.hpx,6,14,821+fi*5,{skip:0.11,lit:0.12});
+      for(let yy=16;yy<f.hpx;yy+=28)para(g,x0,y0+yy,len,0.5,2,'#d8e4ea');
+      IB.speck(g,x0,y0,len,f.hpx,P.ash1,10,831+fi);
+    }
+    IB.P(g,f.Wc[0],f.Wc[1]-f.hpx,14,f.hpx,'#d87838');
+    IB.P(g,f.E[0]-14,f.E[1]-f.hpx+7,14,f.hpx,'#c05820');
+    roofStuff(g,f,841);
+  });
+
   /* ---- ВЕЛИКІ ДЕРЕВА (батч 14) ---- */
   function prop2(name,w,h,ax,ay,fn){const c=IB.mk(w,h);fn(c.g,ax,ay);SPR.props[name]={c,ax,ay};}
   prop2('tree_big',64,84,32,80,(g,x,y)=>{
@@ -1186,6 +1311,103 @@ IB.SPR = (function(){
     IB.O(g,x,y-26,13,9,P.g3);IB.O(g,x-7,y-31,8,6,P.g5);IB.O(g,x+7,y-30,7,6,P.g4);
     for(let i=0;i<7;i++)IB.O(g,x-9+IB.hsh(i,1,51)*18,y-30+IB.hsh(i,2,52)*10,1.6,1.6,P.rd2);
     IB.speck(g,x-12,y-36,24,14,P.g2,8,55);
+  });
+  /* ---- БАТЧ 22: НОВІ ДЕРЕВА (каштан/липа/парковий дуб/верба) + БОРДЮРИ + ПАРК ---- */
+  function crown(g,x,y,rx,ry,base,seed){
+    for(let k=0;k<7;k++){
+      const ox=(IB.hsh(k,seed,31)-0.5)*rx,oy=(IB.hsh(k,seed,32)-0.5)*ry,rr=0.45+IB.hsh(k,seed,33)*0.4;
+      IB.O(g,x+ox,y+oy,rx*rr,ry*rr,IB.shade(base,0.12*((k*7+seed)%3)-0.08));
+    }
+  }
+  prop2('tree_chestnut',76,104,38,100,(g,x,y)=>{
+    IB.P(g,x-4,y-34,8,34,P.b2);IB.P(g,x-4,y-34,3,34,P.b3);
+    IB.P(g,x-12,y-44,3,12,P.b2);IB.P(g,x+10,y-48,3,12,P.b2);
+    crown(g,x,y-62,30,26,P.g4,11);crown(g,x-10,y-74,16,13,P.g5,12);crown(g,x+11,y-72,15,12,P.g3,13);
+    for(let k=0;k<14;k++){const fx=x-24+IB.hsh(k,1,41)*48,fy=y-84+IB.hsh(k,2,42)*26;
+      IB.O(g,fx,fy,2,2,'#eef4fa');IB.P(g,fx,fy+1,1,1,P.y4);}
+    IB.speck(g,x-30,y-88,60,40,P.g1,26,43);
+  });
+  prop2('tree_lime',68,98,34,94,(g,x,y)=>{
+    IB.P(g,x-3,y-30,6,30,P.b3);
+    crown(g,x,y-52,26,24,P.g4,21);crown(g,x-8,y-66,14,11,P.g6,22);crown(g,x+9,y-63,13,10,P.g5,23);
+    IB.speck(g,x-26,y-76,52,34,P.g2,22,24);
+  });
+  prop2('tree_park',92,122,46,118,(g,x,y)=>{
+    IB.P(g,x-6,y-40,12,40,P.b2);IB.P(g,x-6,y-40,4,40,P.b3);
+    IB.P(g,x-18,y-52,4,14,P.b2);IB.P(g,x+17,y-56,4,14,P.b2);
+    crown(g,x,y-74,38,30,P.g3,31);crown(g,x-16,y-88,19,15,P.g4,32);crown(g,x+17,y-86,18,14,P.g4,33);crown(g,x,y-98,17,13,P.g5,34);
+    IB.speck(g,x-38,y-104,76,50,P.g1,34,35);
+  });
+  prop2('tree_willow',80,108,40,104,(g,x,y)=>{
+    IB.P(g,x-5,y-26,10,26,'#8a6c44');IB.P(g,x-5,y-26,3,26,'#a68754');
+    crown(g,x,y-44,30,20,P.g5,41);
+    for(let k=0;k<9;k++){
+      const bx=x-28+k*7,top=y-52+IB.M.abs(k-4)*3;
+      IB.P(g,bx,top,2,30+IB.hsh(k,7,44)*10,k%2?P.g4:P.g3);
+    }
+    IB.speck(g,x-30,y-62,60,22,P.g2,20,45);
+  });
+  prop2('kerb_h',64,22,32,18,(g,x,y)=>{
+    IB.PA(g,[[x-30,y-6],[x+30,y-6],[x+26,y],[x-26,y]],'#9aa0a8');
+    IB.P(g,x-30,y-9,60,3,'#c8ccd2');
+    for(let k=0;k<4;k++){const xx=x-24+k*14;IB.P(g,xx,y-6,1,6,'#6a7078');}
+  });
+  prop2('kerb_v',26,46,13,40,(g,x,y)=>{
+    IB.PA(g,[[x-8,y-30],[x+8,y-22],[x+8,y],[x-8,y-8]],'#9aa0a8');
+    IB.PA(g,[[x-8,y-30],[x+8,y-22],[x+9,y-25],[x-7,y-33]],'#c8ccd2');
+    for(let k=0;k<3;k++){const yy=y-26+k*9;IB.P(g,x-8,yy,16,1,'#6a7078');}
+  });
+  prop2('fence_park',68,46,34,40,(g,x,y)=>{
+    IB.P(g,x-30,y-16,60,4,'#2c3844');
+    for(let k=0;k<7;k++){const xx=x-24+k*8;IB.P(g,xx-1,y-28,2,16,'#44546a');IB.O(g,xx,y-29,2,2,'#54687e');}
+    IB.P(g,x-30,y-23,60,2,'#44546a');
+    IB.P(g,x-32,y-13,4,13,'#1e2830');IB.P(g,x+28,y-13,4,13,'#1e2830');
+  });
+  prop2('park_gate',116,92,58,86,(g,x,y)=>{
+    for(const sx of[x-44,x+44]){
+      IB.P(g,sx-9,y-62,18,62,P.r2);IB.P(g,sx-9,y-62,5,62,P.r3);
+      for(let yy=y-58;yy<y;yy+=7)IB.P(g,sx-9,yy,18,1,'#8a4028');
+      IB.P(g,sx-11,y-68,22,6,P.t2);
+    }
+    g.strokeStyle='#44546a';g.lineWidth=3;
+    g.beginPath();g.arc(x,y-62,46,IB.M.PI,0);g.stroke();
+    g.strokeStyle='#2c3844';g.lineWidth=2;
+    g.beginPath();g.arc(x,y-62,38,IB.M.PI,0);g.stroke();
+    IB.P(g,x-30,y-54,60,20,'#1c3a1e');IB.P(g,x-28,y-52,56,16,P.g4);
+    IB.P(g,x-31,y-57,62,3,P.t2);IB.P(g,x-31,y-35,62,3,P.t2);
+  });
+  prop2('fountain',100,66,50,56,(g,x,y)=>{
+    IB.O(g,x,y-6,34,12,'#9aa0a8');IB.O(g,x,y-9,34,12,'#c8ccd2');
+    IB.O(g,x,y-8,26,9,P.w2);IB.O(g,x,y-8,18,6,P.w3);
+    IB.O(g,x,y-17,7,4,'#b8bcc6');
+    for(let k=0;k<7;k++){const fx=x-12+k*4;IB.P(g,fx-1,y-46+IB.M.abs(k-3)*4,2,10,'rgba(190,220,240,0.8)');}
+    IB.O(g,x,y-47,3,3,'rgba(224,244,254,0.9)');
+    for(let k=0;k<10;k++){const fx=x-26+IB.hsh(k,5,51)*52,fy=y-22+IB.hsh(k,6,52)*12;IB.P(g,fx,fy,1,1,'rgba(210,236,250,0.85)');}
+  });
+  prop2('flowerbed',60,30,30,24,(g,x,y)=>{
+    IB.O(g,x,y-3,26,7,'#5e4630');IB.O(g,x,y-5,22,7,'#3a3228');IB.O(g,x,y-5,19,5.5,P.g3);
+    for(let k=0;k<18;k++){
+      const fx=x-17+IB.hsh(k,8,61)*34,fy=y-9+IB.hsh(k,9,62)*9;
+      const col=[P.rd2,P.y4,'#e8e8f0','#d878b8'][k%4];
+      IB.O(g,fx,fy,1.6,1.6,col);IB.P(g,fx,fy+1,1,2,P.g4);
+    }
+  });
+  prop2('park_lamp',38,92,19,88,(g,x,y)=>{
+    IB.P(g,x-3,y-58,6,58,'#2c3844');IB.P(g,x-3,y-58,2,58,'#44546a');
+    IB.P(g,x-6,y-4,12,4,'#2c3844');
+    IB.O(g,x,y-66,8,8,'#e8c860');IB.O(g,x-2,y-68,5,5,'#f4dc94');
+    IB.P(g,x-6,y-78,12,4,'#2c3844');IB.O(g,x+1,y-79,4,3,'#44546a');
+  });
+  prop2('playground',96,84,48,78,(g,x,y)=>{
+    IB.O(g,x,y-5,40,9,'#8a7a52');IB.O(g,x,y-6,34,8,P.sa2);
+    const sx=x-16;
+    IB.P(g,sx-12,y-48,3,40,'#44546a');IB.P(g,sx+12,y-48,3,36,'#44546a');IB.P(g,sx-14,y-48,28,3,'#44546a');
+    IB.P(g,sx-4,y-46,1,20,'#2c3844');IB.P(g,sx+4,y-46,1,20,'#2c3844');IB.P(g,sx-6,y-28,12,4,P.rd2);
+    const gx=x+20;
+    IB.P(g,gx-4,y-40,3,30,'#44546a');IB.P(g,gx+6,y-40,3,26,'#44546a');
+    IB.PA(g,[[gx+6,y-40],[gx+24,y-12],[gx+24,y-8],[gx+6,y-34]],P.y3);
+    IB.PA(g,[[gx+6,y-40],[gx+6,y-36],[gx+22,y-12],[gx+24,y-12]],IB.shade(P.y3,-0.2));
+    IB.P(g,x-10,y-34,16,18,P.r3);IB.PA(g,[[x-12,y-34],[x-2,y-44],[x+8,y-34]],P.r1);
   });
   /* ---- АЗС (батч 14): навіс-плита (прохідний), колонка, пілон, криниця селища ---- */
   prop2('gas_canopy',104,60,52,56,(g,x,y)=>{

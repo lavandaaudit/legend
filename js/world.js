@@ -48,6 +48,7 @@ IB.ZONES=[
   {k:'SOL', n:"СОЛОМ'ЯНСЬКИЙ РАЙОН", d:2},
   /* ---- БАТЧ 19: Чоколівка біля КПІ (запит гравця: «під КПІ більше районів») ---- */
   {k:'CHK', n:'ЧОКОЛІВКА • КПІ', d:2},
+  /* (BOR/KRK додаються у _expandCity20, HLP «ГОЛОСІЇВСЬКИЙ ПАРК» — у _batch22, z40) */
 ];
 IB.SEctORS=null;
 IB.buildWorld=function(){
@@ -1049,6 +1050,13 @@ IB.buildWorld=function(){
     }
     world.villages.push({x:38,y:486,n:'СЕЛО БУЧА'});
   }
+  /* ---- БАТЧ 22 «КИЇВ ×2»: карта 930x1020 -> 1860x2040 ----
+     • апскейл у 2 рази: місто, всі райони, дороги, відстані метро — усе ×2
+     • Голосіївський парк посередині (жилі масиви на його місці перебудовано)
+     • нові дороги, ущільнення районів НОВИМИ будівлями (нові асети на кожен район)
+     • гарантований прохід біля Андріївської церкви + аудит прохідності всієї карти */
+  IB._x2Core(world,false);      /* апскейл поверхні 1860x2040 + перебіндінг */
+  IB._batch22(world);           /* парк, дороги, нові будівлі, аудит прохідності */
   IB.WORLD=world;
   return world;
 };
@@ -1375,7 +1383,10 @@ IB.BLD_FLOORS=function(b){
     panel_c1:4,panel_c2:4,panel_c3:5,tower_g:5,fnmarket:2,vill1:2,vill2:2,
     retroA:2,retroB:2,retroC:3,retroD:2,retroE:1,towerb1:5,towerb2:6,bhouse1:2,bhouse2:2,
     wood1:1,wood2:1,cottage_b:2,panel_b1:4,panel_b2:4,panel_v1:4,
-    moderna:6,buscenter:5,stalin:4,attic:3,clinic:2};
+    moderna:6,buscenter:5,stalin:4,attic:3,clinic:2,
+    /* БАТЧ 22: нові будівлі районів */
+    obol_tower:6,podil_merch:2,old_manor:3,khres_grand:6,pech_villa:3,
+    left_panel:5,ind_hangar:2,kpi_block:4,solom_stal:4,holos_tower:7,troj_panel:5};
   return F[b.cat]||2;
 };
 IB.MROOMS=[];
@@ -1620,6 +1631,7 @@ IB.buildMetro=function(){
   IB._expandMetro3(world);  /* БАТЧ 17: тунелі західної і південної гілок */
   IB._expandMetro20(world); /* БАТЧ 20: сітка підземки росте разом з поверхнею (930x1020) */
   IB._expandMetro19(world); /* БАТЧ 19: тунелі всіх трьох ліній за схемою київського метро */
+  IB._x2Core(world,'metro'); /* БАТЧ 22: підземка ×2 — відстані між станціями подвоєно */
   IB.MWORLD=world;
   return world;
 };
@@ -1691,7 +1703,7 @@ IB.buildInterior=function(bi,floor){
   const idx=(x,y)=>y*W+x, inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
   const hsh=IB.hsh, ri=IB.ri, seed=bi*13+floor*7;
   /* тип інтер'єру за категорією будівлі */
-  const res=b.zone===0||b.zone===1||b.zone===8||b.zone===14||b.zone===15||b.zone===23||b.zone===26||(b.zone>=28&&b.zone<=37)||b.cat==='dacha1'||b.cat==='dacha2'||b.cat==='dacha3'||b.cat==='khrus'||b.cat==='khrus2'||b.cat==='panel9'||b.cat==='panel9b'||b.cat==='panel_c1'||b.cat==='panel_c2'||b.cat==='panel_c3'||b.cat==='tower_g'||b.cat==='towerb1'||b.cat==='towerb2'||b.cat==='bhouse1'||b.cat==='bhouse2'||b.cat==='cottage_b'||b.cat==='panel_b1'||b.cat==='panel_b2'||b.cat==='panel_v1';
+  const res=b.zone===0||b.zone===1||b.zone===8||b.zone===14||b.zone===15||b.zone===23||b.zone===26||b.zone===40||(b.zone>=28&&b.zone<=37)||b.cat==='dacha1'||b.cat==='dacha2'||b.cat==='dacha3'||b.cat==='khrus'||b.cat==='khrus2'||b.cat==='panel9'||b.cat==='panel9b'||b.cat==='panel_c1'||b.cat==='panel_c2'||b.cat==='panel_c3'||b.cat==='tower_g'||b.cat==='towerb1'||b.cat==='towerb2'||b.cat==='bhouse1'||b.cat==='bhouse2'||b.cat==='cottage_b'||b.cat==='panel_b1'||b.cat==='panel_b2'||b.cat==='panel_v1'||b.cat==='obol_tower'||b.cat==='left_panel'||b.cat==='troj_panel'||b.cat==='holos_tower'||b.cat==='solom_stal'||b.cat==='kpi_block'||b.cat==='pech_villa'||b.cat==='old_manor'||b.cat==='podil_merch';
   const vill=b.cat==='vill1'||b.cat==='vill2'||b.cat==='retroA'||b.cat==='retroB'||b.cat==='retroD'||b.cat==='retroE'||b.cat==='wood1'||b.cat==='wood2';
   const ind=b.cat==='factory'||b.cat==='factory2';
   const off=b.zone===3||b.zone===4||b.cat==='admin3'||b.cat==='admin4'||b.cat==='hist3';
@@ -2875,6 +2887,7 @@ IB.buildBase=function(){
     solid:(x,y)=>{x|=0;y|=0;if(!inb(x,y))return true;return blk[idx(x,y)]!==0;},
     interior:true,bld:-1,base:true,floor:0,floors:1,zdefs:[],
   };
+  IB._x2Core(world,'base');   /* БАТЧ 22: база ×2 (меблі й кімнати вдвічі більші) */
   IB.BASEWORLD=world;
   return world;
 };
@@ -3265,4 +3278,708 @@ IB._expandMetro20=function(wd){
   wd.freeSpot=(x,y,maxR=6)=>{x|=0;y|=0;if(!inb(x,y))return{x:M.max(3,M.min(W2-4,x)),y:M.max(3,M.min(H2-4,y))};if(!blk[idx(x,y)])return{x:x+0.5,y:y+0.5};for(let r=1;r<=maxR;r++){let best=null,bd=1e9;for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){if(!inb(xx,yy)||blk[idx(xx,yy)])continue;const d=(xx-x)*(xx-x)+(yy-y)*(yy-y);if(d<bd){bd=d;best={x:xx+0.5,y:yy+0.5};}}if(best)return best;}return null;};
   wd.zoneAt=(x,y)=>inb(x|0,y|0)?zone[idx(x|0,y|0)]:0;
   wd.solid=(x,y)=>{x|=0;y|=0;if(!inb(x,y))return true;return blk[idx(x,y)]!==0;};
+};
+
+/* ================================================================
+   БАТЧ 22 «КИЇВ ×2» (запит гравця: «збільш київ у 2 рази, збільш всі райони,
+   відстані в метро між станціями збільш, карту збільшуй»).
+   Універсальний апскейл мапи ×2: кожен тайл стає блоком 2x2, УСІ сутності
+   (будівлі, локації, пропси, авто, станції метро, схованки, NPC, мости)
+   масштабуються ×2 — жоден об'єкт не втрачається, відстані подвоюються.
+   mode: false (поверхня), 'metro' (підземка), 'base' (інтер'єр бази).
+   ================================================================ */
+IB._x2Core=function(wd,mode){
+  const T=IB.TER,M=IB.M;
+  const W0=wd.W,H0=wd.H,W2=W0*2,H2=H0*2;
+  const up=src=>{
+    const d=new Uint8Array(W2*H2);
+    for(let y=0;y<H0;y++){
+      const row=y*W0,dr=(y*2)*W2;
+      for(let x=0;x<W0;x++){
+        const v=src[row+x],p=dr+x*2;
+        d[p]=v;d[p+1]=v;d[p+W2]=v;d[p+W2+1]=v;
+      }
+    }
+    return d;
+  };
+  wd.ter=up(wd.ter);wd.vrn=up(wd.vrn);wd.elev=up(wd.elev);wd.zone=up(wd.zone);wd.blk=up(wd.blk);wd.brg=up(wd.brg);
+  const ter=wd.ter,blk=wd.blk;
+  const idx=(x,y)=>y*W2+x,inb=(x,y)=>x>=0&&y>=0&&x<W2&&y<H2;
+  /* ---- сутності ×2 ---- */
+  for(const b of wd.blds||[]){b.x*=2;b.y*=2;b.wT*=2;b.dT*=2;if(b.door){b.door.x*=2;b.door.y*=2;}}
+  for(const l of wd.lms||[]){l.x*=2;l.y*=2;l.wT*=2;l.dT*=2;}
+  for(const p of wd.props||[]){p.x*=2;p.y*=2;}
+  for(const c of wd.cars||[]){c.x*=2;c.y*=2;}
+  for(const n of wd.npcs||[]){n.x*=2;n.y*=2;}
+  for(const s of wd.safes||[]){s.x*=2;s.y*=2;}
+  for(const g of wd.gas||[]){g.x*=2;g.y*=2;}
+  for(const t of wd.towers||[]){t.x*=2;t.y*=2;}
+  for(const v of wd.villages||[]){v.x*=2;v.y*=2;}
+  for(const st of wd.stations||[]){st.x*=2;st.y*=2;}
+  for(const p of wd.passages||[]){if(p.a){p.a[0]*=2;p.a[1]*=2;}if(p.b){p.b[0]*=2;p.b[1]*=2;}}
+  if(wd.base){wd.base.x*=2;wd.base.y*=2;if(wd.base.r)wd.base.r*=2;}
+  if(wd.lake){wd.lake.x*=2;wd.lake.y*=2;}
+  if(wd.mtn){wd.mtn.x*=2;wd.mtn.y*=2;}
+  for(const bn of wd.bridges||[]){
+    if(typeof bn[0]==='number')bn[0]*=2;
+    if(typeof bn[2]==='number')bn[2]*=2;
+  }
+  /* ---- межа карти: 2 тайли по краю ---- */
+  for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){if(x<2||y<2||x>=W2-2||y>=H2-2)blk[idx(x,y)]=4;}
+  /* ---- перебіндінг хелперів ---- */
+  wd.ridx=idx;wd.inb=inb;
+  wd.clearArea=(cx,cy,r)=>{
+    for(let yy=M.max(1,M.floor(cy-r));yy<=M.min(H2-2,M.ceil(cy+r));yy++)
+    for(let xx=M.max(1,M.floor(cx-r));xx<=M.min(W2-2,M.ceil(cx+r));xx++){
+      const i=idx(xx,yy);
+      if(mode===false&&ter[i]===T.water)continue;
+      if(blk[i]===4)continue;
+      if(blk[i])blk[i]=0;
+    }
+  };
+  wd.freeSpot=(x,y,maxR=6)=>{
+    x|=0;y|=0;
+    if(!inb(x,y))return{x:M.max(3,M.min(W2-4,x)),y:M.max(3,M.min(H2-4,y))};
+    if(!blk[idx(x,y)])return{x:x+0.5,y:y+0.5};
+    for(let r=1;r<=maxR;r++){
+      let best=null,bd=1e9;
+      for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){
+        if(!inb(xx,yy)||blk[idx(xx,yy)])continue;
+        const d=(xx-x)*(xx-x)+(yy-y)*(yy-y);
+        if(d<bd){bd=d;best={x:xx+0.5,y:yy+0.5};}
+      }
+      if(best)return best;
+    }
+    return null;
+  };
+  wd.zoneAt=(x,y)=>inb(x|0,y|0)?wd.zone[idx(x|0,y|0)]:0;
+  wd.elevAt=(x,y)=>inb(x|0,y|0)?wd.elev[idx(x|0,y|0)]:0;
+  wd.solid=(x,y)=>{x|=0;y|=0;if(!inb(x,y))return true;return blk[idx(x,y)]!==0;};
+  wd.W=W2;wd.H=H2;
+  /* ---- road mask: тільки поверхня ---- */
+  if(mode===false){
+    const rdm=new Uint8Array(W2*H2);
+    for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){
+      if(ter[idx(x,y)]!==T.road)continue;
+      let m=0;const isr=(x,y)=>inb(x,y)&&(ter[idx(x,y)]===T.road);
+      if(isr(x,y-1))m|=1;if(isr(x+1,y))m|=2;if(isr(x,y+1))m|=4;if(isr(x-1,y))m|=8;
+      rdm[idx(x,y)]=m;
+    }
+    for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){
+      const i=idx(x,y);if(rdm[i]!==15)continue;
+      const n15=(dx,dy)=>inb(x+dx,y+dy)&&rdm[idx(x+dx,y+dy)]===15;
+      if(n15(0,-1)||n15(0,1)||n15(-1,0)||n15(1,0))rdm[i]=16;
+    }
+    wd.rdm=rdm;
+  }else{
+    wd.rdm=new Uint8Array(W2*H2);
+  }
+  /* ---- мінімапа (для поверхні будуємо пізніше, після контенту батчу 22) ---- */
+  if(mode===false){
+    wd.mm=null;   /* _batch22 завершить */
+  }else{
+    const mm=IB.mk(W2,H2),mg=mm.g;
+    const MC=mode==='metro'
+      ?{[T.rock]:'#101218',[T.tunnel]:'#33363e',[T.track]:'#26282e',[T.plat]:'#3e4a58'}
+      :{[T.floorw]:'#5e4630',[T.floort]:'#6e7680',[T.floorc]:'#44464e',[T.floorr]:'#6e3830'};
+    for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){
+      const i=idx(x,y);
+      mg.fillStyle=(mode==='metro')?(MC[ter[i]]||'#101218'):(blk[i]?'#20232c':(MC[ter[i]]||'#4a4c54'));
+      mg.fillRect(x,y,1,1);
+    }
+    if(mode==='metro')for(const st of wd.stations||[]){mg.fillStyle='#cc4438';mg.fillRect(st.x-1,st.y-1,3,3);}
+    if(mode==='base'){
+      const dp2=(wd.props||[]).find(q=>q.meta==='exit');
+      if(dp2){mg.fillStyle='#f0d050';mg.fillRect((dp2.x|0)-1,(dp2.y|0)-1,3,3);}
+    }
+    wd.mm=mm;
+  }
+};
+
+/* ================================================================
+   БАТЧ 22: КОНТЕНТ ВЕЛИКОГО КИЄВА (1860x2040).
+   1. ГОЛОСІЇВСЬКИЙ ПАРК (z40) посередині карти — житлові масиви, що стояли
+      на його місці, перебудовано у парк: ставки, алеї, каштани/липи,
+      фонтани, майданчики, паркани-бордюри, ворота, схованка, вежа.
+   2. НОВІ ДОРОГИ у всіх районах (магістралі ×2 ширші) + бордюри + ряди нових дерев.
+   3. УЩІЛЬНЕННЯ РАЙОНІВ НОВИМИ БУДІВЛЯМИ — на кожен район своя нова категорія
+      (obol_tower/podil_merch/old_manor/khres_grand/pech_villa/left_panel/
+       ind_hangar/kpi_block/solom_stal/holos_tower/troj_panel).
+   4. ГАРАНТОВАНИЙ ПРОХІД біля Андріївської церкви (папередній фікс не допоміг:
+      тепер широка набережна-сходи з плавним градієнтом висот).
+   5. АУДИТ ПРОХІДНОСТІ всієї карти: флуд-філа від спавну, автопрокладання
+      коридорів крізь випадкові стіни + пандуси крізь довгі стіни висот.
+   ================================================================ */
+IB._batch22=function(wd){
+  const T=IB.TER,M=IB.M,hsh=IB.hsh,ri=IB.ri;
+  const W=wd.W,H=wd.H,ter=wd.ter,vrn=wd.vrn,elev=wd.elev,zone=wd.zone,blk=wd.blk;
+  const idx=wd.ridx,inb=wd.inb;
+  let propId=wd.props.length+500000;
+  const P22=(t,x,y,o={})=>{
+    const p={id:propId++,t,x:x+0.5,y:y+0.5,s:!!o.s,loot:o.loot||null,looted:false,meta:o.meta||null};
+    wd.props.push(p);return p;
+  };
+  /* ---------- 0. НОВІ КАТЕГОРІЇ БУДІВЕЛЬ (футпринти в НОВИХ тайлах) ---------- */
+  const CAT22={obol_tower:[6,6],podil_merch:[5,3],old_manor:[7,3],khres_grand:[8,5],pech_villa:[5,3],
+    left_panel:[6,6],ind_hangar:[9,5],kpi_block:[8,5],solom_stal:[6,4],holos_tower:[6,6],troj_panel:[6,6],
+    panel9:[6,6],panel9b:[6,6],moderna:[6,6],buscenter:[8,6],stalin:[8,6],attic:[6,4],clinic:[6,4],
+    admin3:[8,4],admin4:[8,6],shop1:[6,2],shop2:[6,2],khrus:[6,4],khrus2:[6,4],hist2:[6,4],hist3:[8,4],
+    factory:[8,6],factory2:[8,6],garage:[2,2],fnmarket:[10,6],vill1:[6,4],vill2:[4,4],dacha1:[6,4],
+    dacha2:[6,4],cottage_b:[4,4],wood1:[4,4],wood2:[4,4],panel_c1:[6,6],panel_c2:[6,6],towerb1:[6,6]};
+  const VARS={obol_tower:2,podil_merch:2,old_manor:2,khres_grand:2,pech_villa:2,left_panel:2,ind_hangar:2,
+    kpi_block:2,solom_stal:2,holos_tower:2,troj_panel:2,panel9:4,panel9b:3,moderna:2,buscenter:2,stalin:2,
+    attic:2,clinic:2,admin3:3,admin4:3,shop1:3,shop2:4,khrus:6,khrus2:4,hist2:6,hist3:4,factory:4,factory2:4,
+    garage:4,fnmarket:1,vill1:1,vill2:1,dacha1:2,dacha2:2,cottage_b:1,wood1:1,wood2:1,panel_c1:1,panel_c2:1,towerb1:2};
+  /* РЕЗЕРВ (БАТЧ 22): тайли, куди забудова не лізе — входи метро, схованки, вежі,
+     NPC, АЗС, а також ГАРАНТОВАНИЙ ПРОХІД біля Андріївської церкви (набережна-
+     сходи 767..793 x 391..417 + підхід 759..784 x 383..400) і смуга спавну */
+  const RES22=new Set();
+  for(const st of wd.stations||[])for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)RES22.add((st.x+dx)+'_'+(st.y+dy));
+  for(const s of wd.safes||[])RES22.add(s.x+'_'+s.y);
+  for(const t of wd.towers||[])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)RES22.add((t.x+dx)+'_'+(t.y+dy));
+  for(const n of wd.npcs||[])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)RES22.add(((n.x|0)+dx)+'_'+((n.y|0)+dy));
+  for(const g of wd.gas||[])for(let dy=-1;dy<=4;dy++)for(let dx=-3;dx<=3;dx++)RES22.add(((g.x|0)+dx)+'_'+((g.y|0)+dy));
+  for(let yy=391;yy<=417;yy++)for(let xx=767;xx<=793;xx++)RES22.add(xx+'_'+yy);
+  for(let yy=383;yy<=400;yy++)for(let xx=759;xx<=784;xx++)RES22.add(xx+'_'+yy);
+  function placeB22(x,y,cat,z,noDoor){
+    const fw=CAT22[cat]||[6,4],w=fw[0],d=fw[1];
+    if(x<6||y<6||x+w>W-6||y+d>H-6)return null;
+    for(let yy=y-1;yy<=y+d;yy++)for(let xx=x-1;xx<=x+w;xx++){
+      if(!inb(xx,yy))return null;
+      if(RES22.has(xx+'_'+yy))return null;
+      const i=idx(xx,yy),t=ter[i];
+      if(t===T.road||t===T.water||t===T.rail||t===T.dirt)return null;
+      if(blk[i])return null;
+    }
+    for(let yy=y;yy<y+d;yy++)for(let xx=x;xx<x+w;xx++){const i=idx(xx,yy);ter[i]=T.concrete;blk[i]=1;vrn[i]=0;}
+    const b={cat,x,y,wT:w,dT:d,zone:z,mural:false,var:ri(0,(VARS[cat]||1)-1)};
+    if(cat==='fnmarket')b.sign=0;
+    else if(cat==='shop1'||cat==='shop2')b.sign=1+ri(0,2);
+    else if(hsh(x,y,447)<0.4)b.sign=1+ri(0,2);
+    if(cat!=='garage'&&hsh(x,y,448)<0.3)b.graf=ri(0,4);
+    wd.blds.push(b);
+    if(!noDoor&&cat!=='garage'){
+      const dx=x+((w/2)|0),dy=y+d;
+      if(inb(dx,dy)&&!blk[idx(dx,dy)]&&ter[idx(dx,dy)]!==T.road&&ter[idx(dx,dy)]!==T.water){
+        const dp=P22('doorp',dx,dy,{s:0,meta:'enter'});
+        dp.bld=wd.blds.indexOf(b);b.door={x:dx,y:dy};b.floors=IB.BLD_FLOORS(b);
+        for(let xx2=dx-2;xx2<=dx+2;xx2++)for(let yy2=dy;yy2<=dy+1;yy2++){
+          if(!inb(xx2,yy2))continue;const i2=idx(xx2,yy2);
+          if(blk[i2]===0&&(ter[i2]===T.grass||ter[i2]===T.dirt||ter[i2]===T.sidewalk))ter[i2]=T.pave;
+        }
+        if(inb(dx,dy+1)&&blk[idx(dx,dy+1)]===0)P22('doormat',dx,dy+1,{s:0});
+      }
+    }
+    return b;
+  }
+  /* мікрорайон на 16x16-сітці (нові тайли) — комплекси/ряди/башти */
+  function district22(x0,y0,x1,y1,z,cats,dens,cell){
+    cell=cell||16;
+    for(let gy=y0;gy<y1-cell;gy+=cell)for(let gx=x0;gx<x1-cell;gx+=cell){
+      const roll=hsh(gx,gy,1871);
+      if(roll>dens)continue;
+      const pick=s=>cats[((hsh(gx,gy,s)*cats.length)|0)%cats.length]||cats[0];
+      const k=cell/8;
+      if(roll<dens*0.34){
+        const cA=pick(1872),cB=pick(1873),cC=pick(1874);
+        if(placeB22(gx,gy,cA,z))0;
+        if(placeB22(gx+cell-(CAT22[cB]||[6,6])[0],gy,cB,z))0;
+        if(placeB22(gx+2*k,gy+5*k,cC,z))0;
+        for(let yy=gy+2*k;yy<=gy+4*k;yy++)for(let xx=gx+2*k;xx<=gx+5*k;xx++){
+          if(inb(xx,yy)&&!blk[idx(xx,yy)]&&ter[idx(xx,yy)]===T.grass)ter[idx(xx,yy)]=T.pave;
+        }
+        if(hsh(gx,gy,1875)<0.6&&inb(gx+3*k,gy+3*k)&&!blk[idx(gx+3*k,gy+3*k)])
+          P22(hsh(gx,gy,1876)<0.4?'tree_o':'bench',gx+3*k,gy+3*k,{s:hsh(gx,gy,1877)<0.5});
+      }else if(roll<dens*0.62){
+        let xx=gx;
+        for(let i2=0;i2<3&&xx<gx+cell;i2++){
+          const c=pick(1872+i2),[w2]=CAT22[c]||[6];
+          if(placeB22(xx,gy+k,c,z))xx+=w2+2;else xx+=4;
+        }
+        if(hsh(gx,gy,1878)<0.5&&inb(gx+4*k,gy+4*k)&&!blk[idx(gx+4*k,gy+4*k)])P22('tree_b',gx+4*k,gy+4*k,{s:0});
+      }else{
+        const tall=hsh(gx,gy,1879)<0.5?(z===31||z===33?'holos_tower':(z===28?'kpi_block':(z===0?'obol_tower':(z===14?'troj_panel':(z===8?'left_panel':'panel9b'))))):pick(1880);
+        if(placeB22(gx+2*k,gy+2*k,tall,z)){
+          if(inb(gx+k,gy+k)&&!blk[idx(gx+k,gy+k)])P22('tree_o2',gx+k,gy+k,{s:0});
+          if(inb(gx+6*k,gy+6*k)&&!blk[idx(gx+6*k,gy+6*k)])P22('bush',gx+6*k,gy+6*k,{s:0});
+        }
+      }
+      if(hsh(gx,gy,1881)<0.4&&inb(gx+2*k,gy+6*k)&&!blk[idx(gx+2*k,gy+6*k)])
+        P22(hsh(gx,gy,1882)<0.5?'dumpster':'barrels',gx+2*k,gy+6*k,{s:1,loot:hsh(gx,gy,1883)<0.5?'dumpster':'barrels'});
+    }
+  }
+  /* ---------- 1. ГОЛОСІЇВСЬКИЙ ПАРК (z40) ----------
+     Два прямокутники у СЕРЕДИНІ карти (колишній «Голосіївський ліс» + дачні
+     масиви, що стояли посередині): головний (310..518 × 790..1330) і південне
+     крило (420..660 × 1330..1500). Жилі масиви всередині — ПЕРЕБУДОВАНО у парк. */
+  IB.ZONES.push({k:'HLP',n:'ГОЛОСІЇВСЬКИЙ ПАРК',d:1});   /* z40 — після BOR(38)/KRK(39) */
+  const PARK_A=[310,790,518,1330],PARK_B=[420,1330,660,1500];
+  const inParkR=(x,y,w,d,R)=>x+w>R[0]&&x<R[2]&&y+d>R[1]&&y<R[3];
+  const inParkXY=(x,y)=>inParkR(x,y,1,1,PARK_A)||inParkR(x,y,1,1,PARK_B);
+  /* 1a. прибрати житлові масиви/будівлі всередині парку + їхні двері */
+  {
+    const oldLen=wd.blds.length;
+    const keep=[];
+    for(let i=0;i<oldLen;i++){const b=wd.blds[i];if(inParkR(b.x,b.y,b.wT,b.dT,PARK_A)||inParkR(b.x,b.y,b.wT,b.dT,PARK_B))continue;keep.push(i);}
+    const map=new Array(oldLen).fill(-1);
+    keep.forEach((oldI,newI)=>map[oldI]=newI);
+    wd.blds=keep.map(i=>wd.blds[i]);
+    for(let pi=wd.props.length-1;pi>=0;pi--){
+      const p=wd.props[pi];
+      if(p.bld!==undefined){
+        if(map[p.bld]<0){wd.props.splice(pi,1);continue;}
+        p.bld=map[p.bld];
+      }
+    }
+    for(const[R0,R1,R2,R3]of[PARK_A,PARK_B])
+      for(let y=R1;y<R3;y++)for(let x=R0;x<R2;x++){
+        const i=idx(x,y);
+        if(blk[i]===1||blk[i]===2)blk[i]=0;
+        /* вода теж прибирається: у батчі 17 з Ірпенем скопіювалась смужка Дніпра —
+           всередині парку лишаються тільки навмисні ставки (1b малює їх після) */
+        if(ter[i]===T.water||ter[i]===T.concrete||ter[i]===T.pave)ter[i]=T.park;
+      }
+    for(let pi=wd.props.length-1;pi>=0;pi--){
+      const p=wd.props[pi],tx=p.x|0,ty=p.y|0;
+      if(inParkXY(tx,ty)&&p.s)wd.props.splice(pi,1);
+    }
+    wd.mm=null;
+  }
+  /* 1b. терейн парку: газон, 3 ставки, звивисті алеї, площі */
+  for(const[R0,R1,R2,R3]of[PARK_A,PARK_B])
+  for(let y=R1;y<R3;y++)for(let x=R0;x<R2;x++){
+    const i=idx(x,y);
+    if(ter[i]===T.water||ter[i]===T.road||blk[i]===4)continue;
+    if(ter[i]!==T.park)ter[i]=T.park;
+    vrn[i]=ri(0,2);
+  }
+  const pond=(cx,cy,rx,ry)=>{
+    for(let y=cy-ry;y<=cy+ry;y++)for(let x=cx-rx;x<=cx+rx;x++){
+      if(!inb(x,y))continue;
+      const q=((x-cx)/rx)*((x-cx)/rx)+((y-cy)/ry)*((y-cy)/ry);
+      if(q<=1){const i=idx(x,y);ter[i]=T.water;blk[i]=2;vrn[i]=0;}
+    }
+  };
+  pond(400,900,26,16);
+  pond(470,1080,30,20);
+  pond(555,1415,24,15);
+  /* алеї: синусоїди від воріт */
+  const carvePath=(x0,y0,x1,y1,wob)=>{
+    const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));
+    for(let s=0;s<=n;s++){
+      const t=s/n;
+      const cx=Math.round(x0+(x1-x0)*t+wob*Math.sin(t*0.055+1));
+      const cy=Math.round(y0+(y1-y0)*t+wob*Math.sin(t*0.041));
+      for(let dy2=0;dy2<=3;dy2++)for(let dx2=0;dx2<=3;dx2++){
+        const xx=cx+dx2,yy=cy+dy2;
+        if(!inb(xx,yy))continue;
+        const i=idx(xx,yy);
+        if(ter[i]===T.water||ter[i]===T.road||blk[i]===4)continue;
+        ter[i]=T.sidewalk;vrn[i]=0;blk[i]=0;
+      }
+    }
+  };
+  carvePath(314,1040,512,1060,60);       /* головна алея захід-схід */
+  carvePath(412,794,420,1324,55);        /* центральна (пн-пд) */
+  carvePath(320,850,500,950,40);         /* північна дуга */
+  carvePath(330,1180,500,1270,45);       /* південна дуга */
+  carvePath(395,915,450,1075,25);        /* до великого ставка */
+  carvePath(430,1330,640,1470,40);       /* у південне крило */
+  /* площі з фонтанами */
+  const plaza=(cx,cy,r)=>{
+    for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){
+      if(!inb(x,y))continue;
+      const q=((x-cx)/r)*((x-cx)/r)+((y-cy)/r)*((y-cy)/r);
+      if(q<=1){const i=idx(x,y);if(ter[i]!==T.water&&ter[i]!==T.road){ter[i]=T.pave;vrn[i]=0;blk[i]=0;}}
+    }
+    P22('fountain',cx,cy,{s:0});
+  };
+  plaza(412,1048,7);
+  plaza(470,905,5);
+  plaza(560,1408,5);
+  /* 1c. зелені насадження, квітники, лавки, ліхтарі, майданчики */
+  for(const[R0,R1,R2,R3]of[PARK_A,PARK_B])
+  for(let y=R1+2;y<R3-2;y++)for(let x=R0+2;x<R2-2;x++){
+    const i=idx(x,y);
+    if(blk[i]||ter[i]===T.water||ter[i]===T.road)continue;
+    const t=ter[i],r=hsh(x,y,2201);
+    if(t===T.park){
+      if(r<0.085)P22(r<0.024?'tree_park':r<0.048?'tree_lime':r<0.07?'tree_chestnut':'tree_o2',x,y,{s:0});
+      else if(r<0.105)P22('bush',x,y,{s:0});
+    }else if(t===T.sidewalk){
+      const rr=hsh(x,y,2202);
+      if(rr<0.10&&!blk[idx(x,y-1)])P22(rr<0.045?'tree_chestnut':'tree_lime',x,y-1,{s:0});
+      else if(rr<0.13)P22('bench',x,y,{s:1});
+      else if(rr<0.17)P22('park_lamp',x,y,{s:1});
+      else if(rr<0.185)P22('flowerbed',x,y,{s:0});
+    }
+  }
+  for(const[R0,R1,R2,R3]of[PARK_A,PARK_B])
+  for(let y=R1;y<R3;y++)for(let x=R0;x<R2;x++){
+    const i=idx(x,y);
+    if(ter[i]!==T.water)continue;
+    if(hsh(x,y,2203)<0.05&&ter[idx(x,y-1)]===T.park&&!blk[idx(x,y-1)])P22('tree_willow',x,y-1,{s:0});
+  }
+  /* дитячі майданчики */
+  P22('playground',360,960,{s:0});P22('bench',366,964,{s:1});P22('flowerbed',354,962,{s:0});
+  P22('playground',480,1200,{s:0});P22('bench',486,1204,{s:1});P22('flowerbed',474,1202,{s:0});
+  P22('playground',560,1450,{s:0});P22('bench',566,1454,{s:1});
+  /* 1d. паркан-бордюр по периметру + ВОРОТА */
+  const gateNs=[[410,788],[520,788]],gateSs=[[470,1331],[540,1501]],gateEs=[[519,950],[661,1400]],gateWs=[[309,1000],[309,1150]];
+  const nearGate=(x,y)=>[...gateNs,...gateSs,...gateEs,...gateWs].some(g=>Math.abs(x-g[0])<10&&Math.abs(y-g[1])<10);
+  const PARKS=[PARK_A,PARK_B];
+  for(let ri2=0;ri2<2;ri2++){
+    const[R0,R1,R2,R3]=PARKS[ri2];
+    for(let x=R0;x<R2;x+=2){
+      let i=idx(x,R1-1);
+      if(inb(x,R1-1)&&blk[i]===0&&ter[i]!==T.road&&ter[i]!==T.water&&!nearGate(x,R1-1)&&!(ri2===1&&x>=420&&x<518))P22('fence_park',x,R1-1,{s:0});
+      let j=idx(x,R3);
+      if(inb(x,R3)&&blk[j]===0&&ter[j]!==T.road&&ter[j]!==T.water&&!nearGate(x,R3))P22('fence_park',x,R3,{s:0});
+    }
+    for(let y=R1;y<R3;y+=2){
+      let i=idx(R0-1,y);
+      if(inb(R0-1,y)&&blk[i]===0&&ter[i]!==T.road&&ter[i]!==T.water&&!nearGate(R0-1,y))P22('fence_park',R0-1,y,{s:0});
+      let j=idx(R2,y);
+      if(inb(R2,y)&&blk[j]===0&&ter[j]!==T.road&&ter[j]!==T.water&&!nearGate(R2,y)&&!(ri2===0&&y>=1180&&y<1330))P22('fence_park',R2,y,{s:0});
+    }
+  }
+  for(const[gx,gy]of[[410,787],[520,787],[470,1332],[540,1502],[519,950],[661,1400],[309,1000],[309,1150]])
+    if(inb(gx,gy)&&blk[idx(gx,gy)]===0)P22('park_gate',gx,gy,{s:0});
+  /* 1e. зона + POI + схованка + вежа + лісник */
+  for(const[R0,R1,R2,R3]of[PARK_A,PARK_B])
+  for(let y=R1;y<R3;y++)for(let x=R0;x<R2;x++){const i=idx(x,y);if(ter[i]!==0)zone[i]=40;}
+  for(const[R0,R1,R2,R3]of[PARK_A,PARK_B])
+  for(let y=R1-3;y<R3+3;y++)for(let x=R0-3;x<R2+3;x++){
+    if(!inb(x,y))continue;const i=idx(x,y);
+    if(x<R0&&x>=R0-3||x>=R2&&x<R2+3||y<R1&&y>=R1-3||y>=R3&&y<R3+3){
+      if(blk[i]===0&&ter[i]===T.grass)zone[i]=40;
+    }
+  }
+  wd.villages.push({x:416,y:1052,n:'ГОЛОСІЇВСЬКИЙ ПАРК'});
+  wd.safes.push({x:480,y:1150,n:'СХОВАНКА • ПАРКОВИЙ ДОНЬ',z:'ГОЛОСІЇВСЬКИЙ ПАРК'});
+  P22('cache',480,1150,{s:0,meta:'safe'});
+  wd.towers.push({x:340,y:960,n:'ВИШКА ГОЛОСІЇВСЬКОГО ПАРКУ'});
+  wd.npcs.push({x:414,y:806,n:'СТЕПАН — ЛІСНИК ПАРКУ',role:'camp'});
+  P22('bench',410,808,{s:1});P22('park_lamp',418,804,{s:1});
+  /* ---------- 2. НОВІ ДОРОГИ (у всіх районах великого Києва) ---------- */
+  const newRoadTiles=[];
+  function carveRoad(x0,x1,y0,y1){
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      if(!inb(x,y))continue;
+      const i=idx(x,y),t=ter[i];
+      if(t===T.water||t===T.rail||blk[i]===4)continue;
+      if(blk[i]===1||blk[i]===3)continue;      /* крізь будівлі не ріжемо */
+      ter[i]=T.road;vrn[i]=0;blk[i]=0;
+      newRoadTiles.push(x,y);
+    }
+  }
+  /* магістралі і вулиці: [x0,x1,y0,y1] у нових координатах */
+  const ROADS22=[
+    /* Оболонь */[700,703,180,280],[660,736,208,211],[656,738,252,255],
+    /* Поділ + Старе місто */[780,783,312,408],[248,372,440,443],[760,786,364,367],
+    /* Хрещатик-Майдан */[700,730,456,459],[812,866,470,473],
+    /* Печерськ */[560,563,660,770],[700,704,700,703],
+    /* Лівий берег */[1000,1003,180,404],[960,1028,300,303],[960,1028,396,399],
+    /* Дарниця-промзона */[960,1028,500,503],[1030,1033,430,590],
+    /* Троєщина */[1000,1003,40,290],[620,700,300,303],[624,700,352,355],
+    /* Вигурівщина/Харківський */[880,883,300,470],[820,900,236,239],
+    /* Шулявка */[500,632,520,523],[560,563,456,608],
+    /* Чоколівка */[536,539,624,788],
+    /* Святошин */[296,492,560,563],[388,391,444,640],
+    /* Академмістечко */[160,163,432,668],[60,272,600,603],
+    /* Солом'янка */[582,692,700,703],[640,643,624,788],
+    /* Либідська */[692,832,700,703],
+    /* Деміївська */[760,763,748,892],
+    /* Теремки */[692,832,1040,1043],
+    /* Вишневе */[600,603,896,1088],
+    /* ГОЛОСІЇВСЬКИЙ ПРОСПЕКТ (схід Деміївської, до парку й мосту) */[850,853,560,1090],
+    /* Дарниця — східна магістраль за Садовим */[1200,1203,700,1000],
+    /* ПАРК: околиці — північна/західна/південна/східна дороги */[280,640,776,779],[296,299,790,1330],[400,680,1510,1513],[519,522,790,1180],
+  ];
+  for(const[x0,x1,y0,y1]of ROADS22)carveRoad(x0,x1,y0,y1);
+  /* тротуари вздовж нових доріг */
+  for(let k=0;k<newRoadTiles.length;k+=2){
+    const x=newRoadTiles[k],y=newRoadTiles[k+1];
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      const xx=x+dx,yy=y+dy;
+      if(!inb(xx,yy))continue;
+      const i=idx(xx,yy);
+      if((ter[i]===T.grass||ter[i]===T.dirt||ter[i]===T.field)&&blk[i]===0&&hsh(xx,yy,77)<0.92)ter[i]=T.sidewalk;
+    }
+  }
+  /* БОРДЮРИ + РЯДИ НОВИХ ДЕРЕВ + ліхтарі вздовж нових доріг */
+  for(let k=0;k<newRoadTiles.length;k+=2){
+    const x=newRoadTiles[k],y=newRoadTiles[k+1];
+    const r=hsh(x,y,2210);
+    if(r<0.045){
+      for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){
+        const xx=x+dx,yy=y+dy;
+        if(!inb(xx,yy))continue;
+        const i=idx(xx,yy);
+        if(ter[i]!==T.sidewalk||blk[i])continue;
+        P22((dx===0)?'kerb_h':'kerb_v',xx,yy,{s:0});
+        break;
+      }
+    }else if(r>0.985){
+      for(const[dx,dy]of[[0,1],[0,-1],[1,0],[-1,0]]){
+        const xx=x+dx,yy=y+dy;
+        if(!inb(xx,yy))continue;
+        const i=idx(xx,yy);
+        if((ter[i]===T.sidewalk||ter[i]===T.grass)&&!blk[i]){P22('lamp',xx,yy,{s:1});break;}
+      }
+    }
+  }
+  for(let y=6;y<H-6;y++)for(let x=6;x<W-6;x++){
+    const i=idx(x,y);
+    if(ter[i]!==T.sidewalk||blk[i])continue;
+    if(zone[i]===40)continue;
+    const r=hsh(x,y,812);
+    if(r<0.05)P22(r<0.016?'tree_chestnut':r<0.032?'tree_lime':r<0.042?'tree_park':'tree_willow',x,y,{s:0});
+  }
+  /* ---------- 3. УЩІЛЬНЕННЯ РАЙОНІВ НОВИМИ БУДІВЛЯМИ ---------- */
+  const D22=[
+    /* Оболонь */{r:[640,150,780,300],z:0,c:['obol_tower','panel9','panel9b','moderna','khrus','shop1'],d:0.8},
+    /* Поділ */{r:[700,300,880,420],z:1,c:['podil_merch','hist2','attic','shop1','khrus'],d:0.7},
+    /* Старе місто */{r:[240,400,380,500],z:2,c:['old_manor','hist2','hist3','attic','stalin'],d:0.72},
+    /* Хрещатик/Майдан */{r:[640,440,760,500],z:3,c:['khres_grand','admin3','stalin','shop2'],d:0.7},
+    /* Печерськ */{r:[540,560,700,780],z:5,c:['pech_villa','hist2','attic','admin3'],d:0.7},
+    /* Лівий берег */{r:[940,150,1090,470],z:8,c:['left_panel','panel9','troj_panel','moderna','shop1'],d:0.78},
+    /* Промзона */{r:[940,430,1100,640],z:10,c:['ind_hangar','factory','garage','factory2'],d:0.66},
+    /* Троєщина */{r:[540,30,760,240],z:14,c:['troj_panel','panel_c1','panel_c2','panel9b','shop1'],d:0.75},
+    /* Шулявка/КПІ */{r:[496,452,636,612],z:28,c:['kpi_block','moderna','panel9','buscenter','admin3','shop1'],d:0.78},
+    /* Чоколівка */{r:[492,620,578,792],z:37,c:['panel9','moderna','khrus2','kpi_block','shop1'],d:0.72},
+    /* Святошин */{r:[292,440,496,644],z:29,c:['panel9b','left_panel','moderna','khrus','admin3','shop2'],d:0.76},
+    /* Академмістечко */{r:[56,428,276,672],z:30,c:['panel9','obol_tower','khrus2','admin4','shop1'],d:0.74},
+    /* Солом'янка */{r:[578,624,696,792],z:36,c:['solom_stal','stalin','attic','khrus','clinic','shop1'],d:0.74},
+    /* Либідська */{r:[692,616,832,756],z:31,c:['buscenter','holos_tower','moderna','admin4','shop2'],d:0.72},
+    /* Деміївська */{r:[692,744,832,896],z:32,c:['solom_stal','stalin','khrus','attic','shop1'],d:0.76},
+    /* Теремки */{r:[692,996,832,1092],z:33,c:['holos_tower','obol_tower','panel9b','moderna','shop1'],d:0.74},
+    /* Вишневе */{r:[524,896,692,1092],z:34,c:['cottage_b','vill1','wood2','dacha2'],d:0.6},
+    /* Голосіївський ліс — дачі (схід від парку) */{r:[672,1380,800,1530],z:35,c:['cottage_b','vill2','wood2','dacha1'],d:0.5},
+    /* Бориспіль */{r:[1630,440,1850,760],z:38,c:['obol_tower','panel_b1','panel_b2','moderna','shop2'],d:0.6},
+    /* Бровари */{r:[1180,80,1420,300],z:26,c:['panel_b1','panel_b2','left_panel','moderna','fnmarket'],d:0.62},
+    /* Буча */{r:[40,920,170,1050],z:25,c:['cottage_b','vill1','wood2','dacha2'],d:0.5},
+    /* Ірпінь */{r:[20,640,180,830],z:13,c:['dacha1','dacha2','vill2','wood1','cottage_b'],d:0.55},
+  ];
+  for(const q of D22)district22(q.r[0],q.r[1],q.r[2],q.r[3],q.z,q.c,q.d);
+  /* окремі домінанти-новобудови */
+  placeB22(664,232,'obol_tower',0);      /* Оболонь — башта біля метро */
+  placeB22(660,440,'khres_grand',3);     /* Хрещатик */
+  placeB22(586,530,'kpi_block',28);      /* КПІ */
+  placeB22(1004,508,'ind_hangar',10);    /* промзона */
+  placeB22(700,970,'holos_tower',33);    /* Теремки */
+  placeB22(806,640,'buscenter',31);      /* Либідська */
+  placeB22(146,540,'obol_tower',30);     /* Академмістечко */
+  placeB22(300,500,'admin4',29);         /* Святошин */
+  placeB22(620,700,'clinic',36);         /* Солом'янка */
+  placeB22(970,220,'moderna',8);         /* Лівий берег */
+  /* FN< і крамниці у нових районах */
+  placeB22(680,270,'fnmarket',0);
+  placeB22(560,680,'fnmarket',37);
+  placeB22(1300,200,'fnmarket',26);
+  /* ---------- 4. ГАРАНТОВАНИЙ ПРОХІД БІЛЯ АНДРІЇВСЬКОЇ ЦЕРКВІ ----------
+     Церква st_andrew: (784..793, 384..391); пагорб Старого міста elev2 від y=400
+     (x=716..864). Прямо на південь від церкви — стіна висот 0->2 (скарга гравця:
+     «вниз не зміг пройти»). Робимо ШИРОКУ набережну-сходи 768..792 x 392..416
+     з терасою elev1 (ряди 400..403): градієнт 0->1->2 прохідний в обидва боки.
+     Стара брукована вулиця (802..808) теж лишається прохідною. */
+  {
+    for(let y=392;y<=416;y++)for(let x=768;x<=792;x++){
+      if(!inb(x,y))continue;
+      const i=idx(x,y);
+      if(ter[i]===T.water)continue;
+      if(blk[i]===1||blk[i]===2){blk[i]=0;ter[i]=T.cobble;}
+      else if(ter[i]!==T.road&&ter[i]!==T.concrete)ter[i]=T.cobble;
+      vrn[i]=0;
+    }
+    for(let x=768;x<=792;x++){
+      for(let y=400;y<=403;y++)if(inb(x,y))elev[idx(x,y)]=1;   /* тераса-сходи */
+    }
+    for(let pi=wd.props.length-1;pi>=0;pi--){
+      const p=wd.props[pi];
+      if(!p.s)continue;
+      if(p.x>=767&&p.x<=793&&p.y>=391&&p.y<=417)wd.props.splice(pi,1);
+    }
+    /* підхід від церкви на захід: смуга 760..783 x 384..399 */
+    for(let y=384;y<=399;y++)for(let x=760;x<=783;x++){
+      if(!inb(x,y))continue;
+      const i=idx(x,y);
+      if(ter[i]===T.water)continue;
+      if(blk[i]===1||blk[i]===2){blk[i]=0;ter[i]=T.pave;vrn[i]=0;}
+    }
+    for(let pi=wd.props.length-1;pi>=0;pi--){
+      const p=wd.props[pi];
+      if(!p.s)continue;
+      if(p.x>=759&&p.x<=784&&p.y>=383&&p.y<=400)wd.props.splice(pi,1);
+    }
+  }
+  /* ---------- 5. АУДИТ ПРОХІДНОСТІ ВСІЄЇ КАРТИ ---------- */
+  IB._audit22(wd);
+  /* ---------- 6. МІНІМАПА великого Києва ---------- */
+  {
+    const mm=IB.mk(W,H),mg=mm.g;
+    const MC={[T.grass]:'#1c3a1e',[T.park]:'#225028',[T.field]:'#3e4422',[T.sidewalk]:'#3a3f4a',[T.pave]:'#40444e',[T.cobble]:'#3a3830',
+      [T.concrete]:'#2e3138',[T.plaza]:'#4e2a20',[T.rubble]:'#2e3138',[T.dirt]:'#3a3228',[T.sand]:'#565638',[T.rail]:'#40404a',[T.water]:'#1c3860',[T.road]:'#4c4c55',[T.rock]:'#43474f'};
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[ter[idx(x,y)]]||'#1c3a1e';mg.fillRect(x,y,1,1);}
+    for(const b of wd.blds){mg.fillStyle='#5a606c';mg.fillRect(b.x,b.y,b.wT,b.dT);}
+    for(const l of wd.lms){mg.fillStyle='#f0d050';mg.fillRect(l.x,l.y,l.wT,l.dT);}
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(elev[idx(x,y)]>=2){mg.fillStyle='#ffffff10';mg.fillRect(x,y,1,1);}}
+    wd.mm=mm;
+  }
+};
+
+/* ================================================================
+   БАТЧ 22: АУДИТ ПРОХІДНОСТІ.
+   1) Флуд-філа від спавну (вода вважається прохідною — гравець плаває).
+   2) Замкнені кишені відкритих тайлів — автопрокладання коридору 3-тайлового
+      крізь стіни (blk 1/4, НЕ крізь локації blk=3 і воду).
+   3) Довгі «невидимі стіни» висот (|Δelev|>1 між сусідніми відкритими тайлами):
+      у кожному сегменті довжиною ≥12 прорізається пандус (градієнт 1/тайл).
+   Повертає статистику в консоль (видно в harness і в консолі браузера).
+   ================================================================ */
+IB._audit22=function(wd){
+  const M=IB.M,T=IB.TER;
+  const W=wd.W,H=wd.H,ter=wd.ter,blk=wd.blk,elev=wd.elev;
+  const idx=wd.ridx,inb=wd.inb;
+  const passable=i=>blk[i]===0||ter[i]===T.water;
+  const carveable=i=>blk[i]===1||blk[i]===4;
+  /* --- 1. флуд від спавну --- */
+  const N=W*H;
+  const seen=new Uint8Array(N);
+  const q=new Int32Array(N);
+  let qh=0,qt=0;
+  const sx=663,sy=223;
+  const seedI=idx(sx,sy);
+  if(passable(seedI)){seen[seedI]=1;q[qt++]=seedI;}
+  else{
+    const f=wd.freeSpot(sx,sy,12);
+    if(f){const i2=idx(f.x|0,f.y|0);if(passable(i2)){seen[i2]=1;q[qt++]=i2;}}
+  }
+  while(qh<qt){
+    const i=q[qh++],x=i%W,y=(i/W)|0;
+    if(x>2&&!seen[i-1]&&passable(i-1)){seen[i-1]=1;q[qt++]=i-1;}
+    if(x<W-3&&!seen[i+1]&&passable(i+1)){seen[i+1]=1;q[qt++]=i+1;}
+    if(y>2&&!seen[i-W]&&passable(i-W)){seen[i-W]=1;q[qt++]=i-W;}
+    if(y<H-3&&!seen[i+W]&&passable(i+W)){seen[i+W]=1;q[qt++]=i+W;}
+  }
+  let open=0,reached=0;
+  for(let i=0;i<N;i++){if(blk[i]===4)continue;if(passable(i)){open++;if(seen[i])reached++;}}
+  /* --- 2. замкнені кишені: прокладаємо коридори --- */
+  let carved=0;
+  const comp=new Int32Array(N).fill(-1);
+  const comps=[];
+  for(let i=0;i<N;i++){
+    if(seen[i]||blk[i]===4||!passable(i))continue;
+    const id=comps.length;
+    const cells=[];
+    let h2=0,t2=0;q[t2++]=i;comp[i]=id;
+    while(h2<t2){
+      const j=q[h2++];cells.push(j);
+      const x=j%W,y=(j/W)|0;
+      const nb=[j-1,j+1,j-W,j+W];
+      const ok=[x>2,x<W-3,y>2,y<H-3];
+      for(let k=0;k<4;k++)if(ok[k]&&!seen[nb[k]]&&comp[nb[k]]<0&&passable(nb[k])){comp[nb[k]]=id;q[t2++]=nb[k];}
+    }
+    if(cells.length>=25)comps.push(cells);
+  }
+  comps.sort((a,b)=>b.length-a.length);
+  const bfsPrev=new Int32Array(N);
+  for(const cells of comps.slice(0,10)){
+    bfsPrev.fill(-1);
+    let h2=0,t2=0;
+    for(const c of cells){q[t2++]=c;bfsPrev[c]=c;}
+    let goal=-1;
+    while(h2<t2&&goal<0){
+      const j=q[h2++];
+      const x=j%W,y=(j/W)|0;
+      const nb=[j-1,j+1,j-W,j+W];
+      const ok=[x>2,x<W-3,y>2,y<H-3];
+      for(let k=0;k<4;k++){
+        if(!ok[k])continue;
+        const n2=nb[k];
+        if(bfsPrev[n2]>=0)continue;
+        if(seen[n2]&&passable(n2)){goal=j;break;}
+        if(carveable(n2)&&ter[n2]!==T.water){bfsPrev[n2]=j;q[t2++]=n2;}
+      }
+    }
+    if(goal>=0){
+      let j=goal;
+      const path=[];
+      while(j>=0&&bfsPrev[j]!==j){path.push(j);j=bfsPrev[j];}
+      for(const p2 of path){
+        const x=p2%W,y=(p2/W)|0;
+        for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+          const xx=x+dx,yy=y+dy;
+          if(!inb(xx,yy))continue;
+          const i2=idx(xx,yy);
+          if(carveable(i2)){blk[i2]=0;carved++;}
+        }
+      }
+    }
+  }
+  /* --- 3. стіни висот: пандуси --- */
+  let ramps=0;
+  const wallCells=[];
+  for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){
+    const i=idx(x,y);
+    if(blk[i]||ter[i]===T.water)continue;
+    const e0=elev[i];
+    const rgt=idx(x+1,y),dwn=idx(x,y+1);
+    if(!blk[rgt]&&ter[rgt]!==T.water&&Math.abs(elev[rgt]-e0)>1)wallCells.push([x,y,1,Math.abs(elev[rgt]-e0)]);
+    if(!blk[dwn]&&ter[dwn]!==T.water&&Math.abs(elev[dwn]-e0)>1)wallCells.push([x,y,2,Math.abs(elev[dwn]-e0)]);
+  }
+  const wallMark=new Set();
+  for(const[x,y,dir,dep]of wallCells){
+    const key=dir+':'+(dir===1?x:y)+':'+(dir===1?y:x);
+    if(wallMark.has(key))continue;
+    wallMark.add(key);
+  }
+  const segs={};
+  for(const[x,y,dir,dep]of wallCells){
+    const key=dir+':'+(dir===1?x:y);
+    (segs[key]=segs[key]||[]).push([dir===1?y:x,dep,x,y,dir]);
+  }
+  for(const key in segs){
+    const arr=segs[key];
+    if(arr.length<12)continue;
+    const span=arr[arr.length-1][0]-arr[0][0];
+    const nRamps=Math.max(1,Math.min(4,Math.round(span/70)));
+    for(let r2=0;r2<nRamps;r2++){
+      const pick=arr[Math.floor((r2+0.5)*arr.length/nRamps)];
+      const[,,wx,wy,dir]=pick;
+      let placed=false;
+      for(let off=0;off<8&&!placed;off++){
+        for(const s of(off?[1,-1]:[0])){
+          const x=wx+(dir===1?s:0),y=wy+(dir===2?s:0);
+          const i=idx(x,y);
+          const e0=elev[i];
+          const ni=dir===1?idx(x+1,y):idx(x,y+1);
+          if(blk[i]||blk[ni]||ter[i]===T.water||ter[ni]===T.water)continue;
+          const hi=Math.max(e0,elev[ni]),lo=Math.min(e0,elev[ni]);
+          if(hi-lo<=1)continue;
+          /* пандус: на низькому боці будуємо градієнт шириною 3 */
+          for(let w2=-1;w2<=1;w2++){
+            for(let d2=1;d2<hi-lo;d2++){
+              const xx=dir===1?x+1:x+w2,yy=dir===1?y+w2:y+1+(d2-1);
+              if(!inb(xx,yy))continue;
+              const ii=idx(xx,yy);
+              if(blk[ii]||ter[ii]===T.water)continue;
+              elev[ii]=Math.max(elev[ii],hi-d2);
+            }
+            /* перший крок одразу 1 */
+            const xx0=dir===1?x+1:x+w2,yy0=dir===1?y+w2:y+1;
+            if(inb(xx0,yy0)){
+              const ii0=idx(xx0,yy0);
+              if(!blk[ii0]&&ter[ii0]!==T.water)elev[ii0]=Math.max(elev[ii0],hi-1);
+            }
+          }
+          ramps++;placed=true;
+        }
+      }
+    }
+  }
+  IB.AUDIT22={open,reached,cover:open?reached/open:1,carved,ramps,walls:wallCells.length};
+  console.log('БАТЧ 22 АУДИТ ПРОХІДНОСТІ: відкритих тайлів '+open+', досяжно '+reached+
+    ' ('+Math.round(reached/Math.max(1,open)*100)+'%), прорізано коридорів: '+carved+
+    ' тайлів, пандусів: '+ramps+', стін висот: '+wallCells.length);
 };

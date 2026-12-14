@@ -28,7 +28,7 @@ IB.GFX=(function(){
     let ox=36;
     for(const ch of 'КИЇВ'){for(const p of (L[ch]||[]))IB.P(g,ox+p[0],24+p[1],1,1,P.wht);ox+=4;}
     IB.speck(g,4,4,56,44,P.gr1,14,4);
-    if(!IB.SPR.props.mural)IB.SPR.props.mural={c,ax:32,ay:50};
+    if(!IB.SPR.props.mural)IB.SPR.props.mural={c,ax:64,ay:100,_ax2:1};   /* БАТЧ 22: ×2 */
   })();
   /* ---- іконка молотова ---- */
   (function(){
@@ -156,13 +156,13 @@ IB.GFX=(function(){
       g.beginPath();g.moveTo(ex,ey);g.lineTo(sx,sy);g.lineTo(sx+L*1.35,sy+L*0.68);g.lineTo(ex+L*1.35,ey+L*0.68);g.closePath();g.fill();
     }
     for(const b of W.blds){
-      if(b.x<b0-11||b.x>b1+4||b.y<c0-11||b.y>c1+6)continue;
-      bShadow(b.x,b.y,b.wT,b.dT,IB.BLD_H[b.cat]||30,W.elevAt(b.x,b.y));
+      if(b.x<b0-22||b.x>b1+8||b.y<c0-22||b.y>c1+12)continue;
+      bShadow(b.x,b.y,b.wT,b.dT,IB.BLD_H[b.cat]||60,W.elevAt(b.x,b.y));
     }
     for(const l of W.lms){
-      if(l.x<b0-13||l.x>b1+4||l.y<c0-13||l.y>c1+6)continue;
+      if(l.x<b0-26||l.x>b1+8||l.y<c0-26||l.y>c1+12)continue;
       const c=IB.LM[l.key];if(!c)continue;
-      bShadow(l.x,l.y,l.wT,l.dT,(c.hpx||40)*0.85,W.elevAt(l.x,l.y));
+      bShadow(l.x,l.y,l.wT,l.dT,(c.hpx||80)*0.85,W.elevAt(l.x,l.y));
     }
     /* ДЕКАЛІ: трупи, вигорілі плями (раніше створювались, але не малювались) */
     for(const d of E.decals){
@@ -185,16 +185,17 @@ IB.GFX=(function(){
     }
     /* будівлі (варіанти Kenney: cat_0..cat_N) */
     for(const b of W.blds){
-      if(b.x<b0-9||b.x>b1+2||b.y<c0-9||b.y>c1+2)continue;
+      if(b.x<b0-18||b.x>b1+6||b.y<c0-18||b.y>c1+6)continue;
       items.push({s:b.x+b.wT-1+b.y+b.dT-1,f:(gg)=>{
         const c=IB.SPR.cats[b.cat+'_'+(b.var!=null?b.var:0)]||IB.SPR.cats[b.cat];if(!c)return;
         const e=W.elevAt(b.x,b.y);
         /* АНКР ЗЕМЛІ: у канвасі будівлі під ґрунтовий ромб лежить внизу канваса
            (y = hpx+8 .. H), тому малюємо так, щоб низ канваса сів на південний
-           кут footprint — будівля СТОЇТЬ на своїх тайлах, а не тоне в землі */
-        const hpx=IB.BLD_H[b.cat]||30;
-        const ch=c.height||((b.wT+b.dT)*8+hpx+8);
-        gg.drawImage(c,IB.wx(b.x,b.y)-csx-(2+b.dT*16)+shx,IB.wy(b.x,b.y)-csy-e*14-((ch-((b.wT+b.dT)*8))+shy));
+           кут footprint — будівля СТОЇТЬ на своїх тайлах, а не тоне в землі.
+           БАТЧ 22: канваси будівель ×2 — падінг теж ×2 (4 замість 2) */
+        const hpx=IB.BLD_H[b.cat]||60;
+        const ch=c.height||((b.wT+b.dT)*8+hpx+16);
+        gg.drawImage(c,IB.wx(b.x,b.y)-csx-(4+b.dT*16)+shx,IB.wy(b.x,b.y)-csy-e*14-((ch-((b.wT+b.dT)*8))+shy));
         if(b.mural){
           const mr=IB.SPR.props.mural;
           const mx=b.x+b.wT/2,my=b.y+b.dT;
@@ -206,7 +207,7 @@ IB.GFX=(function(){
           const sg=IB.SPR.signs[b.sign%IB.SPR.signs.length];
           const mx=b.x+b.wT/2,my=b.y+b.dT;
           const sw2=sg.width*0.92,sh2=sg.height*0.92;
-          gg.drawImage(sg,IB.wx(mx,my)-csx-sw2/2+shx,IB.wy(mx,my)-csy-sh2-8+shy,sw2,sh2);
+          gg.drawImage(sg,IB.wx(mx,my)-csx-sw2/2+shx,IB.wy(mx,my)-csy-sh2-16+shy,sw2,sh2);
         }
         /* БАТЧ 14: ГРАФІТІ на стіні (LOL / LEGEND / VIKTOR...) — трохи збоку, при землі */
         if(b.graf!=null&&IB.SPR.grafs&&IB.SPR.grafs.length){
@@ -220,20 +221,20 @@ IB.GFX=(function(){
     }
     /* локації-домінанти */
     for(const l of W.lms){
-      if(l.x<b0-11||l.x>b1+2||l.y<c0-11||l.y>c1+2)continue;
+      if(l.x<b0-22||l.x>b1+6||l.y<c0-22||l.y>c1+6)continue;
       items.push({s:l.x+l.wT-1+l.y+l.dT-1,f:(gg)=>{
         const c=IB.LM[l.key];if(!c)return;
         const e=W.elevAt(l.x,l.y);
         /* якір: ay рахується у landmarks.js як (8+extraTop+ground) — низ "стін"
-           сідає на південний кут footprint */
+           сідає на південний кут footprint. БАТЧ 22: канваси локацій ×2, падінг ×2 */
         const ay=c.ay!==undefined?c.ay:(c.c.height-((l.wT+l.dT)*8));
-        gg.drawImage(c.c,IB.wx(l.x,l.y)-csx-(2+l.dT*16)+shx,IB.wy(l.x,l.y)-csy-e*14-ay+shy);
+        gg.drawImage(c.c,IB.wx(l.x,l.y)-csx-(4+l.dT*16)+shx,IB.wy(l.x,l.y)-csy-e*14-ay+shy);
       }});
     }
     /* пропси */
     for(const pr of W.props){
       const prx=pr.x|0,pry=pr.y|0;
-      if(prx<b0||prx>b1||pry<c0||pry>c1)continue;
+      if(prx<b0-4||prx>b1+4||pry<c0-4||pry>c1+4)continue;
       let sp=IB.SPR.props[pr.t];
       if(pr.t==='crate'&&IB.SPR.cratePool){
         const ci=IB.SPR.cratePool[(pr.id||0)%IB.SPR.cratePool.length];
@@ -270,7 +271,7 @@ IB.GFX=(function(){
         let img=set[CARKEY[c.dir]]||set.ne;
         if(!c.broken&&c.hp<IB.SPR.CARS[c.mdl].hp*0.45&&set[CARKEY[c.dir]+'_d'])img=set[CARKEY[c.dir]+'_d'];
         const e=W.elevAt(cx2,cy2);
-        const ANCH=IB.SPR.CAR_ANCH||44;
+        const ANCH=IB.SPR.CAR_ANCH||88;
         const sx=IB.wx(c.x,c.y)-csx-(img.width/2)+shx, sy=IB.wy(c.x,c.y)-csy-e*14-ANCH+shy;
         gg.drawImage(img,sx,sy);
         if(c.engine&&!c.broken){ /* дим з вихлопа */
@@ -289,19 +290,19 @@ IB.GFX=(function(){
         const side=IB.M.abs(dx)>IB.M.abs(dy)*1.15&&z.state==='chase';
         const img=side?sp.s[fr]:sp.f[fr];
         const e=W.elevAt(zx,zy);
-        const sx=IB.wx(z.x,z.y)-csx-32+shx, sy=IB.wy(z.x,z.y)-csy-e*14-56+shy;
+        const sx=IB.wx(z.x,z.y)-csx-64+shx, sy=IB.wy(z.x,z.y)-csy-e*14-112+shy;
         /* тінь */
-        gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+32,IB.wy(z.x,z.y)-csy-e*14+shy+2,8,3,0,0,7);gg.fill();
-        if(side&&dx<0){gg.save();gg.translate(sx+32,sy);gg.scale(-1,1);gg.drawImage(img,-32,0);gg.restore();}
+        gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+64,IB.wy(z.x,z.y)-csy-e*14+shy+4,16,6,0,0,7);gg.fill();
+        if(side&&dx<0){gg.save();gg.translate(sx+64,sy);gg.scale(-1,1);gg.drawImage(img,-64,0);gg.restore();}
         else gg.drawImage(img,sx,sy);
         /* ЗАМАХ: червоний '!' — встиг відійти або відбити */
         if(z.wind>0){
           gg.fillStyle='#e04a3a';gg.font='bold 9px monospace';gg.textAlign='center';
-          gg.fillText('!',sx+32+IB.M.sin(Date.now()*0.02)*1.5,sy-5);
+          gg.fillText('!',sx+64+IB.M.sin(Date.now()*0.02)*1.5,sy-5);
         }
         if(z.stag>0){
           gg.fillStyle='#f0d050';gg.font='bold 7px monospace';gg.textAlign='center';
-          gg.fillText('★',sx+32,sy-6);
+          gg.fillText('★',sx+64,sy-6);
         }
       }});
     }
@@ -314,25 +315,25 @@ IB.GFX=(function(){
         const set=(IB.SPR.npcs&&IB.SPR.npcs[s.pal])||IB.SPR.player.F;
         const img=set[IB.M.floor(s.anim)%set.length];
         const e=W.elevAt(sx2,sy2);
-        const sx=IB.wx(s.x,s.y)-csx-32+shx, sy=IB.wy(s.x,s.y)-csy-e*14-58+shy;
+        const sx=IB.wx(s.x,s.y)-csx-64+shx, sy=IB.wy(s.x,s.y)-csy-e*14-116+shy;
         /* тінь */
-        gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+32,IB.wy(s.x,s.y)-csy-e*14+shy+2,8,3,0,0,7);gg.fill();
+        gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+64,IB.wy(s.x,s.y)-csy-e*14+shy+4,16,6,0,0,7);gg.fill();
         gg.drawImage(img,sx,sy);
         /* крик HELP — золота бульбаша */
         if(s.state==='help'){
           const bob=IB.M.sin(Date.now()*0.006)*1.5;
           gg.fillStyle='#f0d050';gg.font='bold 8px monospace';gg.textAlign='center';
-          gg.fillText('HELP!',sx+32,sy-9+bob);
+          gg.fillText('HELP!',sx+64,sy-9+bob);
           gg.fillStyle='#e04a3a';gg.font='bold 6px monospace';
-          gg.fillText(s.name,sx+32,sy-17+bob);
+          gg.fillText(s.name,sx+64,sy-17+bob);
         } else {
           gg.fillStyle='#0b0d14cc';gg.font='5px monospace';gg.textAlign='center';
-          gg.fillText(s.name,sx+32,sy-6);
+          gg.fillText(s.name,sx+64,sy-6);
         }
         /* смуга HP героя */
         if(s.hp<55){
-          gg.fillStyle='#1a1a20';gg.fillRect(sx+24,sy-3,16,2);
-          gg.fillStyle='#e04a3a';gg.fillRect(sx+24,sy-3,IB.M.max(1,16*s.hp/55),2);
+          gg.fillStyle='#1a1a20';gg.fillRect(sx+48,sy-3,32,4);
+          gg.fillStyle='#e04a3a';gg.fillRect(sx+48,sy-3,IB.M.max(2,32*s.hp/55),4);
         }
       }});
     }
@@ -344,12 +345,12 @@ IB.GFX=(function(){
         const set=(IB.SPR.npcs&&IB.SPR.npcs[np.role])||IB.SPR.player.F;
         const img=set[IB.M.floor(Date.now()/500)%set.length];
         const e=W.elevAt(nx,ny);
-        const sx=IB.wx(np.x,np.y)-csx-32+shx, sy=IB.wy(np.x,np.y)-csy-e*14-58+shy;
+        const sx=IB.wx(np.x,np.y)-csx-64+shx, sy=IB.wy(np.x,np.y)-csy-e*14-116+shy;
         /* тінь */
-        gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+32,IB.wy(np.x,np.y)-csy-e*14+shy+2,8,3,0,0,7);gg.fill();
+        gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+64,IB.wy(np.x,np.y)-csy-e*14+shy+4,16,6,0,0,7);gg.fill();
         gg.drawImage(img,sx,sy);
         gg.fillStyle='#0b0d14cc';gg.font='5px monospace';gg.textAlign='center';
-        gg.fillText(np.n.split(' — ')[0],IB.wx(np.x,np.y)-csx+shx,sy-6);
+        gg.fillText(np.n.split(' — ')[0],IB.wx(np.x,np.y)-csx+shx,sy-8);
       }});
     }
     /* гравець (у схованку не видно — він всередині) */
@@ -361,7 +362,7 @@ IB.GFX=(function(){
         else if(IB.MAIN&&IB.MAIN.shootAnim>0)img=set[5];
         else img=PL.moving?set[IB.M.floor(PL.anim)%4]:set[0];
         const e=W.elevAt(PL.x|0,PL.y|0);
-        const sx=IB.wx(PL.x,PL.y)-csx-32+shx;
+        const sx=IB.wx(PL.x,PL.y)-csx-64+shx;
         const gy=IB.wy(PL.x,PL.y)-csy-e*14+shy;
         if(PL.swim){
           /* БАТЧ 17: ПЛАВАННЯ — тіло занурене, кола-брижі на воді */
@@ -369,20 +370,20 @@ IB.GFX=(function(){
           gg.strokeStyle='rgba(216,232,248,0.5)';gg.lineWidth=1;
           for(let rr=0;rr<3;rr++){
             const rph=6+((wt+rr*2.1)%6);
-            gg.beginPath();gg.ellipse(sx+32,gy+2,rph*1.7,rph*0.75,0,0,7);gg.stroke();
+            gg.beginPath();gg.ellipse(sx+64,gy+2,rph*3.4,rph*1.5,0,0,7);gg.stroke();
           }
-          gg.fillStyle='rgba(216,232,248,0.25)';gg.beginPath();gg.ellipse(sx+32,gy+2,14,6,0,0,7);gg.fill();
+          gg.fillStyle='rgba(216,232,248,0.25)';gg.beginPath();gg.ellipse(sx+64,gy+2,28,12,0,0,7);gg.fill();
           /* видно тільки верхню половину тіла */
-          const vis=34;
-          gg.save();gg.beginPath();gg.rect(sx-2,gy-vis,sx&&68,vis+2);gg.clip();
-          gg.drawImage(img,sx,gy-58+8);
+          const vis=68;
+          gg.save();gg.beginPath();gg.rect(sx-2,gy-vis,136,vis+2);gg.clip();
+          gg.drawImage(img,sx,gy-116+16);
           gg.restore();
           /* голова над водою — бризки */
           if(PL.moving&&IB.rnd(0,1)<0.3)E.parts.push({x:PL.x+IB.rnd(-0.3,0.3),y:PL.y+IB.rnd(-0.2,0.2),vx:IB.rnd(-0.5,0.5),vy:IB.rnd(-0.5,0.5),ttl:0.4,c:'#d8e8f8'});
         } else {
           /* тінь */
-          gg.fillStyle='rgba(8,10,16,0.34)';gg.beginPath();gg.ellipse(sx+32,gy+3,8.5,3,0,0,7);gg.fill();
-          gg.drawImage(img,sx,gy-58);
+          gg.fillStyle='rgba(8,10,16,0.34)';gg.beginPath();gg.ellipse(sx+64,gy+3,17,6,0,0,7);gg.fill();
+          gg.drawImage(img,sx,gy-116);
         }
       }});
     }
@@ -393,7 +394,7 @@ IB.GFX=(function(){
         const bob=IB.M.sin(pk.bob)*1.5;
         const gx=IB.wx(pk.x,pk.y)-csx+shx,gy=IB.wy(pk.x,pk.y)-csy+shy;
         gg.fillStyle='rgba(8,10,16,0.30)';gg.beginPath();gg.ellipse(gx,gy,4.5,1.8,0,0,7);gg.fill();
-        gg.drawImage(it.c,gx-12,gy-26+bob);
+        gg.drawImage(it.c,gx-24,gy-52+bob);
       }});
     }
     /* КВЕСТ «НЕДОСТАВЛЕНІ»: конверти листів на поверхні */
@@ -404,11 +405,11 @@ IB.GFX=(function(){
         const bob=IB.M.sin(Date.now()*0.004)*1.8;
         const gx=IB.wx(lt.x,lt.y)-csx+shx,gy=IB.wy(lt.x,lt.y)-csy+shy;
         const pul=0.12+0.1*IB.M.sin(Date.now()*0.005);
-        gg.fillStyle='rgba(240,208,80,'+pul.toFixed(2)+')';gg.beginPath();gg.ellipse(gx,gy-12+bob,11,7.5,0,0,7);gg.fill();
-        gg.fillStyle='rgba(8,10,16,0.30)';gg.beginPath();gg.ellipse(gx,gy,4.5,1.8,0,0,7);gg.fill();
-        gg.fillStyle='#e8e2c8';gg.fillRect(gx-6,gy-16+bob,12,8);
-        gg.strokeStyle='#8a7a44';gg.lineWidth=1;gg.strokeRect(gx-6.5,gy-16.5+bob,13,9);
-        gg.beginPath();gg.moveTo(gx-6,gy-16+bob);gg.lineTo(gx,gy-10+bob);gg.lineTo(gx+6,gy-16+bob);gg.stroke();
+        gg.fillStyle='rgba(240,208,80,'+pul.toFixed(2)+')';gg.beginPath();gg.ellipse(gx,gy-24+bob,22,15,0,0,7);gg.fill();
+        gg.fillStyle='rgba(8,10,16,0.30)';gg.beginPath();gg.ellipse(gx,gy,9,3.6,0,0,7);gg.fill();
+        gg.fillStyle='#e8e2c8';gg.fillRect(gx-12,gy-32+bob,24,16);
+        gg.strokeStyle='#8a7a44';gg.lineWidth=2;gg.strokeRect(gx-13,gy-33+bob,26,18);
+        gg.beginPath();gg.moveTo(gx-12,gy-32+bob);gg.lineTo(gx,gy-20+bob);gg.lineTo(gx+12,gy-32+bob);gg.stroke();
       }});
     }
     /* пожежі */

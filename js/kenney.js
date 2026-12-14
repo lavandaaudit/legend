@@ -34,6 +34,10 @@ IB.KENNEY = (function(){
       dumpster: [32, 56], traff: [32, 56], lamp: [32, 56], lamp_b: [32, 56],
       barr: [32, 56], cone: [32, 56], chimney: [32, 56], tank: [32, 56],
       fence: [32, 56], bush: [32, 56], antenna: [32, 56],
+      /* БАТЧ 22: нові дерева, бордюри, парк */
+      tree_chestnut: [38, 100], tree_lime: [34, 94], tree_park: [46, 118], tree_willow: [40, 104],
+      kerb_h: [32, 18], kerb_v: [13, 40], fence_park: [34, 40], park_gate: [58, 86],
+      fountain: [50, 56], flowerbed: [30, 24], park_lamp: [19, 88], playground: [48, 78],
     };
     let propOk = 0;
     for(const key in propsMap){

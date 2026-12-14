@@ -13,6 +13,9 @@ IB.ASSETS = (function(){
     /* БАТЧ 20: нові PNG-будівлі (модерн-башти, бізнес-центр, сталінка,
        мансардний будинок, поліклініка) — рендери assets/bld_*.png */
     moderna: 2, buscenter: 2, stalin: 2, attic: 2, clinic: 2,
+    /* БАТЧ 22 «КИЇВ ×2»: нові будівлі НА КОЖЕН РАЙОН */
+    obol_tower: 2, podil_merch: 2, old_manor: 2, khres_grand: 2, pech_villa: 2,
+    left_panel: 2, ind_hangar: 2, kpi_block: 2, solom_stal: 2, holos_tower: 2, troj_panel: 2,
   };
   const PROPS = ['tree_o','tree_o2','pine','dumpster','traff','lamp','lamp_b','barr','cone',
                  'crate','crate2','crate3','chimney','tank','fence','bush','antenna',
@@ -25,7 +28,10 @@ IB.ASSETS = (function(){
                  'arcade1','arcade_pin','arcade_claw','arcade_dance','arcade_vend','arcade_gam','arcade_air','arcade_bb','arcade_wheel','arcade_cash',
                  /* building-kit + retro-urban-kit + гори */
                  'barric_win','barric_win2','barric_door','bpipe','bcolumn',
-                 'pallet_r','planks_r','awning_r','barr_s','light_d','bench_r','mtn_rock','mtn_rock2','mtn_rock3'];
+                 'pallet_r','planks_r','awning_r','barr_s','light_d','bench_r','mtn_rock','mtn_rock2','mtn_rock3',
+                 /* БАТЧ 22: нові дерева (каштан/липа/дуб/верба), бордюри, парк */
+                 'tree_chestnut','tree_lime','tree_park','tree_willow',
+                 'kerb_h','kerb_v','fence_park','park_gate','fountain','flowerbed','park_lamp','playground'];
   const ROADS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,'wide'];
   /* БАТЧ 13: авто (car-kit), вагони (train-kit), меблі (furniture-kit) */
   const CARS = ['vaz','vaz_a','vaz_b','lanos','lanos_a','lanos_b','skoda','skoda_a','skoda_b',

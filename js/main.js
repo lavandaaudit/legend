@@ -477,12 +477,12 @@ IB.MAIN=(function(){
   }
   function assetsStage(){   /* чекаємо PNG (макс 3.6с — батч 19: PNG-локації важливіші), потім Kenney-косметика */
     const cap=new Promise(r=>setTimeout(r,3600));
-    return Promise.race([IB._assetsP||Promise.resolve(),cap]).then(()=>{applyKenney();});
+    return Promise.race([IB._assetsP||Promise.resolve(),cap]).then(()=>{applyKenney();if(IB.scaleSprites2)IB.scaleSprites2();});
   }
   function startNewGame(){
     showLoading('ГЕНЕРАЦІЯ СВІТУ • СЕКТОР КИЇВ',[
-      'МІСТО — 38 РАЙОНІВ КИЄВА',
-      'МЕТРО — 52 СТАНЦІЇ, ТРИ ЛІНІЇ, ТОНЕЛІ',
+      'ВЕЛИКИЙ КИЇВ ×2 — 41 РАЙОН • ПАРК',
+      'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×2), ТРИ ЛІНІЇ',
       'ВЦІЛІЛІ, СХОВАНКИ, ПОШТА',
       'ЗАРАЖЕНІ І ХВИЛІ',
       'АССЕТИ МІСТА (KENNEY CITY)',
@@ -499,8 +499,8 @@ IB.MAIN=(function(){
   }
   function loadGame(){
     showLoading('ВІДНОВЛЕННЯ З СХОВАНКИ • СЕКТОР КИЇВ',[
-      'МІСТО — 38 РАЙОНІВ КИЄВА',
-      'МЕТРО — 52 СТАНЦІЇ, ТРИ ЛІНІЇ, ТОНЕЛІ',
+      'ВЕЛИКИЙ КИЇВ ×2 — 41 РАЙОН • ПАРК',
+      'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×2), ТРИ ЛІНІЇ',
       'РЯТІВНИЙ ЩОДЕННИК (СЕЙВ)',
       'АССЕТИ МІСТА (KENNEY CITY)',
       'ФІНАЛЬНА ПЕРЕВІРКА СЕКТОРА',
