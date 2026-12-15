@@ -13,7 +13,11 @@ IB.scaleSprites2=(function(){
      тайли-футпринти, перекривали вулиці й проходи. Тепер вони лишаються 1:1 —
      «самі високі будівлі» стають удвічі нижчі й точно сідають на свій ромб. */
   const NOX2=['obol_tower','podil_merch','old_manor','khres_grand','pech_villa','left_panel','ind_hangar',
-    'kpi_block','solom_stal','holos_tower','troj_panel','market','school','kdg','tower16','glass','zhek','mall'];
+    'kpi_block','solom_stal','holos_tower','troj_panel','market','school','kdg','tower16','glass','zhek','mall',
+    /* БАТЧ 31: нові PNG-категорії намальовані одразу у масштабі фінального світу */
+    'panel14','khrus3','hist4','depo_m','hangar','gym','rinok',
+    /* БАТЧ 32: нові квартали — теж 1:1 футпринту */
+    'panel15','gum_b','office_c','magazin','warehouse_b','busdepot_b','tec_hall','cool_b','villa_r','cottage2_b'];
   /* БАТЧ 30 ФІКС: категорія з ключа — відрізаємо ЛИШЕ хвостовий варіант
      «_0/_1», а не перше «_»! Старий slice(0,indexOf('_')) давав
      з 'holos_tower_0' → 'holos', з 'obol_tower_0' → 'obol' — через це

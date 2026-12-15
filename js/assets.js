@@ -18,6 +18,12 @@ IB.ASSETS = (function(){
     left_panel: 2, ind_hangar: 2, kpi_block: 2, solom_stal: 2, holos_tower: 2, troj_panel: 2,
     /* БАТЧ 27: НОВІ АСЕТИ — маркет/школа/садочок/16-поверхівка/скло/ЖЕК/ТРЦ */
     market: 2, school: 2, kdg: 2, tower16: 2, glass: 2, zhek: 2, mall: 2,
+    /* БАТЧ 31 «KYIV OPEN WORLD»: нові будівлі (14-поверхівка, хрущовка-3,
+       прибутковий будинок, депо метро, ангар, спорткомплекс, ринок) */
+    panel14: 2, khrus3: 2, hist4: 2, depo_m: 1, hangar: 1, gym: 2, rinok: 2,
+    /* БАТЧ 32 «НОВІ КВАРТАЛИ + ВОДА»: перемальовані асети з референсів гравця */
+    panel15: 2, gum_b: 1, office_c: 1, magazin: 1, warehouse_b: 1, busdepot_b: 1,
+    tec_hall: 1, cool_b: 1, villa_r: 1, cottage2_b: 1,
   };
   const PROPS = ['tree_o','tree_o2','pine','dumpster','traff','lamp','lamp_b','barr','cone',
                  'crate','crate2','crate3','chimney','tank','fence','bush','antenna',
@@ -33,7 +39,9 @@ IB.ASSETS = (function(){
                  'pallet_r','planks_r','awning_r','barr_s','light_d','bench_r','mtn_rock','mtn_rock2','mtn_rock3',
                  /* БАТЧ 22: нові дерева (каштан/липа/дуб/верба), бордюри, парк */
                  'tree_chestnut','tree_lime','tree_park','tree_willow',
-                 'kerb_h','kerb_v','fence_park','park_gate','fountain','flowerbed','park_lamp','playground'];
+                 'kerb_h','kerb_v','fence_park','park_gate','fountain','flowerbed','park_lamp','playground',
+                 /* БАТЧ 32: пірс і круїзний теплохід (перемальовані асети води) */
+                 'pier_w','boat_cruise'];
   const ROADS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,'wide'];
   /* БАТЧ 13: авто (car-kit), вагони (train-kit), меблі (furniture-kit) */
   const CARS = ['vaz','vaz_a','vaz_b','lanos','lanos_a','lanos_b','skoda','skoda_a','skoda_b',

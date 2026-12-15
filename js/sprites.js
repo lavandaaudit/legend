@@ -324,6 +324,17 @@ IB.SPR = (function(){
   mkCat('dacha2',2,2,46,3,3,P.r3,P.r4,P.r2,P.d02,P.y3,{roofTile:P.t3,skip:0.22});
   mkCat('dacha3',2,2,58,4,3,P.g5,P.g6,P.g4,P.d02,P.y3,{roofTile:P.t1,skip:0.2});
 
+  /* ---------------- БАТЧ 31: НОВІ КАТЕГОРІІ «KYIV OPEN WORLD» ----------------
+     Футпринти фінального світу (мир ×2), PNG-рендери в assets/ — процедурні
+     канваси нижче = фолбек, якщо PNG не завантажились. */
+  mkCat('panel14',6,6,268,4,14,P.c3,P.c2,P.c1,P.d02,P.y3,{cor:P.c4,vent:1});
+  mkCat('khrus3',6,4,112,3,5,P.b4,P.b3,P.b2,P.d02,P.y3,{cor:P.c4,vent:1,skip:0.28});
+  mkCat('hist4',8,6,150,4,6,P.sa2,P.sa3,P.sa1,P.d02,P.y3,{roofTile:P.t2,skip:0.2});
+  mkCat('depo_m',10,6,108,6,4,P.a2,P.a3,P.a1,P.d01,P.y2,{roofTile:P.a3,vent:1});
+  mkCat('hangar',12,6,88,7,3,P.gr2,P.gr3,P.gr1,P.d01,P.y2,{roofTile:P.a2,vent:1});
+  mkCat('gym',8,6,104,5,4,P.u2,P.u3,P.u1,P.d02,P.y3,{roofTile:P.u1,vent:1});
+  mkCat('rinok',8,4,96,5,3,P.b3,P.b4,P.b2,P.d02,P.y3,{roofTile:P.r2});
+
   /* ---------------- ZOMBIES (Kenney palette) + контур ---------------- */
   /* темний контур навколо силуету — читабельність на дрібному маштабі */
   function outlineStamp(c){

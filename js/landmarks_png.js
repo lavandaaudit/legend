@@ -33,6 +33,20 @@ IB.LMPNG=(function(){
     ['aero','aero',8,6],
     ['rport','rport',7,6],
     ['darn_tec','darn_tec',10,8],
+    /* БАТЧ 31 «KYIV OPEN WORLD»: +33 нові PNG-локації */
+    ['mykh_zol','mykh_zol',5,4],['volodymyr_cath','volodymyr_cath',6,5],['opera','opera',5,4],
+    ['mariinsky','mariinsky',6,4],['rada','rada',6,4],['nbu','nbu',5,4],
+    ['chimeras','chimeras',4,3],['klov_palace','klov_palace',5,4],['palats_sportu','palats_sportu',6,4],
+    ['palace_ukraina','palace_ukraina',7,4],['askoldova','askoldova',3,3],['pamiatnyk_kh','pamiatnyk_kh',3,3],
+    ['vidubichi_mon','vidubichi_mon',5,4],['bot_gard','bot_gard',8,6],['kpi_main','kpi_main',8,5],
+    ['zoo','zoo',5,4],['tv_tower','tv_tower',2,2],['babyn_yar_mem','babyn_yar_mem',4,3],
+    ['mamsloboda','mamsloboda',6,4],['dream_town','dream_town',9,5],['dar_vokzal','dar_vokzal',6,4],
+    ['aladdin','aladdin',5,4],['pyramid','pyramid',5,4],['bykivnia','bykivnia',4,3],
+    ['library','library',7,5],['pyrohiv','pyrohiv',7,5],['feofania','feofania',5,4],
+    ['besarab','besarab',4,3],['funicular','funicular',3,3],['pyrohoscha','pyrohoscha',4,3],
+    ['kyrylo','kyrylo',4,3],['florivsky','florivsky',5,4],['mohyla','mohyla',5,3],
+    /* БАТЧ 32 «НОВІ КВАРТАЛИ + ВОДА»: Трипілля ТЕЦ, голубий храм, монумент Слави */
+    ['tri_tec','tri_tec',12,8],['church_blue','church_blue',5,4],['obelisk_glory','obelisk_glory',3,3],
   ];
   /* простий сірий силует-фолбек (поки PNG не завантажено / файла нема) */
   function fallback(wT,dT){

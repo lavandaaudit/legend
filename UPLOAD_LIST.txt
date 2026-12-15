@@ -1,0 +1,83 @@
+FILES TO UPLOAD — legend repo update v29 -> v31 (4.7 «НОВІ КВАРТАЛИ + ВОДА»)
+================================================================
+
+[(корінь)] (3 шт.)
+  CHANGELOG.txt
+  README.md
+  index.html
+
+[assets] (61 шт.)
+  assets/aladdin.png
+  assets/askoldova.png
+  assets/babyn_yar_mem.png
+  assets/besarab.png
+  assets/bld_busdepot_b_0.png
+  assets/bld_cool_b_0.png
+  assets/bld_cottage2_b_0.png
+  assets/bld_depo_m_0.png
+  assets/bld_gum_b_0.png
+  assets/bld_gym_0.png
+  assets/bld_gym_1.png
+  assets/bld_hangar_0.png
+  assets/bld_hist4_0.png
+  assets/bld_hist4_1.png
+  assets/bld_khrus3_0.png
+  assets/bld_khrus3_1.png
+  assets/bld_magazin_0.png
+  assets/bld_office_c_0.png
+  assets/bld_panel14_0.png
+  assets/bld_panel14_1.png
+  assets/bld_panel15_0.png
+  assets/bld_panel15_1.png
+  assets/bld_rinok_0.png
+  assets/bld_rinok_1.png
+  assets/bld_tec_hall_0.png
+  assets/bld_villa_r_0.png
+  assets/bld_warehouse_b_0.png
+  assets/boat_cruise.png
+  assets/bot_gard.png
+  assets/bykivnia.png
+  assets/chimeras.png
+  assets/church_blue.png
+  assets/dar_vokzal.png
+  assets/dream_town.png
+  assets/feofania.png
+  assets/florivsky.png
+  assets/funicular.png
+  assets/klov_palace.png
+  assets/kpi_main.png
+  assets/kyrylo.png
+  assets/library.png
+  assets/mamsloboda.png
+  assets/mariinsky.png
+  assets/mohyla.png
+  assets/mykh_zol.png
+  assets/nbu.png
+  assets/obelisk_glory.png
+  assets/opera.png
+  assets/palace_ukraina.png
+  assets/palats_sportu.png
+  assets/pamiatnyk_kh.png
+  assets/pier_w.png
+  assets/pyramid.png
+  assets/pyrohiv.png
+  assets/pyrohoscha.png
+  assets/rada.png
+  assets/tri_tec.png
+  assets/tv_tower.png
+  assets/vidubichi_mon.png
+  assets/volodymyr_cath.png
+  assets/zoo.png
+
+[js] (8 шт.)
+  js/assets.js
+  js/gfx.js
+  js/landmarks.js
+  js/landmarks_png.js
+  js/scale2.js
+  js/sprites.js
+  js/sys.js
+  js/world.js
+
+Разом: 72 файлів. Решта файлів репозиторію не змінювалась — не чіпай.
+Після завантаження: assets/ → assets/, js/ → js/, index.html/CHANGELOG.txt/README.md → корінь.

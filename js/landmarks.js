@@ -400,3 +400,338 @@ IB.LM = (function(){
   function SPR_TEMP(){}
   return BIG;
 })();
+
+/* ================================================================
+   БАТЧ 31 «KYIV OPEN WORLD»: +33 НОВІ ВИЗНАЧНІ МІСЦЯ КИЄВА.
+   Усі — у тому ж ізометричному 16-бітному стилі (P = IB.PAL).
+   Футпринти 1x (фігурні розміри ×2 у world.js LMS).
+   ================================================================ */
+(function(){
+  const P=IB.PAL,B=IB.LM_BIG||(IB.LM_BIG={});
+  const LM2=(name,wT,dT,hpx,extraTop,fn,ground)=>{
+    const W=(wT+dT)*16+4,H=(wT+dT)*8+hpx+8+extraTop;
+    const c=IB.mk(W,H);
+    const N=[2+dT*16,8+extraTop],E=[2+(wT+dT)*16,8+wT*8+extraTop],S=[2+wT*16,8+(wT+dT)*8+extraTop],Wc=[2,8+dT*8+extraTop];
+    fn(c.g,{N,E,S,Wc,wT,dT,hpx,baseY:8+extraTop});
+    B[name]={c,wT,dT,hpx,ay:8+extraTop+(ground===undefined?hpx:ground)};
+  };
+  const shell=(g,f,ct,cl,cr)=>{
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],cl);
+    IB.PA(g,[f.S,f.E,[f.E[0],f.E[1]+f.hpx],[f.S[0],f.S[1]+f.hpx]],cr);
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],ct);
+  };
+  const dome=(g,x,y,r,c1,c2,c3)=>{
+    IB.O(g,x,y,r,r*0.78,c1);
+    g.fillStyle=c2;g.beginPath();g.ellipse(x,y-r*0.25,r*0.82,r*0.62,0,0,7);g.fill();
+    g.fillStyle=c3;g.beginPath();g.ellipse(x-r*0.3,y-r*0.35,r*0.5,r*0.45,0,0,7);g.fill();
+    IB.P(g,x-1,y-r*0.85-7,2,8,c1);
+    g.strokeStyle=c1;g.lineWidth=1.5;g.beginPath();g.moveTo(x-3,y-r*0.85-5);g.lineTo(x+3,y-r*0.85-5);g.stroke();
+    IB.O(g,x,y-r*0.85-9,1.6,1.6,c2);
+  };
+  const greenDome=(g,x,y,r)=>{
+    IB.O(g,x,y,r,r*0.8,'#4a7a52');
+    g.fillStyle='#5e8e64';g.beginPath();g.ellipse(x,y-r*0.25,r*0.8,r*0.6,0,0,7);g.fill();
+    g.fillStyle='#72a276';g.beginPath();g.ellipse(x-r*0.3,y-r*0.35,r*0.45,r*0.4,0,0,7);g.fill();
+    IB.P(g,x-1,y-r*0.85-6,2,7,'#c8c8c8');
+    g.strokeStyle='#c8c8c8';g.lineWidth=1;g.beginPath();g.moveTo(x-2.5,y-r*0.85-4);g.lineTo(x+2.5,y-r*0.85-4);g.stroke();
+    IB.O(g,x,y-r*0.85-8,1.4,1.4,'#d8b838');
+  };
+  const windows=(g,f,cols,rows,dk,lit,seed)=>{
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const u=(i+0.5)/cols,v=(j+0.5)/rows;
+      const x1=IB.lerp(f.Wc[0],f.S[0],u),y1=IB.lerp(f.Wc[1],f.S[1],u);
+      const x2=IB.lerp(f.S[0],f.E[0],u),y2=IB.lerp(f.S[1],f.E[1],u);
+      const wx=IB.lerp(x1,x2,v),wy=IB.lerp(y1,y2,v);
+      const on=hshLite(seed+i*7+j*13)<0.55;
+      g.fillStyle=on?lit:dk;g.fillRect(wx-1.5,wy-2,3,4);
+    }
+    function hshLite(s){const x=Math.sin(s*127.1)*43758.5;return x-Math.floor(x);}
+  };
+  /* 1. МИХАЙЛІВСЬКИЙ ЗОЛОТОВЕРХИЙ */
+  LM2('mykh_zol',5,4,32,40,(g,f)=>{
+    shell(g,f,P.c4,P.wht,P.c3);
+    const cx=(f.N[0]+f.S[0])/2,cy=f.N[1]-4;
+    dome(g,cx,cy-2,8,P.y2,P.y3,P.y4);
+    dome(g,cx-14,cy+5,5,P.y1,P.y2,P.y3);
+    dome(g,cx+14,cy+5,5,P.y1,P.y2,P.y3);
+    dome(g,cx-22,cy+10,4,P.y1,P.y2,P.y3);
+    dome(g,cx+22,cy+10,4,P.y1,P.y2,P.y3);
+    IB.P(g,f.S[0]-4,f.S[1]+12,8,10,P.d02);
+  });
+  /* 2. ВОЛОДИМИРСЬКИЙ СОБОР */
+  LM2('volodymyr_cath',6,5,30,34,(g,f)=>{
+    shell(g,f,P.y4,P.sa2,P.y3);
+    const cx=(f.N[0]+f.S[0])/2,cy=f.N[1]-3;
+    dome(g,cx,cy-2,8,P.y2,P.y3,P.y4);
+    dome(g,cx-18,cy+6,5,P.y1,P.y2,P.y3);
+    dome(g,cx+18,cy+6,5,P.y1,P.y2,P.y3);
+    for(let i=0;i<4;i++){IB.P(g,f.Wc[0]+8+i*14,f.S[1]+f.hpx*0.25,5,f.hpx*0.5,P.d02);}
+  });
+  /* 3. НАЦІОНАЛЬНА ОПЕРА */
+  LM2('opera',5,4,42,26,(g,f)=>{
+    shell(g,f,P.r2,P.r3,P.r1);
+    IB.PA(g,[f.N,[f.N[0]+f.wT*16,f.N[1]],[f.N[0]+f.wT*16,f.N[1]-14],[f.N[0],f.N[1]-14]],P.r4);
+    dome(g,(f.N[0]+f.S[0])/2,f.N[1]-16,7,P.r1,P.r2,P.r3);
+    windows(g,f,5,3,P.d02,P.y3,11);
+    IB.PA(g,[f.Wc,f.S,[f.S[0],f.S[1]+f.hpx],[f.Wc[0],f.Wc[1]+f.hpx]],P.r3);
+    for(let i=0;i<5;i++)IB.P(g,f.Wc[0]+4+i*12,f.S[1]+8,3,f.hpx-14,P.wht);   /* колонада */
+  });
+  /* 4. МАРІЇНСЬКИЙ ПАЛАЦ */
+  LM2('mariinsky',6,4,36,18,(g,f)=>{
+    shell(g,f,P.u2,P.u3,P.u1);
+    IB.PA(g,[f.N,[f.N[0]+16,f.N[1]-10],[f.N[0]+f.wT*16-16,f.N[1]-10],[f.N[0]+f.wT*16,f.N[1]]],P.u3);
+    windows(g,f,6,2,P.d02,P.y3,13);
+    for(let i=0;i<7;i++)IB.P(g,f.Wc[0]+3+i*11,f.S[1]+6,3,f.hpx-10,P.wht);
+  });
+  /* 5. ВЕРХОВНА РАДА */
+  LM2('rada',6,4,34,16,(g,f)=>{
+    shell(g,f,P.c3,P.c2,P.c1);
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],P.c3);
+    const cx=(f.N[0]+f.S[0])/2;
+    IB.O(g,cx,f.N[1]-2,12,7,P.u2);        /* зелено-скляний купол */
+    g.fillStyle=P.u1;g.beginPath();g.ellipse(cx,f.N[1]-2,10,5.5,0,0,7);g.fill();
+    IB.P(g,cx-1,f.N[1]-10,2,6,P.c4);
+    for(let i=0;i<6;i++)IB.P(g,f.Wc[0]+5+i*13,f.S[1]+6,4,f.hpx-8,P.wht);
+    IB.P(g,f.S[0]-10,f.S[1]+f.hpx-2,20,3,P.y3);
+  });
+  /* 6. НАЦБАНК */
+  LM2('nbu',5,4,44,20,(g,f)=>{
+    shell(g,f,P.c2,P.gr3,P.gr1);
+    windows(g,f,5,4,P.d02,P.y3,17);
+    for(let i=0;i<4;i++)IB.P(g,f.Wc[0]+4+i*12,f.S[1]+4,4,f.hpx-6,P.gr4);
+    IB.PA(g,[[f.N[0]-2,f.N[1]-8],[f.E[0]+2,f.E[1]+6],[f.S[0],f.S[1]+2],[f.Wc[0]-2,f.Wc[1]-2]],P.gr2);
+  });
+  /* 7. БУДИНОК З ХИМЕРАМИ */
+  LM2('chimeras',4,3,38,24,(g,f)=>{
+    shell(g,f,P.sa1,P.sa2,P.b2);
+    windows(g,f,4,3,P.d02,P.y3,19);
+    for(let i=0;i<4;i++){   /* химери-голови на фронтоні */
+      const hx=f.Wc[0]+6+i*11,hy=f.N[1]+2+i*2;
+      IB.O(g,hx,hy,3,2.4,P.b3);IB.P(g,hx-1,hy-3,2,2,P.b2);IB.P(g,hx+1,hy-3,2,2,P.b2);
+    }
+    IB.PA(g,[[f.N[0]-1,f.N[1]-6],[f.E[0]+1,f.E[1]+4],[f.S[0],f.S[1]+1],[f.Wc[0]-1,f.Wc[1]-1]],P.r3);
+  });
+  /* 8. КЛОВСЬКИЙ ПАЛАЦ */
+  LM2('klov_palace',5,4,30,20,(g,f)=>{
+    shell(g,f,P.c4,P.wht,P.c3);
+    IB.PA(g,[f.N,[f.N[0]+14,f.N[1]-12],[f.N[0]+f.wT*16-14,f.N[1]-12],[f.N[0]+f.wT*16,f.N[1]]],P.c4);
+    windows(g,f,5,3,P.d02,P.y3,23);
+  });
+  /* 9. ПАЛАЦ СПОРТУ */
+  LM2('palats_sportu',6,4,26,22,(g,f)=>{
+    shell(g,f,P.u2,P.u3,P.u1);
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],P.u3);
+    g.strokeStyle=P.u1;g.lineWidth=2;
+    for(let i=1;i<6;i++){
+      g.beginPath();
+      const u1=i/6,u2v=(i+0.5)/6;
+      g.moveTo(IB.lerp(f.Wc[0],f.S[0],u1),IB.lerp(f.Wc[1],f.S[1],u1));
+      g.lineTo(IB.lerp(f.Wc[0],f.S[0],u2v),IB.lerp(f.Wc[1],f.S[1],u2v)-8);
+      g.lineTo(IB.lerp(f.Wc[0],f.S[0],u2v+0.16),IB.lerp(f.Wc[1],f.S[1],u2v+0.16)-8);
+      g.lineTo(IB.lerp(f.Wc[0],f.S[0],u1+0.16),IB.lerp(f.Wc[1],f.S[1],u1+0.16));
+      g.stroke();
+    }
+    IB.P(g,f.S[0]-10,f.S[1]+f.hpx,20,4,P.y3);
+  });
+  /* 10. ПАЛАЦ «УКРАЇНА» */
+  LM2('palace_ukraina',7,4,40,24,(g,f)=>{
+    shell(g,f,P.b4,P.b3,P.b1);
+    windows(g,f,7,3,P.d02,P.y3,29);
+    IB.PA(g,[f.N,[f.N[0]+20,f.N[1]-12],[f.N[0]+f.wT*16-20,f.N[1]-12],[f.N[0]+f.wT*16,f.N[1]]],P.b3);
+    IB.P(g,f.S[0]-14,f.S[1]+f.hpx-3,28,4,P.u2);
+  });
+  /* 11. АСКОЛЬДОВА МОГИЛА (ротонда) */
+  LM2('askoldova',3,3,22,18,(g,f)=>{
+    const cx=(f.N[0]+f.S[0])/2;
+    IB.O(g,cx,f.N[1]+6,14,10,P.c3);
+    IB.O(g,cx,f.N[1]+4,11,8,P.c4);
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2;
+      IB.P(g,cx+IB.M.cos(a)*11-1.5,f.N[1]+4+IB.M.sin(a)*5.5-1.5,3,3,P.c2);
+    }
+    dome(g,cx,f.N[1]-6,6,P.c2,P.c3,P.c4);
+  },0);
+  /* 12. ПАМ'ЯТНИК ЗАСНОВНИКАМ КИЄВА (човен) */
+  LM2('pamiatnyk_kh',3,3,20,20,(g,f)=>{
+    const cx=(f.Wc[0]+f.E[0])/2,by=f.S[1]-2;
+    IB.PA(g,[[cx-14,by],[cx+14,by],[cx+10,by+8],[cx-10,by+8]],P.b3);    /* човен */
+    IB.PA(g,[[cx-14,by],[cx-10,by+8],[cx-10,by+2],[cx-14,by-2]],P.b2);
+    IB.PA(g,[[cx-4,by-4],[cx+4,by-4],[cx+3,by-14],[cx-3,by-14]],P.wht);  /* Ростислав */
+    IB.PA(g,[[cx+5,by-3],[cx+12,by-2],[cx+11,by-10],[cx+5,by-11]],P.wht);
+    IB.O(g,cx-3,by-16,2.5,2.5,P.y3);
+    IB.O(g,cx+8,by-13,2.5,2.5,P.y3);
+  },0);
+  /* 13. ВИДУБИЦЬКИЙ МОНАСТИР */
+  LM2('vidubichi_mon',5,4,28,28,(g,f)=>{
+    shell(g,f,P.c4,P.wht,P.c3);
+    greenDome(g,(f.N[0]+f.S[0])/2,f.N[1]-3,7);
+    greenDome(g,(f.N[0]+f.S[0])/2-14,f.N[1]+2,5);
+    IB.P(g,f.S[0]-3,f.S[1]+8,6,8,P.d02);
+  });
+  /* 14. БОТАНІЧНИЙ САД (оранжерея) */
+  LM2('bot_gard',8,6,24,26,(g,f)=>{
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#2e5a34');
+    IB.PA(g,[[f.Wc[0],f.Wc[1]-8],[f.S[0],f.S[1]],[f.S[0],f.S[1]-8],[f.Wc[0],f.Wc[1]-16]],'#3e6a44');
+    IB.PA(g,[[f.S[0],f.S[1]],[f.E[0],f.E[1]-8],[f.E[0],f.E[1]-16],[f.S[0],f.S[1]-8]],'#34603c');
+    IB.O(g,(f.Wc[0]+f.S[0])/2,f.Wc[1]-14,20,12,'#8ec4a0');
+    g.fillStyle='#a8d4b4';g.beginPath();g.ellipse((f.Wc[0]+f.S[0])/2-6,f.Wc[1]-17,9,7,0,0,7);g.fill();
+    for(let i=0;i<7;i++){
+      const tx=f.Wc[0]+10+i*14,ty=f.S[1]-4-(i%3)*6;
+      IB.O(g,tx,ty,4,6,'#4a7a52');IB.P(g,tx-1,ty+5,2,7,'#3e5230');
+    }
+  });
+  /* 15. КПІ ГЛАВНИЙ КОРПУС */
+  LM2('kpi_main',8,5,44,22,(g,f)=>{
+    shell(g,f,P.r2,P.r3,P.r1);
+    IB.PA(g,[f.N,[f.N[0]+16,f.N[1]-12],[f.N[0]+f.wT*16-16,f.N[1]-12],[f.N[0]+f.wT*16,f.N[1]]],P.r4);
+    windows(g,f,8,3,P.d02,P.y3,31);
+    for(let i=0;i<10;i++)IB.P(g,f.Wc[0]+4+i*10,f.S[1]+4,3,f.hpx-8,P.wht);   /* колонада */
+  });
+  /* 16. ЗООПАРК (вежа-вхід) */
+  LM2('zoo',5,4,20,30,(g,f)=>{
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#3e5a34');
+    const cx=(f.Wc[0]+f.S[0])/2;
+    IB.PA(g,[[cx-8,f.Wc[1]],[cx+8,f.Wc[1]],[cx+6,f.Wc[1]-20],[cx-6,f.Wc[1]-20]],P.r3);
+    IB.P(g,cx-8,f.Wc[1]-22,16,4,P.r2);
+    IB.O(g,cx-4,f.Wc[1]-26,3,2.5,P.b3);IB.O(g,cx+4,f.Wc[1]-26,3,2.5,P.b3);
+    IB.P(g,cx-1,f.Wc[1]-30,2,6,P.d02);
+    for(let i=0;i<5;i++){IB.O(g,f.Wc[0]+8+i*12,f.S[1]+6-(i%2)*4,3,4,'#6a7c46');}
+  },0);
+  /* 17. ТЕЛЕВИЖА */
+  LM2('tv_tower',2,2,110,30,(g,f)=>{
+    const cx=(f.N[0]+f.S[0])/2,base=f.S[1]-4;
+    IB.PA(g,[[cx-6,base],[cx+6,base],[cx+3,base-84],[cx-3,base-84]],P.a2);
+    IB.PA(g,[[cx-3,base-84],[cx+3,base-84],[cx+1.5,base-100],[cx-1.5,base-100]],P.a3);
+    g.strokeStyle=P.a4;g.lineWidth=1;
+    for(let i=0;i<14;i++){
+      const y=base-i*6;
+      g.beginPath();g.moveTo(cx-6+i*0.36,y);g.lineTo(cx+6-i*0.36,y);g.stroke();
+    }
+    IB.O(g,cx,base-104,2.5,4,P.rd3||'#c04038');
+    IB.P(g,cx-1,base-112,2,10,P.a4);
+  },0);
+  /* 18. МЕМОРІАЛ БАБИН ЯР */
+  LM2('babyn_yar_mem',4,3,16,26,(g,f)=>{
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#4a4a50');
+    const cx=(f.Wc[0]+f.S[0])/2;
+    IB.PA(g,[[cx-10,f.S[1]-2],[cx+10,f.S[1]-2],[cx+8,f.S[1]-18],[cx-8,f.S[1]-18]],P.gr3);
+    IB.P(g,cx-2,f.S[1]-24,4,8,P.wht);IB.P(g,cx-5,f.S[1]-20,10,2,P.wht);
+    for(let i=0;i<6;i++){IB.P(g,cx-12+i*4,f.S[1]+2,3,2,P.d02);}
+  },0);
+  /* 19. МАМАЄВА СЛОБОДА (вежа-сторожка) */
+  LM2('mamsloboda',6,4,26,34,(g,f)=>{
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#3e5a34');
+    const cx=(f.Wc[0]+f.S[0])/2;
+    IB.PA(g,[[cx-9,f.Wc[1]-2],[cx+9,f.Wc[1]-2],[cx+7,f.Wc[1]-24],[cx-7,f.Wc[1]-24]],P.b2);
+    IB.PA(g,[[cx-10,f.Wc[1]-26],[cx+10,f.Wc[1]-26],[cx,f.Wc[1]-38]],P.r2);
+    IB.P(g,cx-1,f.Wc[1]-44,2,8,P.b3);
+    for(let i=0;i<6;i++){IB.P(g,f.Wc[0]+6+i*12,f.S[1]+4,2,8,P.b1);}
+  },0);
+  /* 20. DREAM TOWN (дві башти + ТРЦ) */
+  LM2('dream_town',9,5,66,20,(g,f)=>{
+    shell(g,f,P.u2,P.u3,P.u1);
+    const cx1=f.N[0]+22,cx2=f.N[0]+f.wT*16-22;
+    for(const cx of[cx1,cx2]){
+      IB.PA(g,[[cx-10,f.N[1]+2],[cx+10,f.N[1]+2],[cx+8,f.N[1]-58],[cx-8,f.N[1]-58]],'#4e6a94');
+      IB.PA(g,[[cx-8,f.N[1]-58],[cx+8,f.N[1]-58],[cx+8,f.N[1]-62],[cx-8,f.N[1]-62]],P.u3);
+      for(let j=0;j<9;j++)for(let i=0;i<4;i++)g.fillStyle=hsh2(i,j)<0.5?'#8ca8cc':'#3e567e',g.fillRect(cx-7+i*4,f.N[1]-4-j*6,3,4);
+    }
+    windows(g,f,8,2,P.d02,P.y3,37);
+    function hsh2(i,j){const x=Math.sin((i*13+j*29)*12.9)*43758.5;return x-Math.floor(x);}
+  });
+  /* 21. ДАРНИЦЬКИЙ ВОКАЗАЛ */
+  LM2('dar_vokzal',6,4,34,16,(g,f)=>{
+    shell(g,f,P.c3,P.c2,P.c1);
+    IB.PA(g,[f.N,[f.N[0]+16,f.N[1]-10],[f.N[0]+f.wT*16-16,f.N[1]-10],[f.N[0]+f.wT*16,f.N[1]]],P.c4);
+    windows(g,f,6,3,P.d02,P.y3,41);
+    IB.P(g,f.S[0]-12,f.S[1]+f.hpx-2,24,3,P.y3);
+  });
+  /* 22. ТЦ АЛАДДІН */
+  LM2('aladdin',5,4,30,26,(g,f)=>{
+    shell(g,f,P.u1,P.u2,P.u3);
+    IB.O(g,(f.N[0]+f.S[0])/2,f.N[1]-4,10,7,P.u3);
+    windows(g,f,5,3,P.d02,P.y3,43);
+    IB.P(g,f.S[0]-12,f.S[1]+f.hpx-2,24,4,P.y3);
+  });
+  /* 23. ТЦ ПІРАМІДА */
+  LM2('pyramid',5,4,28,26,(g,f)=>{
+    IB.PA(g,[[f.Wc[0],f.S[1]+f.hpx],[f.S[0],f.S[1]+f.hpx],[f.N[0],f.N[1]],[f.E[0],f.E[1]+2],[f.Wc[0],f.Wc[1]+f.hpx]],P.u1);
+    IB.PA(g,[[f.N,f.E,f.S,f.Wc]],P.u2);
+    IB.PA(g,[[f.Wc[0],f.Wc[1]],[f.S[0],f.S[1]+f.hpx],[f.E[0],f.E[1]+2],[f.N[0],f.N[1]]],P.u3);
+    windows(g,f,4,3,P.d02,P.y3,47);
+  });
+  /* 24. БИКІВНЯНСЬКІ МОГИЛИ */
+  LM2('bykivnia',4,3,14,22,(g,f)=>{
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#4a4a50');
+    const cx=(f.Wc[0]+f.S[0])/2;
+    IB.PA(g,[[cx-4,f.S[1]-2],[cx+4,f.S[1]-2],[cx+2,f.S[1]-26],[cx-2,f.S[1]-26]],P.gr2);
+    IB.O(g,cx,f.S[1]-28,3,2,P.d02);
+    IB.P(g,cx-1,f.S[1]-33,2,5,P.gr3);
+    for(let i=0;i<5;i++){IB.P(g,cx-10+i*4,f.S[1]+1,2,3,P.d02);}
+  },0);
+  /* 25. НАЦБІБЛІОТЕКА ВЕРНАДСЬКОГО (гігант-ромб) */
+  LM2('library',7,5,58,26,(g,f)=>{
+    IB.PA(g,[[f.Wc[0],f.S[1]+f.hpx],[f.S[0],f.S[1]+f.hpx],[f.N[0],f.N[1]+8],[f.Wc[0],f.Wc[1]+8]],'#e2e4ea');
+    IB.PA(g,[[f.S[0],f.S[1]+f.hpx],[f.E[0],f.E[1]+2],[f.N[0]+f.wT*16,f.N[1]+8],[f.S[0],f.S[1]+f.hpx]],'#c6c8d2');
+    IB.PA(g,[[f.N[0],f.N[1]+8],[f.E[0]+f.wT*16,f.E[1]+2],[f.E[0],f.E[1]+2],[f.S[0],f.S[1]+f.hpx],[f.N[0],f.N[1]+8]],'#d4d6de');
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#eceef2');
+    IB.P(g,f.S[0]-10,f.S[1]+f.hpx-8,20,6,P.u2);
+    IB.P(g,f.N[0]+6,f.N[1]+4,f.wT*16-12,4,P.u1);
+  });
+  /* 26. ПИРОГІВ (вітряк музею) */
+  LM2('pyrohiv',7,5,30,34,(g,f)=>{
+    IB.PA(g,[f.N,f.E,f.S,f.Wc],'#3e5a34');
+    const cx=(f.Wc[0]+f.S[0])/2;
+    IB.PA(g,[[cx-8,f.Wc[1]+2],[cx+8,f.Wc[1]+2],[cx+6,f.Wc[1]-18],[cx-6,f.Wc[1]-18]],P.b2);
+    IB.PA(g,[[cx-9,f.Wc[1]-20],[cx+9,f.Wc[1]-20],[cx,f.Wc[1]-32]],P.r3);
+    g.strokeStyle=P.b3;g.lineWidth=2;
+    g.beginPath();g.moveTo(cx,f.Wc[1]-26);g.lineTo(cx+16,f.Wc[1]-34);g.stroke();
+    g.beginPath();g.moveTo(cx,f.Wc[1]-26);g.lineTo(cx-16,f.Wc[1]-34);g.stroke();
+    for(let i=0;i<4;i++){IB.PA(g,[[f.Wc[0]+i*20+4,f.S[1]],[f.Wc[0]+i*20+12,f.S[1]],[f.Wc[0]+i*20+12,f.S[1]-12],[f.Wc[0]+i*20+4,f.S[1]-12]],P.b1);}
+  },0);
+  /* 27. ФЕОФАНІЯ (Пантелеймонівський собор) */
+  LM2('feofania',5,4,28,30,(g,f)=>{
+    shell(g,f,P.c4,P.wht,P.c3);
+    greenDome(g,(f.N[0]+f.S[0])/2,f.N[1]-2,7);
+    greenDome(g,(f.N[0]+f.S[0])/2-14,f.N[1]+3,4);
+  });
+  /* 28. БЕСАРАБСЬКИЙ РИНОК */
+  LM2('besarab',4,3,26,20,(g,f)=>{
+    shell(g,f,P.c3,P.c2,P.gr1);
+    IB.O(g,(f.N[0]+f.S[0])/2,f.N[1]-2,12,9,P.gr4);
+    IB.PA(g,[[f.N[0]+6,f.N[1]+2],[f.E[0]-4,f.E[1]],[f.S[0]-4,f.S[1]+2],[f.N[0]+8,f.N[1]+4]],P.gr2);
+  });
+  /* 29. ФУНІКУЛЕР (вікно-станція) */
+  LM2('funicular',3,3,18,16,(g,f)=>{
+    shell(g,f,P.c4,P.gr3,P.gr2);
+    IB.P(g,f.S[0]-8,f.S[1]+6,16,10,P.d02);
+    IB.P(g,f.S[0]-6,f.S[1]+8,12,6,P.y3);
+  });
+  /* 30. ЦЕРКВА ПИРОГОЩІ */
+  LM2('pyrohoscha',4,3,22,26,(g,f)=>{
+    shell(g,f,P.r3,P.r4,P.r2);
+    dome(g,(f.N[0]+f.S[0])/2,f.N[1]-2,6,P.y2,P.y3,P.y4);
+    IB.P(g,f.S[0]-3,f.S[1]+8,6,8,P.d02);
+  });
+  /* 31. КИРИЛІВСЬКА ЦЕРКВА */
+  LM2('kyrylo',4,3,24,28,(g,f)=>{
+    shell(g,f,P.wht,P.sa2,P.c3);
+    dome(g,(f.N[0]+f.S[0])/2,f.N[1]-2,6,P.y2,P.y3,P.y4);
+    dome(g,(f.N[0]+f.S[0])/2-12,f.N[1]+3,4,P.y1,P.y2,P.y3);
+  });
+  /* 32. ФЛОРІВСЬКИЙ МОНАСТИР */
+  LM2('florivsky',5,4,26,26,(g,f)=>{
+    shell(g,f,P.wht,P.c4,P.c3);
+    dome(g,(f.N[0]+f.S[0])/2-8,f.N[1]-2,6,P.y2,P.y3,P.y4);
+    dome(g,(f.N[0]+f.S[0])/2+10,f.N[1]+2,5,P.y1,P.y2,P.y3);
+    IB.P(g,f.S[0]-3,f.S[1]+8,6,8,P.d02);
+  });
+  /* 33. МОГИЛЯНКА (Корпусний корпус) */
+  LM2('mohyla',5,3,26,18,(g,f)=>{
+    shell(g,f,P.c4,P.wht,P.c3);
+    IB.PA(g,[f.N,[f.N[0]+12,f.N[1]-10],[f.N[0]+f.wT*16-12,f.N[1]-10],[f.N[0]+f.wT*16,f.N[1]]],P.c4);
+    windows(g,f,5,2,P.d02,P.y3,53);
+    for(let i=0;i<5;i++)IB.P(g,f.Wc[0]+4+i*10,f.S[1]+4,3,f.hpx-6,P.wht);
+  });
+  for(const k in B)IB.LM[k]=B[k];
+})();
