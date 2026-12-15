@@ -48,15 +48,43 @@ IB.GFX=(function(){
   function tileBounds(csx,csy){
     const WW=IB.WORLD?IB.WORLD.W-1:223, WH=IB.WORLD?IB.WORLD.H-1:223;
     const a=csx/16,b=csy/8;
-    const cxs=[a,a+30],cys=[b,b+42];
+    /* БАТЧ 28 (фікс): кути вікна БЕРУТЬСЯ З РЕАЛЬНИХ РОЗМІРІВ КАМЕРИ.
+       Раніше тут стояли a+30/b+42 від старої камери 480x336 — після підняття
+       камери до 720x504 (батч 25) нижньо-правий клин екрана не потрапляв у
+       перебір тайлів і лишався ЧОРНИМ у будь-якій точці міста — та сама
+       «чорна рамка навколо карти, яка відкривається». */
+    const cxs=[a,a+IB.CAMW/16],cys=[b,b+IB.CAMH/8];
     let minTx=1e9,maxTx=-1e9,minTy=1e9,maxTy=-1e9;
     for(const A of cxs)for(const B of cys){
       const tx=(A+B)/2,ty=(B-A)/2;
       minTx=IB.M.min(minTx,tx);maxTx=IB.M.max(maxTx,tx);
       minTy=IB.M.min(minTy,ty);maxTy=IB.M.max(maxTy,ty);
     }
-    return [IB.M.max(0,IB.M.floor(minTx)-1),IB.M.min(WW,IB.M.ceil(maxTx)+1),
+    /* БАТЧ 28: на поверхні міста межі видимих тайлів НЕ затискаються сіткою —
+       drawGround домальовує продовження світу за межами масиву (луги, поля,
+       Дніпро тягнеться далі), тож чорна рамка навколо карти більше не
+       «відкривається» по краях — місто йде у повний екран.
+       Підземка та інтер'єри — як раніше: за межами темрява (порода/стіни). */
+    if(IB.layer!=='city')return [IB.M.max(0,IB.M.floor(minTx)-1),IB.M.min(WW,IB.M.ceil(maxTx)+1),
             IB.M.max(0,IB.M.floor(minTy)-1),IB.M.min(WH,IB.M.ceil(maxTy)+1)];
+    return [IB.M.floor(minTx)-2,IB.M.ceil(maxTx)+2,IB.M.floor(minTy)-2,IB.M.ceil(maxTy)+2];
+  }
+
+  /* ---------- БАТЧ 28: продовження рельєфу за межами сітки (тільки поверхня) ----------
+     Крайній тайл карти «тягнеться» назовні: луги лишаються лугами, вода — водою.
+     Міські покриття (дороги, плитка, колія) назовні не виходять — там поля. */
+  function contTT(tx,ty){
+    const W=IB.WORLD,T=IB.TER;
+    const cx=tx<0?0:(tx>=W.W?W.W-1:tx), cy=ty<0?0:(ty>=W.H?W.H-1:ty);
+    let t=W.ter[W.ridx(cx,cy)];
+    if(t===T.road||t===T.sidewalk||t===T.pave||t===T.cobble||t===T.concrete||t===T.plaza||
+       t===T.rail||t===T.track||t===T.plat||t===T.tunnel||t===T.rubble||
+       t===T.floorw||t===T.floort||t===T.floorc||t===T.floorr)t=T.grass;
+    const h2=(tx*7+ty*13+((IB.hsh(tx,ty,77)*17)|0))%12;
+    if(t===T.grass&&h2===0)t=T.field;
+    else if(t===T.grass&&h2===1)t=T.park;
+    else if(t===T.grass&&h2===2)t=T.dirt;
+    return t;
   }
 
   /* ---------- земля ---------- */
@@ -70,10 +98,15 @@ IB.GFX=(function(){
     const[b0,b1,c0,c1]=tileBounds(csx,csy);
     for(let ty=c0;ty<=c1;ty++){
       for(let tx=b0;tx<=b1;tx++){
-        const i=W.ridx(tx,ty);
-        const sx=IB.wx(tx,ty)-csx+shx, sy=IB.wy(tx,ty)-csy+shy-W.elev[i]*14;
+        /* БАТЧ 28: тайли за межами сітки на поверхні = продовження світу
+           (поля/луги за Map-межею) — чорної рамки навколо карти більше немає */
+        const inW=tx>=0&&ty>=0&&tx<W.W&&ty<W.H;
+        if(!inW&&IB.layer!=='city')continue;
+        let i=0,tt,vr,el=0;
+        if(inW){i=W.ridx(tx,ty);tt=W.ter[i];vr=W.vrn[i];el=W.elev[i];}
+        else{tt=contTT(tx,ty);vr=(IB.hsh(tx,ty,91)*97)|0;}
+        const sx=IB.wx(tx,ty)-csx+shx, sy=IB.wy(tx,ty)-csy+shy-el*14;
         if(sx<-36||sx>IB.CAMW+36||sy<-36||sy>IB.CAMH+36)continue;
-        const tt=W.ter[i],vr=W.vrn[i];
         if(tt===T.road){
           if(W.brg[i]){
             g.drawImage(IB.SPR.ground.bridge_h[0],sx-16,sy-8);
@@ -103,8 +136,8 @@ IB.GFX=(function(){
           if(tt===T.water)v=(IB.M.floor(Date.now()/700)+((tx*7+ty*13)&1))%arr.length;
           g.drawImage(arr[v],sx-16,sy-8);
         }
-        /* скелі-обриви: південні сусіди нижчі */
-        const e=W.elev[i];
+        /* скелі-обриви: південні сусіди нижчі (за межею сітки рельєфу немає) */
+        const e=inW?W.elev[i]:0;
         if(e>0){
           const s1=W.inb(tx+1,ty)?W.elev[W.ridx(tx+1,ty)]:e;
           const s2=W.inb(tx,ty+1)?W.elev[W.ridx(tx,ty+1)]:e;
