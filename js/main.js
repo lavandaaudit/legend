@@ -178,6 +178,12 @@ IB.MAIN=(function(){
         h+='<div class="ms-h">ВИЗНАЧНІ МІСЦЯ • '+QP.r+'/'+QP.total+(QP.fin?' • КВЕСТ «СЕРЦЕ МІСТА» ВИКОНАНО':' • КВЕСТ «СЕРЦЕ МІСТА»')+'</div>';
         for(const o of JQ)h+='<div class="ms-r '+(o.done?'ml':'mu')+'" data-x="'+o.x+'" data-y="'+o.y+'" data-n="'+String(o.n).replace(/"/g,'')+'"><span class="ms-n">'+(o.done?'\u2713 ':'\u2727 ')+o.n+'</span><span class="ms-d">'+(o.done?'відвідано':'клік — маршрут')+'</span></div>';
       }
+      /* БАТЧ 30: КВЕСТ «СХОВАНКИ КИЄВА» — усі схованки міста, клік веде GPS-маршрутом */
+      if(IB.QUEST28){
+        const Q2=IB.QUEST28.progress(),J2=IB.QUEST28.journal();
+        h+='<div class="ms-h">СХОВАНКИ • КВЕСТ • '+Q2.r+'/'+Q2.total+(Q2.fin?' • «СХОВАНКИ КИЄВА» ВИКОНАНО':'')+'</div>';
+        for(const o of J2)h+='<div class="ms-r '+(o.done?'ml':'mu')+'" data-x="'+o.x+'" data-y="'+o.y+'" data-n="'+String(o.n).replace(/"/g,'')+'"><span class="ms-n">'+(o.done?'\u2713 ':'\u2727 ')+o.n+'</span><span class="ms-d">'+(o.done?'запис залишено':'клік — маршрут')+'</span></div>';
+      }
       /* БАТЧ 14: АЗС / FN< / СТАДІОНИ */
       if(P.gas&&P.gas.length){
         h+='<div class="ms-h">АЗС — '+P.gas.length+'</div>';
@@ -286,8 +292,9 @@ IB.MAIN=(function(){
     if(hud.mt!==mt){hud.mt=mt;$('hud-mtitle').textContent=mt;}
     /* відстань до цілі */
     if(m&&!G.ending){
-      const tx=(m.two&&G.flags['m6a']&&m.x2!==undefined)?m.x2:m.x;
-      const ty=(m.two&&G.flags['m6a']&&m.y2!==undefined)?m.y2:m.y;
+      const mf='m'+(G.mi+1)+'a';   /* БАТЧ 30: прапор двохточкових місій — на кожну місію свій (m6a лишається для сумісності сейвів) */
+      const tx=(m.two&&G.flags[mf]&&m.x2!==undefined)?m.x2:m.x;
+      const ty=(m.two&&G.flags[mf]&&m.y2!==undefined)?m.y2:m.y;
       const d=IB.dist(p.x,p.y,tx+0.5,ty+0.5)|0;
       const ob2='ЦІЛЬ: '+d+' м • '+W.zoneName(W.zoneAt(tx,ty));
       if(hud.ob!==ob2){hud.ob=ob2;$('hud-mob').textContent=ob2;}

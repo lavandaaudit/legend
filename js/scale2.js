@@ -14,10 +14,15 @@ IB.scaleSprites2=(function(){
      «самі високі будівлі» стають удвічі нижчі й точно сідають на свій ромб. */
   const NOX2=['obol_tower','podil_merch','old_manor','khres_grand','pech_villa','left_panel','ind_hangar',
     'kpi_block','solom_stal','holos_tower','troj_panel','market','school','kdg','tower16','glass','zhek','mall'];
+  /* БАТЧ 30 ФІКС: категорія з ключа — відрізаємо ЛИШЕ хвостовий варіант
+     «_0/_1», а не перше «_»! Старий slice(0,indexOf('_')) давав
+     з 'holos_tower_0' → 'holos', з 'obol_tower_0' → 'obol' — через це
+     NOX2 НІКОЛИ не спрацьовував для двословних категорій, вежі
+     holos_tower/obol_tower лишалися ПОДВОЄНИМИ (868px на екрані 504px) —
+     саме їх і назвав гравець у запиті «зроби меньшими». */
+  function catOf(key){return String(key).replace(/_[0-9]+$/,'');}
   function noX2(key){
-    const c=key.indexOf('_');
-    const cat=c>0?key.slice(0,c):key;
-    return NOX2.indexOf(cat)>=0;
+    return NOX2.indexOf(catOf(key))>=0;
   }
   function cv2x(src){
     if(!src)return null;
@@ -42,6 +47,32 @@ IB.scaleSprites2=(function(){
       const isImg=S.cats[k]&&S.cats[k].src;
       if(!(noX2(k)&&isImg))S.cats[k]=cv2x(S.cats[k]);
     }
+    /* БАТЧ 30: САМІ ВИСОКІ ВЕЖІ — запит гравця: «bld_holos_tower_0 — виправ,
+       зроби меньшими». Стискаємо ЛИШЕ ШАХТУ будівлі НАД ґрунтовим ромбом —
+       ромб основи лишається 1:1 з футпринтом (колізії/двері/підходи не
+       міняються), вежа стає помітно нижчою. Ключ = категорія, значення =
+       у скільки разів стиснути шахту (пораховано так, щоб вежі вийшли
+       ≤260px екранної висоти — було до 528px на екрані 504px). */
+    const SHRINK={holos_tower:.77,obol_tower:.84,tower16:.80,tower_g:.49,panel_c1:.58,panel_c2:.56,panel_c3:.52,towerb1:.77,towerb2:.71,admin4:.66,moderna:.69};
+    function shrinkShaft(c,f){
+      if(!c||!c.width||!c.height||c._shr)return c;
+      const dH=(c.width-4)/2;          /* висота ґрунтового ромба = (wT+dT)*8 */
+      const shaft=c.height-dH;
+      if(shaft<40)return c;
+      const nh=Math.max(24,Math.round(shaft*f));
+      const c2=IB.mk(c.width,nh+dH);
+      c2.g.imageSmoothingEnabled=false;
+      c2.g.drawImage(c,0,0,c.width,shaft,0,0,c.width,nh);       /* шахта — стиснута */
+      c2.g.drawImage(c,0,shaft,c.width,dH,0,nh,c.width,dH);     /* ромб — 1:1 */
+      c2._shr=f;c2._x2=1;
+      return c2;
+    }
+    for(const k in S.cats){
+      const cat=catOf(k);   /* БАТЧ 30: 'holos_tower_0' → 'holos_tower', не 'holos' */
+      if(SHRINK[cat])S.cats[k]=shrinkShaft(S.cats[k],SHRINK[cat]);
+    }
+    /* висоти для тіней/анкерів — пропорційно шахті */
+    for(const k2 in SHRINK)if(IB.BLD_H[k2])IB.BLD_H[k2]=Math.round(IB.BLD_H[k2]*SHRINK[k2]);
     /* пропси: канвас ×2 + якорі ×2 */
     if(S.props)for(const k in S.props){
       const p=S.props[k];

@@ -511,8 +511,9 @@ IB.buildWorld=function(){
       continue;
     }
     /* БАТЧ 29 «РОЗРІДНЕНО»: ЗЕЛЕНІ КИШЕНІ — частина комірок лишається газоном
-       з деревами (місто «дихає»: двори, проходи і дальність видно краще) */
-    if(roll<0.13){
+       з деревами (місто «дихає»: двори, проходи і дальність видно краще).
+       БАТЧ 30: зелених кишень БІЛЬШЕ (запит гравця «збільш двори») 0.13 → 0.16 */
+    if(roll<0.16){
       for(let ti=0;ti<3;ti++){
         const tx=gx+ri(0,7),ty=gy+ri(0,7);
         if(inb(tx,ty)&&!blk[idx(tx,ty)]&&ter[idx(tx,ty)]===T.grass)
@@ -533,12 +534,12 @@ IB.buildWorld=function(){
         if(placeB(gx+8-dB[0],gy,dB[0],dB[1],cB,z))n++;
         if(placeB(gx+2,gy+5,dC[0],dC[1],cC,z))n++;
         if(n>=2&&roll<0.18){const cg=res?'shop1':'garage',dg=CATS[cg];placeB(gx+2,gy+7-dg[1],dg[0],dg[1],cg,z);}
-        courtyard(gx+2,gy+2,4,3,z);
+        courtyard(gx+1,gy+2,6,3,z);   /* БАТЧ 30: двір ширший */
       } else if(o<0.5){    /* два ряди з двором-проходом посередині */
         if(placeB(gx,gy,dA[0],dA[1],cA,z))n++;
         if(placeB(gx+8-dB[0],gy,dB[0],dB[1],cB,z))n++;
         if(placeB(gx+2,gy+5,dC[0],dC[1],cC,z))n++;
-        courtyard(gx+2,gy+2,4,3,z);
+        courtyard(gx+1,gy+2,6,3,z);   /* БАТЧ 30: двір ширший */
       } else if(o<0.75){   /* два ряди вертикально + бічний корпус */
         if(placeB(gx,gy,dA[0],dA[1],cA,z))n++;
         if(placeB(gx,gy+4,dB[0],dB[1],cB,z))n++;
@@ -548,7 +549,7 @@ IB.buildWorld=function(){
         if(placeB(gx,gy,dA[0],dA[1],cA,z))n++;
         if(placeB(gx,gy+4,dB[0],dB[1],cB,z))n++;
         if(placeB(gx+5,gy+5,dC[0],dC[1],cC,z))n++;
-        courtyard(gx+2,gy+2,3,3,z);
+        courtyard(gx+2,gy+2,4,4,z);   /* БАТЧ 30: двір ширший і глибший */
       }
       lootProp(gx+2,gy+7);
       if(n===0){ /* фолбек: окрема будівля */
@@ -567,14 +568,14 @@ IB.buildWorld=function(){
         const[w,d]=CATS[cat];
         if(placeB(x,gy+1,w,d,cat,z))x+=w+2; else x+=3;
       }
-      courtyard(gx+1,gy+4,6,3,z);
+      courtyard(gx+1,gy+3,6,4,z);   /* БАТЧ 30: двір за рядом ширший */
     } else {
       /* БАГАТОПОВЕРХІВКА (3x3 башта / 4x3 адмінка) + зелений двір */
       const tall=res?'admin4':(z===19?(hsh(gx,gy,773)<0.5?'towerb1':'towerb2'):(z===15?'retroC':(hsh(gx,gy,773)<0.5?'panel9':'panel9b')));
       const[tW,tD]=CATS[tall];
       if(placeB(gx+2,gy+2,tW,tD,tall,z)){
         courtyard(gx+1,gy+1,6,1,z);
-        courtyard(gx+1,gy+5,6,2,z);
+        courtyard(gx+1,gy+5,6,3,z);   /* БАТЧ 30: двір у вежі глибший */
       } else {
         const cat=list[ri(0,list.length-1)];
         const[w,d]=CATS[cat];
@@ -3561,11 +3562,19 @@ IB._batch22=function(wd){
         if(placeB22(gx,gy,cA,z))0;
         if(placeB22(gx+cell-(CAT22[cB]||[6,6])[0],gy,cB,z))0;
         if(placeB22(gx+2*k,gy+5*k,cC,z))0;
-        for(let yy=gy+2*k;yy<=gy+4*k;yy++)for(let xx=gx+2*k;xx<=gx+5*k;xx++){
+        /* БАТЧ 30: двір комплекса БІЛЬШИЙ (запит гравця) — мощена площина
+           розширена з 4×3 до 6×5 тайлів комірки */
+        for(let yy=gy+k;yy<=gy+5*k;yy++)for(let xx=gx+k;xx<=gx+6*k;xx++){
           if(inb(xx,yy)&&!blk[idx(xx,yy)]&&ter[idx(xx,yy)]===T.grass)ter[idx(xx,yy)]=T.pave;
         }
         if(hsh(gx,gy,1875)<0.6&&inb(gx+3*k,gy+3*k)&&!blk[idx(gx+3*k,gy+3*k)])
-          P22(hsh(gx,gy,1876)<0.4?'tree_o':'bench',gx+3*k,gy+3*k,{s:hsh(gx,gy,1877)<0.5});
+          P22(hsh(gx,gy,1876)<0.4?'tree_o':'bench',gx+3*k,gy+3*k,{s:0});
+        /* облаштування двору: квітник / гойдалки / фонтан / друга лава */
+        const yr=hsh(gx,gy,1887);
+        if(yr<0.30&&inb(gx+5*k,gy+2*k)&&!blk[idx(gx+5*k,gy+2*k)])P22('flowerbed',gx+5*k,gy+2*k,{s:0});
+        else if(yr<0.50&&inb(gx+2*k,gy+5*k)&&!blk[idx(gx+2*k,gy+5*k)])P22('playground',gx+2*k,gy+5*k,{s:0});
+        else if(yr<0.62&&inb(gx+5*k,gy+4*k)&&!blk[idx(gx+5*k,gy+4*k)])P22('fountain',gx+5*k,gy+4*k,{s:0});
+        else if(yr<0.80&&inb(gx+2*k,gy+2*k)&&!blk[idx(gx+2*k,gy+2*k)])P22('bench',gx+2*k,gy+2*k,{s:0});
       }else if(roll<dens*0.62){
         let xx=gx;
         for(let i2=0;i2<3&&xx<gx+cell;i2++){
@@ -3771,7 +3780,10 @@ IB._batch22=function(wd){
     /* Буча */{r:[30,912,182,1058],z:25,c:['cottage_b','vill1','wood2','dacha2','school','kdg','zhek'],d:0.41},
     /* Ірпінь */{r:[12,632,192,838],z:13,c:['dacha1','dacha2','vill2','wood1','cottage_b','kdg','school'],d:0.44},
   ];
-  for(const q of D22)district22(q.r[0],q.r[1],q.r[2],q.r[3],q.z,q.c,q.d);
+  /* БАТЧ 30: двори в мікрорайонах БІЛЬШІ (запит гравця «збільш двори в домах»):
+     щільність забудови знижена на 0.04 у кожному районі — більше вільних
+     комірок під двори, газони й проходи */
+  for(const q of D22)district22(q.r[0],q.r[1],q.r[2],q.r[3],q.z,q.c,Math.max(.38,q.d-.04));
   /* ---------- 3b. БАТЧ 27 «ПОЛЯ МІЖ РАЙОНАМИ» (запит гравця: «між районами
      немає полів — все однорідне місто») ----------
      Між житловими масивами — справжні пустирі й поля, як у реальному Києві:
