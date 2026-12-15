@@ -3866,6 +3866,7 @@ IB._batch22=function(wd){
   }
   /* ---------- 5. АУДИТ ПРОХІДНОСТІ ВСІЄЇ КАРТИ ---------- */
   IB._audit22(wd);
+  IB._audit23(wd);   /* БАТЧ 28: висоти+кишені+вулиці між районами+підходи до локацій */
   /* ---------- 6. МІНІМАПА великого Києва ---------- */
   {
     const mm=IB.mk(W,H),mg=mm.g;
@@ -4033,4 +4034,216 @@ IB._audit22=function(wd){
   console.log('БАТЧ 22 АУДИТ ПРОХІДНОСТІ: відкритих тайлів '+open+', досяжно '+reached+
     ' ('+Math.round(reached/Math.max(1,open)*100)+'%), прорізано коридорів: '+carved+
     ' тайлів, пандусів: '+ramps+', стін висот: '+wallCells.length);
+};
+
+/* ================================================================
+   БАТЧ 28: АУДИТ «МІЖ РАЙОНАМИ» (запит гравця: скріншот біля Софії —
+   плаци і вулиці, якими не пройти; між районами розриви). Працює ПІСЛЯ
+   _audit22 і ДОБИВАЄ те, що той не міряв:
+   1) флуд ВРАХОВУЄ висоти (|Δelev|>1 = невидима стіна) і вважає воду
+      непрохідною для пішохода;
+   2) УСІ замкнені кишені ≥8 тайлів (не топ-10 ≥25, як у батчі 22)
+      прорізаються крізь blk 1/4 плюсом шириною 3, з градієнтом висот
+      уздовж коридору — плаци біля Софії/Майдану/Лаври відкриваються;
+   3) ВУЛИЧНА МЕРЕЖА МІЖ РАЙОНАМИ: острови road/sidewalk/cobble/pave/
+      plaza/concrete ≥24 тайлів з'єднуються з найбільшою компонентою
+      коридорами крізь blk 1/4 (до 5 раундів) — між районами завжди
+      є наскрізна вулиця;
+   4) підступи висот >1 НА ВУЛИЧНИХ тайлах згладжуються до 1
+      (невидимі сходи на дорогах/бруківці/тротуарах);
+   5) ПІДХОДИ ДО ЛОКАЦІЙ: південна грань футпринта кожної локації
+      (Софія, Лавра, Золоті ворота, Батьківщина-Мати…) — гарантований
+      прохід вниз до найближчого вільного тайла.
+   Локації (blk 3) і вода НЕ прорізаються — місто не руйнується.
+   ================================================================ */
+IB._audit23=function(wd){
+  const M=IB.M,T=IB.TER;
+  const W=wd.W,H=wd.H,ter=wd.ter,blk=wd.blk,elev=wd.elev;
+  const idx=wd.ridx,inb=wd.inb;
+  const carveable=i=>(blk[i]===1||blk[i]===4)&&ter[i]!==T.water;
+  const N=W*H;
+  const walk=new Uint8Array(N);
+  for(let i=0;i<N;i++)walk[i]=(blk[i]===0&&ter[i]!==T.water)?1:0;
+  const seen=new Uint8Array(N),q=new Int32Array(N);
+  /* --- флуд з висотами від спавну (повторний — після прорізань) --- */
+  const flood=()=>{
+    seen.fill(0);
+    let qh=0,qt=0;
+    const sp=wd.freeSpot(663,223,12)||{x:663.5,y:223.5};
+    const si=idx(sp.x|0,sp.y|0);
+    if(walk[si]){seen[si]=1;q[qt++]=si;}
+    while(qh<qt){
+      const i=q[qh++],x=i%W,y=(i/W)|0,e=elev[i];
+      if(x>0&&!seen[i-1]&&walk[i-1]&&Math.abs(elev[i-1]-e)<=1){seen[i-1]=1;q[qt++]=i-1;}
+      if(x<W-1&&!seen[i+1]&&walk[i+1]&&Math.abs(elev[i+1]-e)<=1){seen[i+1]=1;q[qt++]=i+1;}
+      if(y>0&&!seen[i-W]&&walk[i-W]&&Math.abs(elev[i-W]-e)<=1){seen[i-W]=1;q[qt++]=i-W;}
+      if(y<H-1&&!seen[i+W]&&walk[i+W]&&Math.abs(elev[i+W]-e)<=1){seen[i+W]=1;q[qt++]=i+W;}
+    }
+  };
+  flood();
+  let openW=0;
+  for(let i=0;i<N;i++)if(walk[i])openW++;
+  /* вулична сітка — потрібна carveRun (asRoad) до кишеній */
+  const rTer=[T.road,T.sidewalk,T.cobble,T.pave,T.plaza,T.concrete,T.track,T.plat];
+  const rG=new Uint8Array(N);
+  const carveRun=(path,hit,asRoad)=>{   /* плюсом шириною 3 + градієнт висот уздовж */
+    if(!path.length)return;
+    const ea=elev[path[0]],eb=elev[hit],Lp=path.length;
+    if(Math.abs(eb-ea)>Lp){const m2=Math.min(ea,eb);for(const c of path)elev[c]=m2;}
+    else if(Lp>1){for(let k=0;k<Lp;k++)elev[path[k]]=Math.round(ea+(eb-ea)*k/(Lp-1));}
+    let n2c=0;
+    for(const c of path){
+      const cx=c%W,cy=(c/W)|0;
+      for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+        const xx=cx+dx,yy=cy+dy;
+        if(!inb(xx,yy))continue;
+        const ii=idx(xx,yy);
+        if(carveable(ii)){blk[ii]=0;walk[ii]=1;if(asRoad)rG[ii]=1;n2c++;}
+      }
+    }
+    return n2c;
+  };
+  /* --- 2. кишені ≥8 тайлів: пер-кишеневий флуд + BFS крізь blk 1/4 --- */
+  const lab=new Int32Array(N),rsz2=[0];
+  let pockets=0,carvedP=0;
+  {
+    const qq=new Int32Array(N);
+    for(let i=0;i<N;i++){
+      if(!walk[i]||seen[i]||lab[i])continue;
+      const L=rsz2.length;rsz2.push(0);lab[i]=L;
+      let h=0,t=0;qq[t++]=i;
+      while(h<t){
+        const j=qq[h++],x=j%W,y=(j/W)|0;rsz2[L]++;
+        for(const n2 of[x>0?j-1:-1,x<W-1?j+1:-1,y>0?j-W:-1,y<H-1?j+W:-1]){
+          if(n2<0||lab[n2]||!walk[n2]||seen[n2])continue;
+          lab[n2]=L;qq[t++]=n2;
+        }
+      }
+    }
+  }
+  if(rsz2.length>1){
+    const q2=new Int32Array(N),pr=new Int32Array(N),pl=new Int32Array(N);
+    let h2=0,t2=0;
+    for(let i=0;i<N;i++){const l=lab[i];if(l>0&&rsz2[l]>=8){q2[t2++]=i;pr[i]=i;pl[i]=l;}}
+    while(h2<t2){
+      const i=q2[h2++],L=pl[i];
+      if(L<0)continue;                     /* кишеню вже відкрито */
+      const x=i%W,y=(i/W)|0;
+      let hit=-1;
+      for(const n2 of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1]){
+        if(n2<0)continue;
+        if(seen[n2]&&walk[n2]){hit=n2;break;}
+        if(pl[n2]||!carveable(n2))continue;
+        pl[n2]=L;pr[n2]=i;q2[t2++]=n2;
+      }
+      if(hit>=0){
+        const path=[];
+        let j=i;
+        while(j>=0&&pr[j]!==j){path.push(j);j=pr[j];}
+        path.push(j);
+        carvedP+=carveRun(path,hit)||0;
+        pockets++;
+        pl[i]=-1;   /* цю кишеню закрито — далі не ростемо її гілки */
+        for(let k2=h2;k2<t2;k2++)if(pl[q2[k2]]===L)pl[q2[k2]]=-1;
+      }
+    }
+  }
+  flood();
+  /* --- 3. вулична мережа між районами: острови ≥24 → головна, до 10 раундів ---
+     rG наповнюємо ВЖІ ПІСЛЯ кишеній — прорізані під'їзди кишеній не рахуються
+     вулицями; коридори вуличних з'єднань позначаються rG=1 у carveRun(asRoad) */
+  for(let i=0;i<N;i++)rG[i]=(blk[i]===0&&rTer.indexOf(ter[i])>=0)?1:0;
+  const rl=new Int32Array(N),rsz=[0],seedQ=new Int32Array(N),rsrc=[0];
+  const rcomps=()=>{
+    rl.fill(0);rsz.length=1;rsrc.length=1;
+    let h=0,t=0;
+    for(let i=0;i<N;i++){
+      if(!rG[i]||rl[i])continue;
+      const L=rsz.length;rsz.push(0);rsrc.push(i);rl[i]=L;seedQ[t++]=i;
+      while(h<t){
+        const j=seedQ[h++],x=j%W,y=(j/W)|0;rsz[L]++;
+        for(const n2 of[x>0?j-1:-1,x<W-1?j+1:-1,y>0?j-W:-1,y<H-1?j+W:-1]){
+          if(n2<0||rl[n2]||!rG[n2])continue;
+          rl[n2]=L;seedQ[t++]=n2;
+        }
+      }
+    }
+  };
+  let mainL=0,roadsCarved=0,rounds=0,roadsLinked=0;
+  const rq=new Int32Array(N),rp=new Int32Array(N),rvis=new Int32Array(N);
+  let stamp=0;
+  for(let round=0;round<16;round++){
+    rcomps();rounds=round+1;
+    mainL=1;
+    for(let l=1;l<rsz.length;l++)if(rsz[l]>rsz[mainL])mainL=l;
+    let merged=0;
+    for(let l=1;l<rsz.length;l++){
+      if(l===mainL||rsz[l]<24)continue;
+      stamp++;
+      let h4=0,t4=0,src=rsrc[l]||-1;
+      if(src<0||rG[src]!==1||rl[src]!==l)continue;
+      rvis[src]=stamp;rp[src]=src;rq[t4++]=src;
+      let ok=false,hit=-1,exp=0;
+      while(h4<t4&&t4<1500000){
+        const i=rq[h4++],x=i%W,y=(i/W)|0;
+        for(const n2 of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1]){
+          if(n2<0)continue;
+          /* ціль: БУДЬ-ЯКА інша вулична компонента (ланцюжок: острів→острів→
+             головна) — інакше острови за рікою не з'єднати крізь інші острови */
+          if(rG[n2]&&rl[n2]!==l){hit=n2;exp=i;ok=true;break;}
+          if(rvis[n2]===stamp)continue;
+          if(rG[n2]&&rl[n2]===l){rvis[n2]=stamp;rp[n2]=i;rq[t4++]=n2;continue;}   /* ходимо своїм островом */
+          if(carveable(n2)){rvis[n2]=stamp;rp[n2]=i;rq[t4++]=n2;continue;}
+        }
+        if(ok)break;
+      }
+      if(ok){
+        const path=[];
+        let j=exp;
+        while(j>=0&&rp[j]!==j){path.push(j);j=rp[j];}
+        path.push(j);
+        roadsCarved+=carveRun(path,hit,true)||0;
+        roadsLinked++;merged++;
+      }
+    }
+    if(!merged)break;
+  }
+  /* --- 4. невидимі сходи на вулицях: |Δelev|>1 між сусідніми вуличними --- */
+  let steps=0;
+  for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
+    const i=idx(x,y);
+    if(!rG[i])continue;
+    for(const n2 of[i+1,i+W]){
+      if(n2>=N||!rG[n2])continue;
+      const e0=elev[i],e1=elev[n2];
+      if(Math.abs(e1-e0)<=1)continue;
+      const hi=Math.max(e0,e1),lo=Math.min(e0,e1);
+      if(e0<e1)elev[i]=hi-1;else elev[n2]=hi-1;
+      if(Math.abs(elev[i]-elev[n2])>1){elev[i]=(lo+hi)>>1;elev[n2]=elev[i];}
+      steps++;
+    }
+  }
+  /* --- 5. підходи до локацій: південний вихід футпринта --- */
+  let apps=0;
+  for(const l of wd.lms){
+    const x0=l.x|0,y0=l.y|0,wT=Math.max(2,l.wT||2),dT=Math.max(2,l.dT||2);
+    for(const fx of[x0+(wT>>2),x0+wT-1-(wT>>2)]){
+      for(let d=0;d<7;d++){
+        const xx=fx,yy=y0+dT-1+d;
+        if(!inb(xx,yy))break;
+        const i=idx(xx,yy);
+        if(walk[i])break;                        /* вільний тайл — вихід є */
+        if(carveable(i)){blk[i]=0;walk[i]=1;apps++;continue;}
+        break;                                   /* локація/вода — не ріжемо */
+      }
+    }
+  }
+  flood();
+  let finW=0;
+  for(let i=0;i<N;i++)if(walk[i]&&seen[i])finW++;
+  IB.AUDIT23={open:openW,reach:finW,cover:openW?finW/openW:1,pockets,carvedP,roadsCarved,roadsLinked,rounds,steps,apps};
+  console.log('БАТЧ 28 АУДИТ «МІЖ РАЙОНАМИ»: пішки досяжно '+finW+'/'+openW+
+    ' ('+Math.round(finW/Math.max(1,openW)*100)+'%), кишеній відкрито: '+pockets+
+    ' ('+carvedP+' тайл.), вулиць з’єднано: '+roadsLinked+' ('+roadsCarved+' тайл., '+rounds+
+    ' раунд.), сходів зглажено: '+steps+', підходів до локацій: '+apps);
 };

@@ -190,6 +190,18 @@ IB.GFX=(function(){
     const lights=[];
     const items=[];
     const[b0,b1,c0,c1]=tileBounds(csx,csy);
+    /* БАТЧ 28: ПРОЗОРІСТЬ БУДІВЕЛЬ, ЩО ЗАКРИВАЮТЬ ГРАВЦЯ — коли гравець
+       заходить ЗА будівлю/локацію/дерево (той намальовується ПІЗНІШЕ за
+       глибиною x+y і його спрайт перекриває гравця на екрані), будівля
+       малюється напівпрозорою — гравця видно крізь неї */
+    const pE=W.elevAt(px|0,py|0);
+    const psx0=IB.wx(px,py)-csx, psy0=IB.wy(px,py)-csy-pE*14;
+    const pDepth=PL.car?(px+py-0.4):(PL.x+PL.y);   /* той самий ключ черги, що й у items */
+    const FADE_A=0.55;
+    const pOccl=(bx0,by0,bw,bh)=>{
+      if(psx0<=bx0||psx0>=bx0+bw)return false;
+      return (psy0>by0&&psy0<by0+bh)||(psy0-26>by0&&psy0-26<by0+bh);
+    };
     /* тіні будівель + ЛОКАЦІЙ */
     g.fillStyle='rgba(8,10,16,0.30)';
     function bShadow(tx,ty,wT,dT,hpx,e){
@@ -238,7 +250,10 @@ IB.GFX=(function(){
            БАТЧ 22: канваси будівель ×2 — падінг теж ×2 (4 замість 2) */
         const hpx=IB.BLD_H[b.cat]||60;
         const ch=c.height||((b.wT+b.dT)*8+hpx+16);
-        gg.drawImage(c,IB.wx(b.x,b.y)-csx-(4+b.dT*16)+shx,IB.wy(b.x,b.y)-csy-e*14-((ch-((b.wT+b.dT)*8))+shy));
+        const bx0=IB.wx(b.x,b.y)-csx-(4+b.dT*16)+shx, by0=IB.wy(b.x,b.y)-csy-e*14-((ch-((b.wT+b.dT)*8))+shy);
+        /* БАТЧ 28: гравець заходить ЗА будівлю — малюємо напівпрозоро */
+        if((b.x+b.wT-1+b.y+b.dT-1)>pDepth&&pOccl(bx0,by0,c.width,ch))gg.globalAlpha=FADE_A;
+        gg.drawImage(c,bx0,by0);
         if(b.mural){
           const mr=IB.SPR.props.mural;
           const mx=b.x+b.wT/2,my=b.y+b.dT;
@@ -260,6 +275,7 @@ IB.GFX=(function(){
           const gw=gf.width*0.78,gh=gf.height*0.78;
           gg.drawImage(gf,IB.wx(gx2,gy2)-csx-gw/2+shx,IB.wy(gx2,gy2)-csy-gh+shy-1,gw,gh);
         }
+        gg.globalAlpha=1;
       }});
     }
     /* локації-домінанти */
@@ -271,7 +287,11 @@ IB.GFX=(function(){
         /* якір: ay рахується у landmarks.js як (8+extraTop+ground) — низ "стін"
            сідає на південний кут footprint. БАТЧ 22: канваси локацій ×2, падінг ×2 */
         const ay=c.ay!==undefined?c.ay:(c.c.height-((l.wT+l.dT)*8));
-        gg.drawImage(c.c,IB.wx(l.x,l.y)-csx-(4+l.dT*16)+shx,IB.wy(l.x,l.y)-csy-e*14-ay+shy);
+        const lx0=IB.wx(l.x,l.y)-csx-(4+l.dT*16)+shx, ly0=IB.wy(l.x,l.y)-csy-e*14-ay+shy;
+        /* БАТЧ 28: гравець заходить ЗА локацію (собор, вежа…) — напівпрозоро */
+        if((l.x+l.wT-1+l.y+l.dT-1)>pDepth&&pOccl(lx0,ly0,c.c.width,c.c.height))gg.globalAlpha=FADE_A;
+        gg.drawImage(c.c,lx0,ly0);
+        gg.globalAlpha=1;
       }});
     }
     /* пропси */
@@ -290,7 +310,11 @@ IB.GFX=(function(){
         const gx=IB.wx(pr.x,pr.y)-csx+shx, gy=IB.wy(pr.x,pr.y)-csy-e*14+shy;
         const rx=IB.M.min(15,sp.c.width*0.30), ry=IB.M.max(2,rx*0.40);
         gg.fillStyle='rgba(8,10,16,0.30)';gg.beginPath();gg.ellipse(gx,gy-1,rx,ry,0,0,7);gg.fill();
-        gg.drawImage(sp.c,IB.wx(pr.x,pr.y)-csx-sp.ax+shx,IB.wy(pr.x,pr.y)-csy-e*14-sp.ay+shy);
+        /* БАТЧ 28: ВИСОКИЙ пропс (дерево, стовп, кіоск) закриває гравця — напівпрозоро */
+        const px0=gx-sp.ax,py0=gy-sp.ay;
+        if((pr.x+pr.y-0.5)>pDepth&&sp.c.height>=110&&pOccl(px0,py0,sp.c.width,sp.c.height))gg.globalAlpha=FADE_A;
+        gg.drawImage(sp.c,px0,py0);
+        gg.globalAlpha=1;
       }});
       if(pr.t==='lamp'||pr.t==='lamp_b'){if(IB.nightFactor()>0.12)lights.push({x:pr.x,y:pr.y,r:4.4});}
       if(pr.t==='metro_m')lights.push({x:pr.x,y:pr.y,r:2.6});
