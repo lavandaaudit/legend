@@ -6,6 +6,19 @@
    Виклик: після випікання спрайтів і ПІСЛЯ kenney.apply()/LMPNG.load() —
    функція ідемпотентна (кожен канвас масштабується лише один раз, прапорець _x2). */
 IB.scaleSprites2=(function(){
+  /* БАТЧ 29: категорії, чиї PNG-спрайти ВЖЕ намальовані в масштабі подвоєного
+     світу (батч 22/27 — CAT22-футпринти, діамант основи = (wT+dT)*16 у самому
+     PNG). Раніше cv2x подвоював їх ЩЕ РАЗ — вежі (tower16/holos_tower/obol_tower/
+     glass…) виходили 700-870px заввишки на екрані 504px і УДВІЧІ ширші за свої
+     тайли-футпринти, перекривали вулиці й проходи. Тепер вони лишаються 1:1 —
+     «самі високі будівлі» стають удвічі нижчі й точно сідають на свій ромб. */
+  const NOX2=['obol_tower','podil_merch','old_manor','khres_grand','pech_villa','left_panel','ind_hangar',
+    'kpi_block','solom_stal','holos_tower','troj_panel','market','school','kdg','tower16','glass','zhek','mall'];
+  function noX2(key){
+    const c=key.indexOf('_');
+    const cat=c>0?key.slice(0,c):key;
+    return NOX2.indexOf(cat)>=0;
+  }
   function cv2x(src){
     if(!src)return null;
     if(src._x2)return src;
@@ -23,8 +36,12 @@ IB.scaleSprites2=(function(){
   function run(){
     const S=IB.SPR;
     if(!S)return;
-    /* будівлі (канваси процедурні + PNG Kenney) */
-    if(S.cats)for(const k in S.cats)S.cats[k]=cv2x(S.cats[k]);
+    /* будівлі (канваси процедурні + PNG Kenney). PNG категорій NOX2 уже в масштабі
+       ×2-світу — не подвоюємо; процедурний фолбек (канвас без .src) подвоюється як раніше */
+    if(S.cats)for(const k in S.cats){
+      const isImg=S.cats[k]&&S.cats[k].src;
+      if(!(noX2(k)&&isImg))S.cats[k]=cv2x(S.cats[k]);
+    }
     /* пропси: канвас ×2 + якорі ×2 */
     if(S.props)for(const k in S.props){
       const p=S.props[k];
@@ -50,8 +67,10 @@ IB.scaleSprites2=(function(){
     /* вивіски, графіті, муралі */
     if(S.signs)S.signs=S.signs.map(cv2x);
     if(S.grafs)S.grafs=S.grafs.map(cv2x);
-    /* висоти будівель для тіней/анкерів */
-    if(IB.BLD_H&&!IB._bh2){for(const k in IB.BLD_H)IB.BLD_H[k]*=2;IB._bh2=1;}
+  /* висоти будівель для тіней/анкерів — БАТЧ 29: НЕ подвоюються тут.
+     IB.BLD_H у gfx.js тепер задана ОДРАЗУ в фінальних екранних пікселях
+     (старі категорії ×2, категорії батчу 22/27 — 1:1), бо масштаб спрайтів
+     тепер змішаний (див. NOX2 вище). */
     /* локації-домінанти (landmarks.js + landmarks_png.js): канвас ×2, якорі ×2 */
     if(IB.LM)for(const k in IB.LM){
       const lm=IB.LM[k];

@@ -510,7 +510,18 @@ IB.buildWorld=function(){
       lootProp(gx+4,gy+4);
       continue;
     }
-    if(roll<0.52){
+    /* БАТЧ 29 «РОЗРІДНЕНО»: ЗЕЛЕНІ КИШЕНІ — частина комірок лишається газоном
+       з деревами (місто «дихає»: двори, проходи і дальність видно краще) */
+    if(roll<0.13){
+      for(let ti=0;ti<3;ti++){
+        const tx=gx+ri(0,7),ty=gy+ri(0,7);
+        if(inb(tx,ty)&&!blk[idx(tx,ty)]&&ter[idx(tx,ty)]===T.grass)
+          prop(hsh(tx,ty,872)<0.5?'tree_o':'tree_b',tx,ty,{s:0});
+      }
+      lootProp(gx+3,gy+3);
+      continue;
+    }
+    if(roll<0.51){
       /* КОМПЛЕКС-ПІДКОВА: 3-4 ВЕЛИКИХ будинки (футпринти 3x2…4x3) навколо спільного двору.
          Лейаути перераховані під нові розміри — правий будинок вирівняний до краю комірки */
       const o=hsh(gx,gy,772);
@@ -547,14 +558,14 @@ IB.buildWorld=function(){
           if(placeB(gx+ri(0,7-w),gy+ri(0,7-d),w,d,cat,z))break;
         }
       }
-    } else if(roll<0.78){
+    } else if(roll<0.73){
       /* РЯД уздовж фасаду — вулична лінія з крамницями (без обрізання футпринтів!) */
       const shopC=res?['shop1','shop2','admin3']:['hist2','hist3','shop1'];
       let x=gx;
       for(let i=0;i<3&&x<gx+8;i++){
         const cat=(i===1&&roll<0.74)?shopC[ri(0,shopC.length-1)]:list[ri(0,list.length-1)];
         const[w,d]=CATS[cat];
-        if(placeB(x,gy+1,w,d,cat,z))x+=w+1; else x+=2;
+        if(placeB(x,gy+1,w,d,cat,z))x+=w+2; else x+=3;
       }
       courtyard(gx+1,gy+4,6,3,z);
     } else {
@@ -2279,7 +2290,7 @@ IB._expandCity3=function(wd){
         let xx=gx;
         for(let i2=0;i2<3&&xx<gx+8;i2++){
           const c=pick(1772+i2),[w2,d2]=CAT3[c];
-          if(placeB3(xx,gy+1,c,z))xx+=w2+1;else xx+=2;
+          if(placeB3(xx,gy+1,c,z))xx+=w2+2;else xx+=3;
         }
         if(hsh(gx,gy,1778)<0.5&&inb(gx+4,gy+4)&&!blk[idx(gx+4,gy+4)])P16('tree_b',gx+4,gy+4,{s:0});
       } else {
@@ -2294,8 +2305,8 @@ IB._expandCity3=function(wd){
       if(n>0&&hsh(gx,gy,1781)<0.4)P16(hsh(gx,gy,1782)<0.5?'dumpster':'barrels',gx+2,gy+6,{s:1,loot:hsh(gx,gy,1783)<0.5?'dumpster':'barrels'});
     }
   }
-  district(248,226,318,306,28,['panel9','khrus','moderna','buscenter','admin3','shop1'],0.97);      /* Шулявка — щільніше + нові будівлі (батч 20) */
-  district(246,310,289,396,37,['panel9','panel9b','moderna','khrus','khrus2','shop1','admin3'],0.97);   /* ЧОКОЛІВКА — ширша (батч 19+20) */
+  district(248,226,318,306,28,['panel9','khrus','moderna','buscenter','admin3','shop1'],0.74);      /* Шулявка — щільніше + нові будівлі (батч 20) */
+  district(246,310,289,396,37,['panel9','panel9b','moderna','khrus','khrus2','shop1','admin3'],0.74);   /* ЧОКОЛІВКА — ширша (батч 19+20) */
   placeB3(262,384,'fnmarket',37);                   /* FN< на Чоколівці */
   placeB3(252,314,'admin4',37);                     /* Політехнічний коледж */
   placeB3(254,378,'clinic',37);                     /* БАТЧ 20: поліклініка на Чоколівці */
@@ -2306,13 +2317,13 @@ IB._expandCity3=function(wd){
   placeB3(356,296,'admin3',11);placeB3(396,296,'factory',11);placeB3(366,300,'garage',11);placeB3(404,304,'garage',11);
   placeB3(360,270,'admin3',11);placeB3(392,268,'admin4',11);placeB3(400,284,'shop2',11);
   placeB3(368,306,'khrus',11);placeB3(398,306,'khrus2',11);
-  district(146,220,248,322,29,['panel9b','panel9','moderna','khrus','admin3','shop2','khrus2'],0.97);  /* Святошин — ширший (батч 19+20) */
-  district(28,214,138,336,30,['panel9','khrus2','panel9b','admin4','moderna','shop1'],0.96);       /* Академмістечко — ширше (батч 19+20) */
-  district(346,308,416,378,31,['admin4','buscenter','moderna','panel9b','shop2'],0.94);              /* Либідська (вежі-плаза) — ширша */
-  district(346,372,416,448,32,['khrus','stalin','panel9','shop1','khrus2'],0.97);                /* Деміївська — БІЛЬША + сталінки (батч 20) */
-  district(346,498,416,546,33,['panel9b','moderna','khrus','shop1'],0.95);                        /* Теремки — ширше (батч 19+20) */
+  district(146,220,248,322,29,['panel9b','panel9','moderna','khrus','admin3','shop2','khrus2'],0.74);  /* Святошин — ширший (батч 19+20) */
+  district(28,214,138,336,30,['panel9','khrus2','panel9b','admin4','moderna','shop1'],0.73);       /* Академмістечко — ширше (батч 19+20) */
+  district(346,308,416,378,31,['admin4','buscenter','moderna','panel9b','shop2'],0.71);              /* Либідська (вежі-плаза) — ширша */
+  district(346,372,416,448,32,['khrus','stalin','panel9','shop1','khrus2'],0.74);                /* Деміївська — БІЛЬША + сталінки (батч 20) */
+  district(346,498,416,546,33,['panel9b','moderna','khrus','shop1'],0.72);                        /* Теремки — ширше (батч 19+20) */
   /* Вишневе — котеджне містечко */
-  district(262,448,346,546,34,['cottage_b','vill1','wood2','vill2','dacha2'],0.93);
+  district(262,448,346,546,34,['cottage_b','vill1','wood2','vill2','dacha2'],0.70);
   placeB3(300,478,'fnmarket',34);
   placeB3(332,500,'shop2',34);
   /* ---- 5b. СОЛОМ'ЯНСЬКИЙ РАЙОН (батч 18) — між Шулявкою і Голосіївським лісом,
@@ -2333,7 +2344,7 @@ IB._expandCity3=function(wd){
   })();
   /* бронюємо майданчик СОЛОМ'ЯНСЬКОЇ ПЛОЩІ — забудова на неї не лізе */
   for(let y=312;y<=324;y++)for(let x=288;x<=306;x++){if(inb(x,y)&&blk[idx(x,y)]===0)blk[idx(x,y)]=5;}
-  district(289,312,348,396,36,['panel9','stalin','attic','khrus','khrus2','hist2','hist2b','shop1','admin3','clinic'],0.96);   /* СОЛОМ'ЯНКА — БАТЧ 20: більша, сталінки/мансарди */
+  district(289,312,348,396,36,['panel9','stalin','attic','khrus','khrus2','hist2','hist2b','shop1','admin3','clinic'],0.73);   /* СОЛОМ'ЯНКА — БАТЧ 20: більша, сталінки/мансарди */
   placeB3(262,310,'fnmarket',37);                   /* ринок біля площі (зона Чоколівки, батч 19) */
   placeB3(312,336,'admin3',36);                     /* РДА на Солом'янці */
   placeB3(316,360,'clinic',36);                     /* БАТЧ 20: поліклініка */
@@ -2352,13 +2363,13 @@ IB._expandCity3=function(wd){
   wd.towers.push({x:338,y:388,n:"ВИШКА СОЛОМ'ЯНСЬКА"});
   /* ---- 5c. БАТЧ 18: СЕЛИЩА В ПУСТОМУ ПОЯСІ — дачні селища і хутори (заповнюємо пустки) ---- */
   HR3(700,703,250,432,drt);VR3(300,303,660,784,drt);        /* ґрунтовки пд смуги */
-  district(252,686,330,744,35,['vill2','dacha2','wood2','dacha1','vill1'],0.85);
+  district(252,686,330,744,35,['vill2','dacha2','wood2','dacha1','vill1'],0.62);
   district(310,712,430,768,35,['dacha2','wood2','vill2','cottage_b'],0.8);
   HR3(780,783,462,642,drt);VR3(560,563,700,800,drt);
-  district(464,766,556,824,35,['vill1','vill2','wood1','dacha2'],0.82);
-  district(566,700,644,758,35,['wood2','vill2','dacha1'],0.78);
+  district(464,766,556,824,35,['vill1','vill2','wood1','dacha2'],0.60);
+  district(566,700,644,758,35,['wood2','vill2','dacha1'],0.56);
   HR3(618,621,14,208,drt);VR3(96,99,560,700,drt);           /* ґрунтовки західного лісу */
-  district(16,596,200,660,13,['dacha2','vill2','wood1','wood2','dacha1'],0.82);
+  district(16,596,200,660,13,['dacha2','vill2','wood1','wood2','dacha1'],0.60);
   district(30,680,180,742,13,['dacha1','dacha2','vill2','wood2'],0.8);
   /* хатки-лісничівки в Мощунському лісі + стежка */
   HR3(150,153,60,300,drt);
@@ -3538,7 +3549,11 @@ IB._batch22=function(wd){
     cell=cell||16;
     for(let gy=y0;gy<y1-cell;gy+=cell)for(let gx=x0;gx<x1-cell;gx+=cell){
       const roll=hsh(gx,gy,1871);
-      if(roll>dens)continue;
+      if(roll>dens){   /* БАТЧ 29: розрідження — на вільних комірках зелені кишені */
+        if(hsh(gx,gy,1885)<0.3&&inb(gx+8,gy+8)&&!blk[idx(gx+8,gy+8)])
+          P22(hsh(gx,gy,1886)<0.5?'tree_o':'tree_b',gx+8,gy+8,{s:0});
+        continue;
+      }
       const pick=s=>cats[((hsh(gx,gy,s)*cats.length)|0)%cats.length]||cats[0];
       const k=cell/8;
       if(roll<dens*0.34){
@@ -3555,7 +3570,7 @@ IB._batch22=function(wd){
         let xx=gx;
         for(let i2=0;i2<3&&xx<gx+cell;i2++){
           const c=pick(1872+i2),[w2]=CAT22[c]||[6];
-          if(placeB22(xx,gy+k,c,z))xx+=w2+2;else xx+=4;
+          if(placeB22(xx,gy+k,c,z))xx+=w2+4;else xx+=6;
         }
         if(hsh(gx,gy,1878)<0.5&&inb(gx+4*k,gy+4*k)&&!blk[idx(gx+4*k,gy+4*k)])P22('tree_b',gx+4*k,gy+4*k,{s:0});
       }else{
@@ -3719,42 +3734,42 @@ IB._batch22=function(wd){
   }
   /* ---------- 3. УЩІЛЬНЕННЯ РАЙОНІВ НОВИМИ БУДІВЛЯМИ ---------- */
   const D22=[
-    /* Оболонь */{r:[620,140,824,324],z:0,c:['obol_tower','panel9','panel9b','moderna','khrus','shop1','tower16','glass','market','zhek'],d:0.82},
-    /* Поділ */{r:[688,294,906,428],z:1,c:['podil_merch','hist2','attic','shop1','khrus','zhek','market','school'],d:0.72},
+    /* Оболонь */{r:[620,140,824,324],z:0,c:['obol_tower','panel9','panel9b','moderna','khrus','shop1','tower16','glass','market','zhek'],d:0.64},
+    /* Поділ */{r:[688,294,906,428],z:1,c:['podil_merch','hist2','attic','shop1','khrus','zhek','market','school'],d:0.56},
     /* Старе місто — БАТЧ 25: прямокутник [240,400,380,500] стояв у Святошині/Мощуні, за картою Києва Верхнє місто — захід Подолу і Хрещатика */
-    {r:[600,386,812,500],z:2,c:['old_manor','hist2','hist3','attic','stalin','zhek','market'],d:0.74},
+    {r:[600,386,812,500],z:2,c:['old_manor','hist2','hist3','attic','stalin','zhek','market'],d:0.58},
     /* Хрещатик/Майдан — БАТЧ 25: [640,440,760,500] було в районі вокзалу; Хрещатик — між Золотими Ворота и Майданом */
-    {r:[756,428,876,504],z:3,c:['khres_grand','admin3','stalin','shop2','glass','market'],d:0.72},
+    {r:[756,428,876,504],z:3,c:['khres_grand','admin3','stalin','shop2','glass','market'],d:0.56},
     /* Печерськ — БАТЧ 25: [540,560,700,780] стояло на Солом'янці; Печерськ — пд-схід від Майдана, біля Лаври */
-    {r:[778,462,964,644],z:5,c:['pech_villa','hist2','attic','admin3','glass','kdg','zhek'],d:0.72},
-    /* Лівий берег */{r:[918,142,1136,482],z:8,c:['left_panel','panel9','troj_panel','moderna','shop1','tower16','glass','market','mall'],d:0.8},
-    /* Промзона */{r:[928,470,1156,656],z:10,c:['ind_hangar','factory','garage','factory2','mall','market'],d:0.68},
+    {r:[778,462,964,644],z:5,c:['pech_villa','hist2','attic','admin3','glass','kdg','zhek'],d:0.56},
+    /* Лівий берег */{r:[918,142,1136,482],z:8,c:['left_panel','panel9','troj_panel','moderna','shop1','tower16','glass','market','mall'],d:0.62},
+    /* Промзона */{r:[928,470,1156,656],z:10,c:['ind_hangar','factory','garage','factory2','mall','market'],d:0.53},
     /* Троєщина — БАТЧ 25: [540,30,760,240] стояло на лівому березі річки (Оболонь!); Троєщина — за Дніпром на північ */
-    {r:[948,28,1316,268],z:14,c:['troj_panel','panel_c1','panel_c2','panel9b','shop1','tower16','school','kdg','zhek','market'],d:0.77},
-    /* Шулявка/КПІ */{r:[478,446,656,620],z:28,c:['kpi_block','moderna','panel9','buscenter','admin3','shop1','glass','tower16','school','zhek','mall'],d:0.8},
-    /* Чоколівка */{r:[478,612,592,802],z:37,c:['panel9','moderna','khrus2','kpi_block','shop1','market','zhek','school'],d:0.74},
-    /* Святошин */{r:[278,432,510,656],z:29,c:['panel9b','left_panel','moderna','khrus','admin3','shop2','tower16','glass','mall','market'],d:0.78},
-    /* Академмістечко */{r:[40,420,290,684],z:30,c:['panel9','obol_tower','khrus2','admin4','shop1','glass','school','kdg','market','zhek'],d:0.76},
-    /* Солом'янка */{r:[564,616,710,804],z:36,c:['solom_stal','stalin','attic','khrus','clinic','shop1','zhek','school','kdg','market'],d:0.76},
-    /* Либідська */{r:[680,608,848,768],z:31,c:['buscenter','holos_tower','moderna','admin4','shop2','glass','tower16','mall'],d:0.74},
-    /* Деміївська */{r:[680,736,848,910],z:32,c:['solom_stal','stalin','khrus','attic','shop1','market','school','kdg','zhek','mall'],d:0.78},
+    {r:[948,28,1316,268],z:14,c:['troj_panel','panel_c1','panel_c2','panel9b','shop1','tower16','school','kdg','zhek','market'],d:0.60},
+    /* Шулявка/КПІ */{r:[478,446,656,620],z:28,c:['kpi_block','moderna','panel9','buscenter','admin3','shop1','glass','tower16','school','zhek','mall'],d:0.62},
+    /* Чоколівка */{r:[478,612,592,802],z:37,c:['panel9','moderna','khrus2','kpi_block','shop1','market','zhek','school'],d:0.58},
+    /* Святошин */{r:[278,432,510,656],z:29,c:['panel9b','left_panel','moderna','khrus','admin3','shop2','tower16','glass','mall','market'],d:0.61},
+    /* Академмістечко */{r:[40,420,290,684],z:30,c:['panel9','obol_tower','khrus2','admin4','shop1','glass','school','kdg','market','zhek'],d:0.59},
+    /* Солом'янка */{r:[564,616,710,804],z:36,c:['solom_stal','stalin','attic','khrus','clinic','shop1','zhek','school','kdg','market'],d:0.59},
+    /* Либідська */{r:[680,608,848,768],z:31,c:['buscenter','holos_tower','moderna','admin4','shop2','glass','tower16','mall'],d:0.58},
+    /* Деміївська */{r:[680,736,848,910],z:32,c:['solom_stal','stalin','khrus','attic','shop1','market','school','kdg','zhek','mall'],d:0.61},
     /* Теремки — БАТЧ 25: прямокутник зсунуто в ліс; за картою Києва масив — між Іподромом і лісом */
-    {r:[676,892,850,1042],z:33,c:['holos_tower','obol_tower','panel9b','moderna','shop1','glass','tower16','kdg','market','zhek','mall'],d:0.76},
-    /* Вишневе */{r:[512,888,704,1040],z:34,c:['cottage_b','vill1','wood2','dacha2','kdg','school'],d:0.62},
+    {r:[676,892,850,1042],z:33,c:['holos_tower','obol_tower','panel9b','moderna','shop1','glass','tower16','kdg','market','zhek','mall'],d:0.59},
+    /* Вишневе */{r:[512,888,704,1040],z:34,c:['cottage_b','vill1','wood2','dacha2','kdg','school'],d:0.48},
     /* Голосіївський ліс — дачі (схід від колишнього парку, за картою Києва ліс пд. Теремок) */
-    {r:[660,1372,816,1540],z:35,c:['cottage_b','vill2','wood2','dacha1','school','kdg'],d:0.52},
+    {r:[660,1372,816,1540],z:35,c:['cottage_b','vill2','wood2','dacha1','school','kdg'],d:0.41},
     /* БАТЧ 25: НОВІ ЖИЛІ РАЙОНИ (місто цілісне + карта Києва) */
     /* ГОЛОСІЇВСЬКИЙ МАСИВ — на місці колишнього парку: панельні вежі */
-    {r:[294,778,532,1338],z:40,c:['holos_tower','panel9','panel9b','khrus2','moderna','shop1','obol_tower','tower16','school','kdg','market','zhek'],d:0.74},
+    {r:[294,778,532,1338],z:40,c:['holos_tower','panel9','panel9b','khrus2','moderna','shop1','obol_tower','tower16','school','kdg','market','zhek'],d:0.58},
     /* ВІДРОДЖЕННЯ • СОВКИ — приватний сектор з новобудовами */
-    {r:[406,1320,674,1510],z:41,c:['cottage_b','vill1','wood2','dacha2','holos_tower','shop1','school','kdg','market','zhek'],d:0.62},
+    {r:[406,1320,674,1510],z:41,c:['cottage_b','vill1','wood2','dacha2','holos_tower','shop1','school','kdg','market','zhek'],d:0.48},
     /* ХАРКІВСЬКИЙ МАСИВ • ПОЗНЯКИ — пд-схід за промзоною, вздовж Харківського шосе */
-    {r:[1044,628,1620,944],z:42,c:['panel_b1','panel_b2','towerb1','towerb2','moderna','khrus','shop1','tower16','glass','school','market','mall','zhek'],d:0.72},
-    /* Бориспіль */{r:[1616,428,1856,772],z:38,c:['obol_tower','panel_b1','panel_b2','moderna','shop2','tower16','glass','school','zhek','mall'],d:0.62},
+    {r:[1044,628,1620,944],z:42,c:['panel_b1','panel_b2','towerb1','towerb2','moderna','khrus','shop1','tower16','glass','school','market','mall','zhek'],d:0.56},
+    /* Бориспіль */{r:[1616,428,1856,772],z:38,c:['obol_tower','panel_b1','panel_b2','moderna','shop2','tower16','glass','school','zhek','mall'],d:0.48},
     /* Бровари — БАТЧ 25: [1180,80,1420,300] стояло в лісі Десни; місто — у своїй зоні z26 на сході */
-    {r:[1466,156,1610,572],z:26,c:['panel_b1','panel_b2','left_panel','moderna','fnmarket','tower16','school','market','zhek'],d:0.64},
-    /* Буча */{r:[30,912,182,1058],z:25,c:['cottage_b','vill1','wood2','dacha2','school','kdg','zhek'],d:0.52},
-    /* Ірпінь */{r:[12,632,192,838],z:13,c:['dacha1','dacha2','vill2','wood1','cottage_b','kdg','school'],d:0.57},
+    {r:[1466,156,1610,572],z:26,c:['panel_b1','panel_b2','left_panel','moderna','fnmarket','tower16','school','market','zhek'],d:0.50},
+    /* Буча */{r:[30,912,182,1058],z:25,c:['cottage_b','vill1','wood2','dacha2','school','kdg','zhek'],d:0.41},
+    /* Ірпінь */{r:[12,632,192,838],z:13,c:['dacha1','dacha2','vill2','wood1','cottage_b','kdg','school'],d:0.44},
   ];
   for(const q of D22)district22(q.r[0],q.r[1],q.r[2],q.r[3],q.z,q.c,q.d);
   /* ---------- 3b. БАТЧ 27 «ПОЛЯ МІЖ РАЙОНАМИ» (запит гравця: «між районами

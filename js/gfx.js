@@ -8,13 +8,19 @@ IB.wy=(x,y)=>(x+y)*8;
    більше міста: видно цілі мікрорайони, а не окремий двір. */
 IB.CAMW=720;IB.CAMH=504;
 /* приблизна висота будівель по категоріях (для тіней + якоря землі) — СИНХРОН з build_assets.py CATS (БАТЧ 8):
-   герой 30px, будівлі ЗБІЛЬШЕНІ: хрущовки 3x2 (стіна ~104px), панельки-башти 3x3 (~250px),
-   адмінки 4x2/4x3, заводи 4x3 — усі значно вищі за героя, як у Zombie City HD */
-IB.BLD_H={khrus:88,khrus2:90,panel9:210,panel9b:210,hist2:72,hist2b:74,hist2c:76,hist3:82,admin3:126,admin4:190,shop1:64,shop2:66,factory:92,factory2:112,garage:44,khrus_dmg:86,panel9_dmg:196,hist_ruin:48,dacha1:80,dacha2:74,dacha3:86,
-  panel_c1:224,panel_c2:232,panel_c3:248,tower_g:264,fnmarket:92,vill1:92,vill2:78,
-  /* батч 16: райони області */ wood1:64,wood2:60,cottage_b:88,panel_b1:168,panel_b2:184,panel_v1:176,
-  /* БАТЧ 20: нові PNG-будівлі */ moderna:180,buscenter:110,stalin:96,attic:76,clinic:88,
-  /* БАТЧ 27: нові будівлі */ market:120,school:150,kdg:110,tower16:330,glass:280,zhek:120,mall:190};
+   герой 60px (×2), будівлі ЗБІЛЬШЕНІ: хрущовки 3x2 (стіна ~176px), панельки-башти 3x3 (~420px),
+   адмінки 4x2/4x3, заводи 4x3 — усі значно вищі за героя, як у Zombie City HD.
+   БАТЧ 29: значення задані ОДРАЗУ в фінальних екранних пікселях (scale2.js більше
+   не подвоює BLD_H). Старі категорії (спрайти ×2) — подвоєні значення; категорії
+   батчу 22/27 (спрайти 1:1, див. scale2 NOX2) — фактичні висоти PNG: «самі
+   високі» вежі (tower16/holos_tower/obol_tower/glass…) стали вдвічі нижчі —
+   315-330px замість 630-660px, вулиці й проходи видно з-за них. */
+IB.BLD_H={khrus:176,khrus2:180,panel9:420,panel9b:420,hist2:144,hist2b:148,hist2c:152,hist3:164,admin3:252,admin4:380,shop1:128,shop2:132,factory:184,factory2:224,garage:88,khrus_dmg:172,panel9_dmg:392,hist_ruin:96,dacha1:160,dacha2:148,dacha3:172,
+  panel_c1:448,panel_c2:464,panel_c3:496,tower_g:528,fnmarket:184,vill1:184,vill2:156,
+  /* батч 16: райони області */ wood1:128,wood2:120,cottage_b:176,panel_b1:336,panel_b2:368,panel_v1:352,
+  /* БАТЧ 20: нові PNG-будівлі */ moderna:360,buscenter:220,stalin:192,attic:152,clinic:176,
+  /* БАТЧ 22 (спрайти 1:1) */ obol_tower:300,podil_merch:88,old_manor:136,khres_grand:246,pech_villa:118,left_panel:260,ind_hangar:122,kpi_block:150,solom_stal:124,holos_tower:330,troj_panel:240,
+  /* БАТЧ 27 (спрайти 1:1) */ market:69,school:91,kdg:57,tower16:315,glass:247,zhek:73,mall:133};
 
 IB.GFX=(function(){
   const P=IB.PAL,M=IB.M;
@@ -638,6 +644,38 @@ IB.GFX=(function(){
     }
     /* БАТЧ 27: РАНКОВИЙ ТУМАН ПРИБРАНО — запит гравця «не треба щоб туман
        був»: місто видно чітко в будь-яку погоду і будь-яку годину. */
+    /* --- БАТЧ 29: БЕКОН «КУДИ ЙДЕШ» — над точкою маршруту висить пін,
+       якщо вона в кадрі; за кадром — червона стрілка на краю екрана з відстанню --- */
+    if(IB.layer==='city'&&IB.G&&IB.G.flags&&IB.G.flags.way){
+      const wpt=IB.G.flags.way, NOW2=Date.now();
+      const bx=IB.wx(wpt.x,wpt.y)-csx, by=IB.wy(wpt.x,wpt.y)-csy-26;
+      const dd=IB.dist(px,py,wpt.x,wpt.y);
+      if(bx>-20&&bx<IB.CAMW+20&&by>-30&&by<IB.CAMH+30){
+        const pr=6+IB.M.sin(NOW2/240)*2;
+        g.strokeStyle='rgba(255,80,64,0.85)';g.lineWidth=2;
+        g.beginPath();g.arc(bx,by,pr+4,0,7);g.stroke();g.lineWidth=1;
+        g.fillStyle=WAYC;
+        g.beginPath();g.moveTo(bx,by-16);g.lineTo(bx+6,by-6);g.lineTo(bx,by);g.lineTo(bx-6,by-6);g.closePath();g.fill();
+        g.fillRect(bx-1,by-28,2,14);
+        g.font='bold 9px monospace';g.textAlign='center';
+        g.fillStyle='#0b0d14cc';g.fillRect(bx-34,by-42,68,12);
+        g.fillStyle='#ff8a78';g.fillText(distTxt(dd),bx,by-33);
+      } else {
+        const cx2=IB.wx(px,py)-csx, cy2=IB.wy(px,py)-csy-26;
+        let dx2=bx-cx2, dy2=by-cy2;const L2=IB.M.hypot(dx2,dy2)||1;dx2/=L2;dy2/=L2;
+        let t2=1e9;
+        if(dx2>0)t2=IB.M.min(t2,(IB.CAMW-22-cx2)/dx2);if(dx2<0)t2=IB.M.min(t2,(22-cx2)/dx2);
+        if(dy2>0)t2=IB.M.min(t2,(IB.CAMH-30-cy2)/dy2);if(dy2<0)t2=IB.M.min(t2,(30-cy2)/dy2);
+        const ex=cx2+dx2*t2, ey=cy2+dy2*t2;
+        g.save();g.translate(ex,ey);g.rotate(IB.M.atan2(dy2,dx2));
+        g.fillStyle=WAYC;
+        g.beginPath();g.moveTo(9,0);g.lineTo(-6,-6);g.lineTo(-2,0);g.lineTo(-6,6);g.closePath();g.fill();
+        g.restore();
+        g.font='bold 8px monospace';g.textAlign='center';
+        g.fillStyle='#0b0d14cc';g.fillRect(ex-26,ey+8,52,11);
+        g.fillStyle='#ff8a78';g.fillText(distTxt(dd),ex,ey+17);
+      }
+    }
     /* --- ШОРОХОВАТІСТЬ: зерно кіноплівки (3 кадри, півкадровий строб) --- */
     grainT++;
     if(grainT%2===0)grainIdx=(grainIdx+1)%GRAIN.length;
@@ -1082,21 +1120,38 @@ IB.GFX=(function(){
     _zov=c;_zovW=W;
     return c;
   }
-  /* ---- зум карти (кнопки + колесо) і панорамування (перетягування) ---- */
+  /* ---- зум карти (кнопки + колесо + клавіші) і панорамування (перетягування).
+     БАТЧ 29: максимум ×6 (було ×3.6), зум ПІД КУРСОР (якір — точка карти під
+     мишкою не з'їжджає), підписи масштабуються разом із зумом — на великому
+     зумі назви районів/станцій читається нормально */
   MV.z=1;MV.px=0;MV.py=0;
-  function mapZoom(d){
-    if(d===0){MV.z=1;MV.px=0;MV.py=0;}
-    else MV.z=IB.clamp((MV.z||1)*(d>0?1.4:1/1.4),1,3.6);
+  function mapBaseS(){
+    const W=IB.WORLD;if(!W)return 0.25;
+    const availW=500-16-14, availH=580-36-44;
+    return IB.M.min(availW/W.W,availH/W.H);
+  }
+  function mapZoom(d,ax,ay){
+    const W=IB.WORLD;if(!W)return;
+    const baseS=mapBaseS();
+    if(d===0){MV.z=1;MV.px=0;MV.py=0;return;}
+    const z0=MV.z||1, z1=IB.clamp(z0*(d>0?1.4:1/1.4),1,6);
+    MV.z=z1;
+    /* якір: тримаємо точку (ax,ay) полотна на тому самому місці карти */
+    if(ax!=null&&MV.s){
+      const s0=MV.s, s1=baseS*z1;
+      const wx=(ax-MV.mx)/s0, wy=(ay-MV.my)/s0;
+      MV.px=ax-16-wx*s1;MV.py=ay-36-wy*s1;
+    }
   }
   function mapPan(dx,dy){MV.px=(MV.px||0)+dx;MV.py=(MV.py||0)+dy;}
   function drawBigMap(g){
-    const W=IB.WORLD,PL=IB.PL,G=IB.G,CW=720,CH=580;
+    const W=IB.WORLD,PL=IB.PL,G=IB.G,CW=500,CH=580;
     g.imageSmoothingEnabled=false;
     g.fillStyle='#07080d';g.fillRect(0,0,CW,CH);
     if(!W)return;
     const metroL=IB.layer==='metro',NOW=Date.now();
-    /* --- геометрія: вікно карти ліворуч, права панель (DOM) 210px; зум + панорама --- */
-    const availW=CW-16-210-14, availH=CH-36-44;
+    /* --- геометрія: вікно карти майже на все полотно (панель об'єктів — DOM праворуч) --- */
+    const availW=CW-16-14, availH=CH-36-44;
     const baseS=IB.M.min(availW/W.W,availH/W.H);
     const z=MV.z||1, s=baseS*z;
     const mw=W.W*s, mh=W.H*s;
@@ -1110,9 +1165,9 @@ IB.GFX=(function(){
     /* --- заголовок + індикатор зуму --- */
     g.font='bold 13px monospace';g.textAlign='left';
     g.fillStyle='#f0d050';
-    g.fillText(metroL?'МЕТРО • СХЕМА ТУНЕЛІВ — 2-ГА МАПА':'ПЛАН МІСТА КИЇВ — РАЙОНИ • БУДИНКИ • GPS',16,24);
+    g.fillText(metroL?'МЕТРО • СХЕМА ТУНЕЛІВ':'ПЛАН МІСТА КИЇВ • GPS',16,24);
     g.font='9px monospace';g.textAlign='right';g.fillStyle='#cfd4e2';
-    g.fillText((metroL?'СТАНЦІЇ: ':'РАЙОНИ: '+(IB.ZONES.length)+' — ВСІ ВІДКРИТІ')+' • ЗУМ ×'+(IB.M.round(z*10)/10)+' • КЛІК — ТОЧКА МАРШРУТУ',CW-232,24);
+    g.fillText('ЗУМ ×'+(IB.M.round(z*10)/10)+' • КЛІК — МАРШРУТ',CW-6,24);
     /* --- вікно перегляду (кліп) --- */
     g.save();g.beginPath();g.rect(15,35,availW+2,availH+2);g.clip();
     g.drawImage(W.mm,mx,my,mw,mh);
@@ -1123,11 +1178,16 @@ IB.GFX=(function(){
     for(let gx=32;gx<W.W;gx+=32){const sx=mx+gx*s;if(sx<15||sx>15+availW)continue;g.beginPath();g.moveTo(sx,my);g.lineTo(sx,my+mh);g.stroke();}
     for(let gy=32;gy<W.H;gy+=32){const sy=my+gy*s;if(sy<35||sy>35+availH)continue;g.beginPath();g.moveTo(mx,sy);g.lineTo(mx+mw,sy);g.stroke();}
     const P=(wx,wy)=>[mx+wx*s,my+wy*s];
-    function label(nm,x,y,c,f){
-      g.font=(f||(7+IB.M.min(3,z-1)*1.2))+'px monospace';g.textAlign='left';g.fillStyle=c;
+    /* БАТЧ 29: підписи масштабуються із зумом (8..16px); дрібні об'єкти
+       (схованки/локaції/АЗС/листи...) підписуються лише з ×1.7 — на весь
+       екран їх назви не зливаються в кашу */
+    const zOk=z>=1.7;
+    function label(nm,x,y,c,f,always){
+      if(!zOk&&!always)return;
+      g.font=(f||(8+IB.M.min(8,(z-1)*2.2)))+'px monospace';g.textAlign='left';g.fillStyle=c;
       g.fillText(nm,IB.clamp(x,mx+2,mx+mw-4),IB.clamp(y,my+10,my+mh-2));
     }
-    const fs=7+IB.M.min(3,(z-1)*1.2);
+    const fs=9+IB.M.min(9,(z-1)*2.4);
     if(!metroL){
       /* ---- РАЙОНИ: назви з плашками ---- */
       for(let zi=0;zi<IB.ZONES.length&&zi<ANCH.length;zi++){
@@ -1166,7 +1226,7 @@ IB.GFX=(function(){
       if(x<mx-12||x>mx+mw+12||y<my-12||y>my+mh+12)continue;
       g.fillStyle=NOW%700<350?'#cc4438':'#8a2820';g.fillRect(x-5,y-5,10,10);
       g.fillStyle='#f4f4f8';g.font='bold 8px monospace';g.textAlign='center';g.fillText('M',x,y+3);
-      label(STS(st.n),x+8,y+3,IB.dist(PL.x,PL.y,st.x,st.y)<9?'#f0d050':'#9aa0ae');
+      label(STS(st.n),x+8,y+3,IB.dist(PL.x,PL.y,st.x,st.y)<9?'#f0d050':'#9aa0ae',null,true);
     }
     if(metroL){
       /* ---- СПЕЦКІМНАТИ метро: С серверна / В майстерня / К котельня / Н насосна / Ц цех (батч 15) ---- */
@@ -1204,11 +1264,20 @@ IB.GFX=(function(){
         if(x<mx-10||x>mx+mw+10||y<my-10||y>my+mh+10)continue;
         g.fillStyle=NOW%400<200?'#38b8d8':'#1a5a70';g.beginPath();g.moveTo(x,y-7);g.lineTo(x+5,y+4);g.lineTo(x-5,y+4);g.closePath();g.fill();
       }
-      /* --- БАЗА ВВ13 --- */
+      /* --- БАЗА ВВ13 (БАТЧ 29: великий пульсуючий маркер + підпис ЗАВЖДИ) --- */
       if(W.base){
         const[x,y]=P(W.base.x,W.base.y);
-        g.fillStyle='#38d8b0';g.fillRect(x-5,y-5,10,10);g.fillStyle='#0b0d14';g.font='bold 7px monospace';g.textAlign='center';g.fillText('B',x,y+3);
-        label('ВВ13 • КПІ',x+8,y+3,'#38d8b0');
+        const pr=8+IB.M.sin(NOW/280)*2.5;
+        g.strokeStyle='rgba(56,216,176,0.75)';g.lineWidth=2;
+        g.beginPath();g.arc(x,y,pr,0,7);g.stroke();
+        g.strokeStyle='rgba(56,216,176,0.35)';g.lineWidth=1;
+        g.beginPath();g.arc(x,y,pr+5,0,7);g.stroke();
+        g.lineWidth=1;
+        g.fillStyle='#38d8b0';g.fillRect(x-6,y-6,12,12);
+        g.fillStyle='#0b0d14';g.font='bold 9px monospace';g.textAlign='center';g.fillText('B',x,y+3.5);
+        g.font='bold '+(9+IB.M.min(6,(z-1)*2))+'px monospace';g.textAlign='left';
+        g.fillStyle='#0b0d14';g.fillRect(x+9,y-8,g.measureText('БАЗА ВВ13 • ДОМІВКА').width+6,13);
+        g.fillStyle='#3ce8bc';g.fillText('БАЗА ВВ13 • ДОМІВКА',x+12,y+3);
       }
       /* --- БАТЧ 14: АЗС (оранжеві Ф) --- */
       for(const gs of W.gas||[]){
@@ -1317,27 +1386,40 @@ IB.GFX=(function(){
         const[wx2,wy2]=P(way.x,way.y);
         const drawn=drawRoutePath(g,P,170);
         if(!drawn){g.strokeStyle=WAYC;g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(px2,py2);g.lineTo(wx2,wy2);g.stroke();g.setLineDash([]);g.lineWidth=1;}
-        g.fillStyle=WAYC;g.fillRect(wx2-1,wy2-12,2,12);g.beginPath();g.moveTo(wx2+1,wy2-12);g.lineTo(wx2+10,wy2-9);g.lineTo(wx2+1,wy2-5);g.closePath();g.fill();
-        label('МАРШРУТ',wx2+12,wy2-4,WAYC);
+        /* БАТЧ 29: пульсуюче око навколо цілі + прапорець — «КУДИ ЙДЕШ» видно одразу */
+        const pr2=7+IB.M.sin(NOW/240)*2.5;
+        g.strokeStyle=WAYC;g.lineWidth=2;g.beginPath();g.arc(wx2,wy2,pr2,0,7);g.stroke();
+        g.strokeStyle='rgba(255,110,90,0.35)';g.lineWidth=1;g.beginPath();g.arc(wx2,wy2,pr2+5,0,7);g.stroke();g.lineWidth=1;
+        g.fillStyle=WAYC;g.fillRect(wx2-1,wy2-14,2,14);g.beginPath();g.moveTo(wx2+1,wy2-14);g.lineTo(wx2+11,wy2-10.5);g.lineTo(wx2+1,wy2-7);g.closePath();g.fill();
+        const wn=(way.n||'МАРШРУТ').slice(0,20);
+        g.font='bold '+(9+IB.M.min(6,(z-1)*2))+'px monospace';g.textAlign='left';
+        g.fillStyle='#0b0d14';g.fillRect(wx2+13,wy2-6,g.measureText(wn).width+6,12);
+        g.fillStyle=WAYC;g.fillText(wn,wx2+16,wy2+3);
         const r=G.route;
         const dd=r&&r.pts&&r.pts.length>1?r.len:IB.dist(PL.x,PL.y,way.x,way.y);
-        g.font='8px monospace';g.textAlign='center';g.fillStyle='#0b0d14cc';
+        g.font='bold 9px monospace';g.textAlign='center';g.fillStyle='#0b0d14cc';
         const[cmx,cmy]=[(px2+wx2)/2,(py2+wy2)/2];
-        g.fillRect(cmx-30,cmy-5,60,10);
+        g.fillRect(cmx-30,cmy-6,60,12);
         g.fillStyle='#ff8a78';g.fillText(distTxt(dd),cmx,cmy+3);
       }
-      g.fillStyle=NOW%300<150?'#ffffff':'#d6dae6';g.fillRect(px2-3,py2-3,6,6);
-      g.strokeStyle='#fff';g.beginPath();g.moveTo(px2,py2);g.lineTo(px2+PL.fx*11,py2+PL.fy*11);g.stroke();
+      /* ти тут: білий ромб-маркер + напрям погляду */
+      g.fillStyle=NOW%300<150?'#ffffff':'#d6dae6';
+      g.save();g.translate(px2,py2);g.rotate(IB.M.PI/4);g.fillRect(-4,-4,8,8);g.restore();
+      g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(px2,py2);g.lineTo(px2+PL.fx*11,py2+PL.fy*11);g.stroke();g.lineWidth=1;
+      if(z>=1.7){g.font='8px monospace';g.textAlign='center';g.fillStyle='#ffffff';g.fillText('ТИ ТУТ',px2,py2-9);}
     }
     g.restore();
     g.lineWidth=1;g.strokeStyle='#3c4356';g.strokeRect(15.5,35.5,availW+1,availH+1);
-    /* --- легенда --- */
-    g.font='7px monospace';g.textAlign='left';g.fillStyle='#cfd4e2';
+    /* --- легенда (БАТЧ 29: полотно 500px — коротші рядки, крупніший шрифт) --- */
+    g.font='8px monospace';g.textAlign='left';g.fillStyle='#cfd4e2';
     g.fillText(metroL
-      ?'M СТАНЦІЯ • С СЕРВЕРНА • В МАЙСТЕРНЯ • К КОТЕЛЬНЯ • Н НАСОСНА • Ц ЦЕХ • ▼ ТИ • КОЛЕСО/+− ЗУМ • ТЯГ — ЗСУВ • КЛІК — МАРШРУТ'
-      :'БУДИНОК: ЧЕРВОНИЙ = ЗАРАЖЕНИЙ / ЗЕЛЕНИЙ = ЗВІЛЬНЕНИЙ • ⌂ СХОВАНКА • ◆ ЛОКАЦІЯ • ✉ ЛИСТ (КВЕСТ «НЕДОСТАВЛЕНІ») • M МЕТРО • B БАЗА • Ф АЗС • FN< МАРКЕТ • ОВАЛ СТАДІОН • ОВАЛ СИНІЙ ОЗЕРО • ▲ ГОРА • МОСТИ ЖОВТІ • КОЛЕСО/+− ЗУМ • КЛІК — МАРШРУТ • SHIFT+КЛІК — ПОЗНАЧКА',16,CH-16);
+      ?'M СТАНЦІЯ • С СЕРВЕРНА • В МАЙСТЕРНЯ • К КОТЕЛЬНЯ • Н НАСОСНА • Ц ЦЕХ • ▼ ТИ'
+      :'БУДИНОК: ЧЕРВОНИЙ = ЗАРАЖЕНИЙ / ЗЕЛЕНИЙ = ЗВІЛЬНЕНИЙ • ⌂ СХОВАНКА • ◆ ЛОКАЦІЯ • ✉ ЛИСТ',16,CH-27);
+    g.fillText(metroL
+      ?'КОЛЕСО/+− ЗУМ (до ×6) • ТЯГ — ЗСУВ • КЛІК — МАРШРУТ'
+      :'M МЕТРО • B БАЗА ВВ13 • Ф АЗС • FN< МАРКЕТ • ОВАЛ СТАДІОН • СИНІЙ ОВАЛ ОЗЕРО • ▲ ГОРА',16,CH-16);
     g.fillStyle='#8a92a8';
-    g.fillText('СПИСОК ОБ\'ЄКТІВ СПРАВА — КЛІК ПО РЯДКУ СТАВИТЬ ТОЧКУ. КЛІК ПО БУДИНКУ = МАРШРУТ ДО НЬОГО. P — МІНІКАРТА «ПЛАН МІСТА».',16,CH-5);
+    g.fillText('КОЛЕСО/± ЗУМ (до ×6) • ТЯГ — ЗСУВ • КЛІК — МАРШРУТ • SHIFT+КЛІК — ПОЗНАЧКА',16,CH-5);
   }
 
   /* ---------- логотип титулів ---------- */

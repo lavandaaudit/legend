@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <div id="shell">
@@ -48,8 +48,8 @@
       </div>
       <div id="cart-info">
         <b>КАРТРИДЖ 16 MEG</b>
-        Великий відкритий світ 1860×2040 — КИЇВ РОЗСУНУТИЙ (v4.3): райони збільшено, МІЖ РАЙОНАМИ ПОЛЯ (Жуляни, Осокорки, луги, Дніпровські), метро — 52 станції з відстанями ×1.6, НОВІ БУДІВЛІ (ТРЦ, супермаркети, школи, садочки, 16-поверхівки «пташки», скляні новобудови, ЖЕК). Оригінал: західне кільце Шулявка → Святошин → Академмістечко, південна гілка Либідська → Деміївська → Голосіївська → Васильківська → Теремки, ГОЛОСІЇВСЬКИЙ МАСИВ і ВІДРОДЖЕННЯ • СОВКИ на місці колишнього парку (місто без розривів), ХАРКІВСЬКИЙ МАСИВ • ПОЗНЯКИ на пд-сході за Дарницею, Березняки, Троєщина, Десна, Пухівка, Рожни, Трипільська гора, Мощун, Вишгород з ГЕС і греблею, Нові Петрівці, Буча, Бровари, БОРИСПІЛЬ, Круківщина, Трипілля. Дніпро (МОЖНА ПЛАВАТИ — далеко від берега тонеш!), МОСТИ З АРКАМИ, метро (52 станції — усі 3 лінії за схемою Київського метро), АЗС, FN<, стадіони.
-        РЕЛІЗ v4.3 «РОЗСУНУТО • ПОЛЯ • НОВІ БУДІВЛІ»
+        Великий відкритий світ 1860×2040 — КИЇВ РОЗРІДНЕНИЙ (v4.5): райони збільшено, МІЖ РАЙОНАМИ ПОЛЯ (Жуляни, Осокорки, луги, Дніпровські), метро — 52 станції з відстанями ×1.6, НОВІ БУДІВЛІ (ТРЦ, супермаркети, школи, садочки, 16-поверхівки «пташки», скляні новобудови, ЖЕК). Оригінал: західне кільце Шулявка → Святошин → Академмістечко, південна гілка Либідська → Деміївська → Голосіївська → Васильківська → Теремки, ГОЛОСІЇВСЬКИЙ МАСИВ і ВІДРОДЖЕННЯ • СОВКИ на місці колишнього парку (місто без розривів), ХАРКІВСЬКИЙ МАСИВ • ПОЗНЯКИ на пд-сході за Дарницею, Березняки, Троєщина, Десна, Пухівка, Рожни, Трипільська гора, Мощун, Вишгород з ГЕС і греблею, Нові Петрівці, Буча, Бровари, БОРИСПІЛЬ, Круківщина, Трипілля. Дніпро (МОЖНА ПЛАВАТИ — далеко від берега тонеш!), МОСТИ З АРКАМИ, метро (52 станції — усі 3 лінії за схемою Київського метро), АЗС, FN<, стадіони.
+        РЕЛІЗ v4.5 «РОЗРІДНЕНО • КАРТА • ВЕЖІ НИЖЧЕ»
         <span class="cart-warn">Клавіатура: WASD — рух, E — дія (двері-БУДІВЛИ, метро, лут, ЛИСТИ), SPACE — МЕЧ, X — ВИНТОВКА, G — граната, H — аптечка, M — рюкзак, TAB — карта-план (ЗУМ колесо/+−, ТЯГ — зсув, клік = ТОЧКА МАРШРУТУ, GPS веде мінікартою; червоні будинки = заражені, зелені = звільнені), P — мінікарта «план міста», F — ліхтар, V — повний екран. СИРЕНА = шахеди: у метро та всередині будівель атаки НЕ діють. Герої кричать «HELP» — веди на базу ВВ13.</span>
       </div>
     </div>
@@ -153,9 +153,9 @@
           </div>
 
           <div id="bigmap" class="screen hidden">
-            <div class="pt small" id="map-title">КАРТА КИЄВА — <span id="map-disc">0%</span> ДОСЛІДЖЕНО</div>
+            <div class="pt small" id="map-title">КАРТА КИЄВА — ВСЕ ВІДКРИТО • КЛІК = ТОЧКА МАРШРУТУ • ЗУМ ДО ×6</div>
             <div id="map-row">
-              <canvas id="mapc" width="720" height="580"></canvas>
+              <canvas id="mapc" width="500" height="580"></canvas>
               <div id="map-zoom">
                 <button id="map-zin" title="Збільшити (колесо вгору)">+</button>
                 <button id="map-zout" title="Зменшити (колесо вниз)">−</button>
@@ -240,7 +240,7 @@
     </div>
 
     <div id="console-bottom">
-      <div class="cb-note">CRT 720×504 • КАМЕРА ВИСОКА (x1.5) • ГРАФІКА: ВЛАСНИЙ 16-BIT ПІКСЕЛЬ-АРТ • ІЗОМЕТРІЯ 2:1 • РЕЛІЗ v4.3 «РОЗСУНУТО • ПОЛЯ • НОВІ БУДІВЛІ» — 15.12.2026</div>
+      <div class="cb-note">CRT 720×504 • КАМЕРА ВИСОКА (x1.5) • ГРАФІКА: ВЛАСНИЙ 16-BIT ПІКСЕЛЬ-АРТ • ІЗОМЕТРІЯ 2:1 • РЕЛІЗ v4.5 «РОЗРІДНЕНО • КАРТА • ВЕЖІ НИЖЧЕ» — 15.12.2026</div>
       <div class="cb-ctl">
         <label class="slider"><span>ГУЧНІСТЬ</span><input id="vol" type="range" min="0" max="100" value="55"></label>
         <button id="btn-scan" class="tbtn active">CRT</button>
@@ -289,20 +289,20 @@
   </footer>
 </div>
 
-<script src="js/palette.js?v=26"></script>
-<script src="js/audio.js?v=26"></script>
-<script src="js/sprites.js?v=26"></script>
-<script src="js/assets.js?v=26"></script>
-<script src="js/kenney.js?v=26"></script>
-<script src="js/landmarks.js?v=26"></script>
-<script src="js/landmarks_png.js?v=26"></script>
-<script src="js/letters.js?v=26"></script>
-<script src="js/quest19.js?v=26"></script>
-<script src="js/world.js?v=26"></script>
-<script src="js/scale2.js?v=26"></script>
-<script src="js/ents.js?v=26"></script>
-<script src="js/sys.js?v=26"></script>
-<script src="js/gfx.js?v=26"></script>
-<script src="js/main.js?v=26"></script>
+<script src="js/palette.js?v=27"></script>
+<script src="js/audio.js?v=27"></script>
+<script src="js/sprites.js?v=27"></script>
+<script src="js/assets.js?v=27"></script>
+<script src="js/kenney.js?v=27"></script>
+<script src="js/landmarks.js?v=27"></script>
+<script src="js/landmarks_png.js?v=27"></script>
+<script src="js/letters.js?v=27"></script>
+<script src="js/quest19.js?v=27"></script>
+<script src="js/world.js?v=27"></script>
+<script src="js/scale2.js?v=27"></script>
+<script src="js/ents.js?v=27"></script>
+<script src="js/sys.js?v=27"></script>
+<script src="js/gfx.js?v=27"></script>
+<script src="js/main.js?v=27"></script>
 </body>
 </html>

@@ -216,13 +216,18 @@ body{
 .inv-row .ok{color:var(--grn)}
 .inv-row .no{color:#788098}
 /* БАТЧ 12: велика карта-план + бічна панель об'єктів (клік = точка маршруту GPS) */
-#map-row{display:flex;gap:10px;align-items:center;justify-content:center;width:min(96%,720px)}
-#bigmap #mapc{image-rendering:pixelated;width:min(100%,500px);border:2px solid var(--line);background:#07080d}
-#map-side{flex:0 0 208px;max-height:520px;overflow-y:auto;border:2px solid var(--line);background:#0b0d14;padding:8px;text-align:left;font-size:7px;color:#9aa1b5}
-#map-side .ms-h{color:var(--gold);margin:7px 0 3px;letter-spacing:1px}
+/* БАТЧ 29: полотно карти 500px (панель об'єктів — DOM), канвас показується
+   до 660px — карта більша, підписи читабельні; зум до ×6 */
+#map-row{display:flex;gap:10px;align-items:center;justify-content:center;width:min(96%,1020px)}
+#bigmap #mapc{image-rendering:pixelated;width:min(100%,660px);border:2px solid var(--line);background:#07080d}
+#map-side{flex:0 0 250px;max-height:560px;overflow-y:auto;border:2px solid var(--line);background:#0b0d14;padding:8px;text-align:left;font-size:9px;color:#b0b6c8}
+#map-side .ms-h{color:var(--gold);margin:8px 0 4px;letter-spacing:1px;font-size:9px}
 #map-side .ms-h:first-child{margin-top:0}
-#map-side .ms-r{display:flex;justify-content:space-between;gap:6px;cursor:pointer;padding:2px 4px;line-height:1.6}
+#map-side .ms-r{display:flex;justify-content:space-between;gap:6px;cursor:pointer;padding:3px 5px;line-height:1.6;font-size:9px}
 #map-side .ms-r:hover{background:#1a2030;color:#f0d050}
+#map-side .ms-r.base{background:#0e2a22;border:1px solid #2a7a62;margin-bottom:6px}
+#map-side .ms-r.base .ms-n{color:#3ce8bc;font-weight:bold}
+#map-side .ms-r.base .ms-d{color:#5ec8a8}
 #map-side .ms-r.v .ms-n{color:#d6dae6}
 #map-side .ms-r.v .ms-n::after{content:' ✓';color:#5ecc82}
 #map-side .ms-r.x .ms-n{color:#c88a80}
@@ -230,7 +235,7 @@ body{
 #map-side .ms-d{color:#5a6175;white-space:nowrap}
 /* БАТЧ 13: кнопки зуму карти */
 #map-zoom{display:flex;flex-direction:column;gap:6px;margin-right:6px}
-#map-zoom button{width:34px;height:34px;font:16px/1 monospace;font-weight:bold;color:#f0d050;background:#12151f;border:2px solid var(--line);cursor:pointer}
+#map-zoom button{width:38px;height:38px;font:18px/1 monospace;font-weight:bold;color:#f0d050;background:#12151f;border:2px solid var(--line);cursor:pointer}
 #map-zoom button:hover{background:#1c2232;border-color:#f0d050}
 #map-zoom button:active{background:#2a3040}
 #map-side .ms-d .ok{color:var(--grn);font-style:normal}

@@ -157,6 +157,8 @@ IB.MAIN=(function(){
         for(const o of P.rooms)h+=rowHTML(o,'r');
       }
     }else{
+      /* БАТЧ 29: БАЗА ВВ13 — ПЕРШИМ РЯДКОМ ПАНЕЛІ (клік — GPS-маршрут додому) */
+      if(P.base)h+='<div class="ms-r base" data-x="'+P.base.x+'" data-y="'+P.base.y+'" data-n="'+String(P.base.n).replace(/"/g,'')+'"><span class="ms-n">⌂ '+P.base.n+' — ДОМІВКА</span><span class="ms-d">клік — маршрут</span></div>';
       let vz=0;for(const z of P.dist)if(z.v)vz++;
       h+='<div class="ms-h">РАЙОНИ — '+vz+'/'+P.dist.length+'</div>';
       for(const z of P.dist)h+=rowHTML(z,z.v?'v':'');
@@ -203,7 +205,7 @@ IB.MAIN=(function(){
       for(const o of P.lm)h+=rowHTML(o,'l');
       h+='<div class="ms-h">РАДІОВЕЖІ — '+P.tw.length+'</div>';
       for(const o of P.tw)h+=rowHTML(o,'t');
-      if(P.base)h+=rowHTML(P.base,'b');
+      /* БАЗА ВВ13 вже вгорі панелі (батч 29) — тут не дублюємо */
       /* БАТЧ 13: будівлі зі статусом зачистки */
       if(P.blds&&P.blds.length){
         let cb=0,tb=0;
@@ -871,14 +873,28 @@ IB.MAIN=(function(){
       mapc.addEventListener('wheel',ev=>{
         if(mode!=='map')return;
         ev.preventDefault();
-        IB.GFX.mapZoom(ev.deltaY<0?1:-1);
+        /* БАТЧ 29: зум ПІД КУРСОР — точка під мишкою не з'їжджає */
+        const r=mapc.getBoundingClientRect();
+        const ax=(ev.clientX-r.left)*mapc.width/r.width, ay=(ev.clientY-r.top)*mapc.height/r.height;
+        IB.GFX.mapZoom(ev.deltaY<0?1:-1,ax,ay);
       },{passive:false});
     }
-    /* кнопки зуму на карті */
+    /* кнопки зуму на карті (якір — центр вікна карти) */
     const zin=$('map-zin'),zout=$('map-zout'),zfit=$('map-zfit');
-    if(zin)zin.onclick=()=>{IB.GFX.mapZoom(1);IB.AUDIO.sfx('ui');};
-    if(zout)zout.onclick=()=>{IB.GFX.mapZoom(-1);IB.AUDIO.sfx('ui');};
+    const zc=()=>[16+(500-16-14)/2,36+(580-36-44)/2];
+    if(zin)zin.onclick=()=>{const[a,b]=zc();IB.GFX.mapZoom(1,a,b);IB.AUDIO.sfx('ui');};
+    if(zout)zout.onclick=()=>{const[a,b]=zc();IB.GFX.mapZoom(-1,a,b);IB.AUDIO.sfx('ui');};
     if(zfit)zfit.onclick=()=>{IB.GFX.mapZoom(0);IB.AUDIO.sfx('ui');};
+    /* БАТЧ 29: клавіші +/− і колесо — зум карти з клавіатури */
+    window.addEventListener('keydown',ev=>{
+      if(mode!=='map')return;
+      const add=ev.code==='NumpadAdd'||ev.code==='Equal';
+      const sub=ev.code==='NumpadSubtract'||ev.code==='Minus';
+      if(!add&&!sub)return;
+      ev.preventDefault();
+      const[a,b]=zc();
+      IB.GFX.mapZoom(add?1:-1,a,b);
+    });
     /* портрет Марка */
     const fc=$('face');
     if(fc){const fg=fc.getContext('2d');fg.imageSmoothingEnabled=false;fg.drawImage(IB.SPR.face,0,0);}
