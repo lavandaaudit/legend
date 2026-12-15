@@ -16,6 +16,8 @@ IB.ASSETS = (function(){
     /* БАТЧ 22 «КИЇВ ×2»: нові будівлі НА КОЖЕН РАЙОН */
     obol_tower: 2, podil_merch: 2, old_manor: 2, khres_grand: 2, pech_villa: 2,
     left_panel: 2, ind_hangar: 2, kpi_block: 2, solom_stal: 2, holos_tower: 2, troj_panel: 2,
+    /* БАТЧ 27: НОВІ АСЕТИ — маркет/школа/садочок/16-поверхівка/скло/ЖЕК/ТРЦ */
+    market: 2, school: 2, kdg: 2, tower16: 2, glass: 2, zhek: 2, mall: 2,
   };
   const PROPS = ['tree_o','tree_o2','pine','dumpster','traff','lamp','lamp_b','barr','cone',
                  'crate','crate2','crate3','chimney','tank','fence','bush','antenna',

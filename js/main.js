@@ -412,11 +412,11 @@ IB.MAIN=(function(){
      прогрес видно навіть коли блок морозить потік на слабкій машині. */
   const LOAD_TIPS=[
     'СХОВАНКА ЗБЕРІГАЄ РЕЧІ МІЖ СМЕРТЯМИ — ПОВЕРНИСЯ ПО НИХ.',
-    'ВЕЖІ ВІДКРИВАЮТЬ СЕКТОРИ МІСТА — СЛІДКУЙ ЗА МАРКЕРАМИ НА МІНІКАРТІ.',
+    'ВСЕ МІСТО ВІДКРИТЕ ОДРАЗУ — ЖОДНОГО ТУМАНУ: ОБИРАЙ РАЙОН І ЙДИ.',
     'МЕТРО ЗʼЄДНУЄ РАЙОНИ, ЯКЩО ПЕРЕХІД ВЦІЛІВ. ТАМ ТЕМНО.',
     'АЗС І АВТО ВИБУХАЮТЬ — ВИКОРИСТОВУЙ ЦЕ У БОЮ.',
     'РАДІО 103.1 ПЕРЕДАЄ СИГНАЛИ ВЦІЛІЛИХ. ЛИСТИ ЧЕКАЮТЬ ДОСТАВКИ.',
-    'ВЕЛИКА КАРТА (TAB) ПОКАЗУЄ, ЩО ДОСЛІДЖЕНО, А ЩО НІ.',
+    'МЕТРО — 52 СТАНЦІЇ НА ТРИ ЛІНІЇ, ВІДСТАНІ ВЕЛИКІ — ТЕРПИ Й ЇДЬ.',
     'ВОДА І КОНСЕРВИ — ГОЛОВНЕ. БУДЬ ЯКІ, ЩО ЗНАЙДЕШ.',
     'ВЕЧІРНІ ХВИЛІ СИЛЬНІШІ. ВНОЧІ КРАЩЕ СИДИТИ У СХОВАНЦІ.',
   ];
@@ -481,8 +481,8 @@ IB.MAIN=(function(){
   }
   function startNewGame(){
     showLoading('ГЕНЕРАЦІЯ СВІТУ • СЕКТОР КИЇВ',[
-      'ВЕЛИКИЙ КИЇВ — 43 РАЙОНИ • МІСТО ЦІЛІСНЕ',
-      'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×2), ТРИ ЛІНІЇ',
+      'ВЕЛИКИЙ КИЇВ — РАЙОНИ БІЛЬШІ • ПОЛЯ МІЖ НИМИ',
+      'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×1.6), ТРИ ЛІНІЇ',
       'ВЦІЛІЛІ, СХОВАНКИ, ПОШТА',
       'ЗАРАЖЕНІ І ХВИЛІ',
       'АССЕТИ МІСТА (KENNEY CITY)',
@@ -499,8 +499,8 @@ IB.MAIN=(function(){
   }
   function loadGame(){
     showLoading('ВІДНОВЛЕННЯ З СХОВАНКИ • СЕКТОР КИЇВ',[
-      'ВЕЛИКИЙ КИЇВ — 43 РАЙОНИ • МІСТО ЦІЛІСНЕ',
-      'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×2), ТРИ ЛІНІЇ',
+      'ВЕЛИКИЙ КИЇВ — РАЙОНИ БІЛЬШІ • ПОЛЯ МІЖ НИМИ',
+      'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×1.6), ТРИ ЛІНІЇ',
       'РЯТІВНИЙ ЩОДЕННИК (СЕЙВ)',
       'АССЕТИ МІСТА (KENNEY CITY)',
       'ФІНАЛЬНА ПЕРЕВІРКА СЕКТОРА',
@@ -526,14 +526,13 @@ IB.MAIN=(function(){
   MAIN.showEnd=function(){
     mode='end';
     const G=IB.G,p=IB.PL;
-    const disc=Math.round(Object.keys(G.visited).filter(k=>G.visited[k]).length/IB.ZONES.length*100);
-    const st=G.stats||{att:0,saved:0};
+    const st=G.stats||{att:0,saved:0};   /* БАТЧ 27: місто відкрите — без % дослідження */
     $('end-stats').innerHTML=
       '<b>ДНІВ ПРОЖИТО:</b> '+G.day+'<br>'+
       '<b>ЗАРАЖЕНИХ ЗНИЩЕНО:</b> '+p.kills+'<br>'+
       '<b>ПОВІТРЯНИХ АТАК ПЕРЕЖИТО:</b> '+st.att+'<br>'+
       '<b>ЛЮДЕЙ ВРЯТОВАНО НА ВВ13:</b> '+st.saved+'<br>'+
-      '<b>МІСТО ДОСЛІДЖЕНО:</b> '+disc+'%<br>'+
+
       '<b>СМЕРТЕЙ:</b> '+G.deaths+'<br>'+
       (IB.MAIL?'<b>ЛИСТИ «НЕДОСТАВЛЕНІ»:</b> '+IB.MAIL.progress().read+'/'+IB.MAIL.TOTAL+(IB.G.flags.mailFin?' • В ЕФІРІ НА 103.1':'')+'<br>':'')+
       '<b>СИГНАЛ:</b> ПЕРЕДАНО З ПАГОРБА БАТЬКІВЩИНИ-МАТИ';
@@ -559,8 +558,7 @@ IB.MAIN=(function(){
     if(mode!=='game'||IB.layer!=='interior')return;
     mode='map';show('bigmap',true);
     const mt=$('map-title');
-    let vz=0;for(const k in IB.G.visited)if(IB.G.visited[k])vz++;
-    if(mt)mt.innerHTML='ПЛАН МІСТА З БАЗИ ВВ13 — <span id="map-disc">'+IB.M.round(vz/IB.ZONES.length*100)+'%</span> ДОСЛІДЖЕНО • КЛІК = ТОЧКА МАРШРУТУ';
+    if(mt)mt.innerHTML='ПЛАН МІСТА З БАЗИ ВВ13 — ВСЕ ВІДКРИТО • КЛІК = ТОЧКА МАРШРУТУ';
     buildMapPanel();
     IB.AUDIO.sfx('ui');
   };
@@ -639,8 +637,7 @@ IB.MAIN=(function(){
          стояти й дивитись у мапу; маркер показує двері, біля яких ти зайшов */
       if(mode==='game'){mode='map';show('bigmap',true);
         const mt=$('map-title');
-        let vz=0;for(const k in IB.G.visited)if(IB.G.visited[k])vz++;
-        if(mt)mt.innerHTML=(IB.layer==='interior'?'КАРТА КИЄВА • ТИ В БУДИНКУ — МАРКЕР НА ДВЕРЯХ • ':IB.layer==='metro'?'МЕТРО • СХЕМА ТУНЕЛІВ • 2-ГА МАПА МІСТА • ':'КАРТА КИЄВА — ')+'<span id="map-disc">'+IB.M.round(vz/IB.ZONES.length*100)+'%</span> ДОСЛІДЖЕНО • КЛІК = ТОЧКА МАРШРУТУ';
+        if(mt)mt.innerHTML=(IB.layer==='interior'?'КАРТА КИЄВА • ТИ В БУДИНКУ — МАРКЕР НА ДВЕРЯХ • ':IB.layer==='metro'?'МЕТРО • СХЕМА ТУНЕЛІВ • 2-ГА МАПА МІСТА • ':'КАРТА КИЄВА — ВСЕ МІСТО ВІДКРИТЕ • ')+'КЛІК = ТОЧКА МАРШРУТУ';
         buildMapPanel();
         IB.AUDIO.sfx('ui');}
       else if(mode==='map'){mode='game';show('bigmap',false);}
@@ -756,10 +753,7 @@ IB.MAIN=(function(){
         }
         IB.GFX.drawMinimapHUD(hud.mm.getContext('2d'));
         IB.GFX.drawCompass(hud.cp.getContext('2d'));
-        if(mode==='map'){IB.GFX.drawBigMap($('mapc').getContext('2d'));
-          const md=$('map-disc');
-          if(md){const disc=Math.round(Object.keys(IB.G.visited).filter(k=>IB.G.visited[k]).length/IB.ZONES.length*100);
-            md.textContent=disc+'%';}}
+        if(mode==='map'){IB.GFX.drawBigMap($('mapc').getContext('2d'));}
         syncHUD();
       }
     }

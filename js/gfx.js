@@ -13,7 +13,8 @@ IB.CAMW=720;IB.CAMH=504;
 IB.BLD_H={khrus:88,khrus2:90,panel9:210,panel9b:210,hist2:72,hist2b:74,hist2c:76,hist3:82,admin3:126,admin4:190,shop1:64,shop2:66,factory:92,factory2:112,garage:44,khrus_dmg:86,panel9_dmg:196,hist_ruin:48,dacha1:80,dacha2:74,dacha3:86,
   panel_c1:224,panel_c2:232,panel_c3:248,tower_g:264,fnmarket:92,vill1:92,vill2:78,
   /* батч 16: райони області */ wood1:64,wood2:60,cottage_b:88,panel_b1:168,panel_b2:184,panel_v1:176,
-  /* БАТЧ 20: нові PNG-будівлі */ moderna:180,buscenter:110,stalin:96,attic:76,clinic:88};
+  /* БАТЧ 20: нові PNG-будівлі */ moderna:180,buscenter:110,stalin:96,attic:76,clinic:88,
+  /* БАТЧ 27: нові будівлі */ market:120,school:150,kdg:110,tower16:330,glass:280,zhek:120,mall:190};
 
 IB.GFX=(function(){
   const P=IB.PAL,M=IB.M;
@@ -602,19 +603,8 @@ IB.GFX=(function(){
       /* сонце: тепле сяйво */
       g.fillStyle='rgba(255,206,130,0.055)';g.fillRect(0,0,IB.CAMW,IB.CAMH);
     }
-    /* --- БАТЧ 14: РАНКОВИЙ ТУМАН (5:00–9:30, поверхня) --- */
-    if(IB.layer==='city'&&IB.G&&IB.G.t!=null){
-      const hF=IB.G.t%24;
-      const fAmp=(hF>4.6&&hF<9.6)?IB.M.sin((hF-4.6)/5*IB.M.PI)*0.55:0;
-      if(fAmp>0.03){
-        const nowF=Date.now();
-        for(let i=0;i<4;i++){
-          const yy=(0.14+0.22*i)*IB.CAMH+IB.M.sin(nowF*0.00023+i*2.1)*12;
-          g.fillStyle='rgba(198,206,216,'+(fAmp*(0.13-0.024*i)).toFixed(3)+')';
-          g.fillRect(0,yy,IB.CAMW,IB.CAMH*0.17);
-        }
-      }
-    }
+    /* БАТЧ 27: РАНКОВИЙ ТУМАН ПРИБРАНО — запит гравця «не треба щоб туман
+       був»: місто видно чітко в будь-яку погоду і будь-яку годину. */
     /* --- ШОРОХОВАТІСТЬ: зерно кіноплівки (3 кадри, півкадровий строб) --- */
     grainT++;
     if(grainT%2===0)grainIdx=(grainIdx+1)%GRAIN.length;
@@ -795,7 +785,7 @@ IB.GFX=(function(){
             if(hit)continue;
             used.push(r);
             g.fillStyle='rgba(8,10,16,0.58)';g.fillRect(r[0],r[1],r[2]-r[0],r[3]-r[1]);
-            g.fillStyle=G.visited[zi]?'#e8c860':'#9aa0ae';
+            g.fillStyle='#e8c860';   /* БАТЧ 27: все відкрите */
             g.fillText(nm,a,b+2);
           }
           g.textAlign='left';
@@ -992,7 +982,7 @@ IB.GFX=(function(){
       for(const r of IB.MROOMS||[])out.rooms.push({x:r.x,y:r.y,n:r.n});
       return out;
     }
-    for(let z=0;z<IB.ZONES.length;z++){const a=ANCH[z]||[10,10];out.dist.push({x:a[0],y:a[1],n:IB.ZONES[z].n,v:!!G.visited[z]});}
+    for(let z=0;z<IB.ZONES.length;z++){const a=ANCH[z]||[10,10];out.dist.push({x:a[0],y:a[1],n:IB.ZONES[z].n,v:true});}   /* БАТЧ 27: все відкрите */
     for(const st of W.stations)out.st.push({x:st.x,y:st.y,n:st.n});
     for(const s of W.safes)out.safe.push({x:s.x,y:s.y,n:s.n||'СХОВАНКА'});
     for(const l of W.lms){
@@ -1088,9 +1078,8 @@ IB.GFX=(function(){
     g.font='bold 13px monospace';g.textAlign='left';
     g.fillStyle='#f0d050';
     g.fillText(metroL?'МЕТРО • СХЕМА ТУНЕЛІВ — 2-ГА МАПА':'ПЛАН МІСТА КИЇВ — РАЙОНИ • БУДИНКИ • GPS',16,24);
-    let vz=0;for(const k in G.visited)if(G.visited[k])vz++;
     g.font='9px monospace';g.textAlign='right';g.fillStyle='#cfd4e2';
-    g.fillText((metroL?'СТАНЦІЇ: ':'РАЙОНИ: ')+(metroL?W.stations.length:vz+'/'+IB.ZONES.length)+' • ЗУМ ×'+(IB.M.round(z*10)/10)+' • КЛІК — ТОЧКА МАРШРУТУ',CW-232,24);
+    g.fillText((metroL?'СТАНЦІЇ: ':'РАЙОНИ: '+(IB.ZONES.length)+' — ВСІ ВІДКРИТІ')+' • ЗУМ ×'+(IB.M.round(z*10)/10)+' • КЛІК — ТОЧКА МАРШРУТУ',CW-232,24);
     /* --- вікно перегляду (кліп) --- */
     g.save();g.beginPath();g.rect(15,35,availW+2,availH+2);g.clip();
     g.drawImage(W.mm,mx,my,mw,mh);
@@ -1110,11 +1099,11 @@ IB.GFX=(function(){
       /* ---- РАЙОНИ: назви з плашками ---- */
       for(let zi=0;zi<IB.ZONES.length&&zi<ANCH.length;zi++){
         const a=ANCH[zi],[x,y]=P(a[0],a[1]);
-        const nm=(DSC[zi]||IB.ZONES[zi].n)+(G.visited[zi]?'':' ?');
+        const nm=DSC[zi]||IB.ZONES[zi].n;   /* БАТЧ 27: без «?» — все відкрите */
         g.font='bold '+fs+'px monospace';
         const tw2=g.measureText(nm).width;
         g.fillStyle='rgba(8,10,16,0.62)';g.fillRect(x-3,y-fs+1,tw2+7,fs+4);
-        g.fillStyle=G.visited[zi]?'#f0d050':'#b8bcc8';
+        g.fillStyle='#f0d050';   /* БАТЧ 27: всі райони відкриті */
         g.fillText(nm,x,y+1);
       }
       /* ---- БУДИНОК: червоні (заражені) / зелені (звільнені) ---- */
