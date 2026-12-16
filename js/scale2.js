@@ -17,7 +17,9 @@ IB.scaleSprites2=(function(){
     /* БАТЧ 31: нові PNG-категорії намальовані одразу у масштабі фінального світу */
     'panel14','khrus3','hist4','depo_m','hangar','gym','rinok',
     /* БАТЧ 32: нові квартали — теж 1:1 футпринту */
-    'panel15','gum_b','office_c','magazin','warehouse_b','busdepot_b','tec_hall','cool_b','villa_r','cottage2_b'];
+    'panel15','gum_b','office_c','magazin','warehouse_b','busdepot_b','tec_hall','cool_b','villa_r','cottage2_b',
+    /* БАТЧ 35 «АТЛАС РАЙОНІВ»: панельки намальовані одразу у фінальному масштабі */
+    'atlas_gol','atlas_dar','atlas_des','atlas_dnp','atlas_obo','atlas_pech','atlas_pod','atlas_svt','atlas_sol','atlas_shv'];
   /* БАТЧ 30 ФІКС: категорія з ключа — відрізаємо ЛИШЕ хвостовий варіант
      «_0/_1», а не перше «_»! Старий slice(0,indexOf('_')) давав
      з 'holos_tower_0' → 'holos', з 'obol_tower_0' → 'obol' — через це

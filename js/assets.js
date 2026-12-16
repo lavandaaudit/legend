@@ -24,6 +24,9 @@ IB.ASSETS = (function(){
     /* БАТЧ 32 «НОВІ КВАРТАЛИ + ВОДА»: перемальовані асети з референсів гравця */
     panel15: 2, gum_b: 1, office_c: 1, magazin: 1, warehouse_b: 1, busdepot_b: 1,
     tec_hall: 1, cool_b: 1, villa_r: 1, cottage2_b: 1,
+    /* БАТЧ 35 «АТЛАС РАЙОНІВ»: панельки за референсом (10 стилів районів × 2 варіанти) */
+    atlas_gol: 2, atlas_dar: 2, atlas_des: 2, atlas_dnp: 2, atlas_obo: 2,
+    atlas_pech: 2, atlas_pod: 2, atlas_svt: 2, atlas_sol: 2, atlas_shv: 2,
   };
   const PROPS = ['tree_o','tree_o2','pine','dumpster','traff','lamp','lamp_b','barr','cone',
                  'crate','crate2','crate3','chimney','tank','fence','bush','antenna',
