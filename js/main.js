@@ -158,7 +158,7 @@ IB.MAIN=(function(){
       }
     }else{
       /* БАТЧ 29: БАЗА ВВ13 — ПЕРШИМ РЯДКОМ ПАНЕЛІ (клік — GPS-маршрут додому) */
-      if(P.base)h+='<div class="ms-r base" data-x="'+P.base.x+'" data-y="'+P.base.y+'" data-n="'+String(P.base.n).replace(/"/g,'')+'"><span class="ms-n">⌂ '+P.base.n+' — ДОМІВКА</span><span class="ms-d">клік — маршрут</span></div>';
+      if(P.base)h+='<div class="ms-r base" data-x="'+P.base.x+'" data-y="'+P.base.y+'" data-n="'+String(P.base.n).replace(/"/g,'')+'"><span class="ms-n">⌂ '+P.base.n+'</span><span class="ms-d">клік — маршрут</span></div>';
       let vz=0;for(const z of P.dist)if(z.v)vz++;
       h+='<div class="ms-h">РАЙОНИ — '+vz+'/'+P.dist.length+'</div>';
       for(const z of P.dist)h+=rowHTML(z,z.v?'v':'');
@@ -222,7 +222,7 @@ IB.MAIN=(function(){
       }
     }
     h+='<div class="ms-h">● МАРШРУТ: '+(G.flags.way?G.flags.way.n:'НЕ ЗАДАНО')+'</div>';
-    h+='<div class="ms-tip">КЛІК ПО КАРТІ/РЯДКУ — КРАСНА ЛІНІЯ НАВІГСАЦЇЇ (BFS-ШЛЯХ ПОВЕРХ УЛИЦЬ). SHIFT+КЛІК ПО КАРТІ — СВОЯ ПОЗНАЧКА. КОЛЕСО/± — ЗУМ. P — ПЛАН МІСТА.</div>';
+    h+='<div class="ms-tip">КЛІК ПО КАРТІ/РЯДКУ — КРАСНА ЛІНІЯ НАВІГСАЦЇЇ (BFS-ШЛЯХ ПОВЕРХ УЛИЦЬ). SHIFT+КЛІК ПО КАРТІ — СВОЯ ПОЗНАЧКА. КОЛЕСО/± — ЗУМ. P — РАЙОН / ПЛАН / ЛОКАЛЬНО.</div>';
     side.innerHTML=h;
     side.querySelectorAll('.ms-r').forEach(el=>{
       el.addEventListener('click',()=>{
@@ -526,9 +526,9 @@ IB.MAIN=(function(){
     show('loading',false);show('hud',true);show('title',false);show('boot',false);
     mode='game';
     IB.Input.clear();
-    /* БАТЧ 27: мінімапа за замовчуванням — ПЛАН МІСТА з підписаними районами,
-       позначками і GPS (P перемикає на локальну зону). */
-    if(IB.G.mmMode===undefined)IB.G.mmMode='plan';
+    /* БАТЧ 36: мінімапа за замовчуванням — РАЙОН (видно весь поточний район,
+       а не розмитий план усього міста). P перемикає: РАЙОН → ПЛАН → ЛОКАЛЬНО. */
+    if(IB.G.mmMode===undefined)IB.G.mmMode='district';
     if(IB.PL){IB.cam.x=IB.PL.car?IB.PL.car.x:IB.PL.x;IB.cam.y=IB.PL.car?IB.PL.car.y:IB.PL.y;}   /* БАТЧ 24: камера одразу на гравця */
     try{IB.AUDIO.musicStart('game');}catch(e){}
   }
@@ -654,8 +654,8 @@ IB.MAIN=(function(){
     }
     if(mode==='map'&&IB.Input.consume('esc')){mode='game';show('bigmap',false);return;}
     if((mode==='game'||mode==='map')&&IB.Input.consume('p')){
-      IB.G.mmMode=IB.G.mmMode==='plan'?'local':'plan';
-      IB.toast(IB.G.mmMode==='plan'?'МІНІКАРТА: ПЛАН УСЬОГО МІСТА (GPS УВІМК.)':'МІНІКАРТА: ЛОКАЛЬНА ЗОНА');
+      IB.G.mmMode=IB.G.mmMode==='district'?'plan':IB.G.mmMode==='plan'?'local':'district';
+      IB.toast(IB.G.mmMode==='district'?'МІНІКАРТА: ПОТОЧНИЙ РАЙОН':IB.G.mmMode==='plan'?'МІНІКАРТА: ПЛАН УСЬОГО МІСТА':'МІНІКАРТА: ЛОКАЛЬНА ЗОНА');
       IB.AUDIO.sfx('ui');
       if(mode==='map')return;
     }

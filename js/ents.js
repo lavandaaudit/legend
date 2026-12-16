@@ -56,6 +56,11 @@ IB.moveEnt=function(e,dx,dy,r,climbElev){
     if(ok(e.x+dx,e.y-dy*0.6)){e.x+=dx;e.y-=dy*0.6;}
     else if(ok(e.x-dx*0.6,e.y+dy)){e.x-=dx*0.6;e.y+=dy;}
   }
+  /* БАТЧ 36 «ДЖІПІСИ НЕ ТУПЛЯТЬ»: лічильник затикання (накопичена довжина
+     заблокованих спроб руху). Поведінковий шар зчитує e._blk і починає
+     об'їзд перешкоди збоку, а ціль блукання переставляє на вільний тайл. */
+  if((dx||dy)&&!moved)e._blk=(e._blk||0)+IB.M.hypot(dx,dy);
+  else if(moved)e._blk=0;
   e.x=IB.clamp(e.x,2,W.W-3);e.y=IB.clamp(e.y,2,W.H-3);
 };
 /* авто не проїдуть крізь будівлі: перевіряємо ГАБАРИТ кузова (фронт/тил/борти), а не одну точку —
@@ -412,7 +417,13 @@ IB.updateEnts=function(dt){
       } else if(d>0.15){
         let sp=z.spd*z.boost*(z.type==='brute'&&pd<5&&z.cd<=0?2.6:1)*dt;
         const l=IB.M.max(0.001,d);
-        IB.moveEnt(z,(tx-z.x)/l*sp,(ty-z.y)/l*sp,0.24,false);
+        let vx=(tx-z.x)/l*sp,vy=(ty-z.y)/l*sp;
+        /* БАТЧ 36: застряг у стіні/за кутом — об'їзд збоку (джіпіси не туплять) */
+        if((z._blk||0)>0.5){
+          const sgn=z.orbDir||1,ox=vx,oy=vy;
+          vx=ox*0.3-oy*sgn;vy=oy*0.3+ox*sgn;
+        }
+        IB.moveEnt(z,vx,vy,0.24,false);
       }
       if(!canSee&&!tg&&!p.car&&d<0.5){z.lostT=(z.lostT||0)+dt;if(z.lostT>4){z.state='idle';z.tgtS=null;}}
       /* почати замах (черга в attackers + дистанція) */
@@ -428,12 +439,19 @@ IB.updateEnts=function(dt){
         z.wT=IB.rnd(1.5,4);
         if(z.type!=='guardian'){
           const a=IB.rnd(0,6.28),r=IB.rnd(1,3);
-          z.wt={x:z.x+IB.M.cos(a)*r,y:z.y+IB.M.sin(a)*r};
+          let tx2=z.x+IB.M.cos(a)*r,ty2=z.y+IB.M.sin(a)*r;
+          /* БАТЧ 36: ціль блукання — завжди вільний тайл (не стіна) */
+          if(W.freeSpot){const f=W.freeSpot(tx2,ty2,3);if(f){tx2=f.x;ty2=f.y;}}
+          z.wt={x:tx2,y:ty2};
         } else z.wt=null;
       }
       if(z.wt&&z.type!=='guardian'){
-        const d=IB.dist(z.x,z.y,z.wt.x,z.wt.y);
-        if(d>0.2)IB.moveEnt(z,(z.wt.x-z.x)/d*z.spd*0.4*dt,(z.wt.y-z.y)/d*z.spd*0.4*dt,0.24,false);
+        /* БАТЧ 36: вперся — скидаємо ціль, обираємо нову (не тупимо в стіну) */
+        if((z._blk||0)>1.2){z.wt=null;z._blk=0;z.wT=0;}
+        else{
+          const d=IB.dist(z.x,z.y,z.wt.x,z.wt.y);
+          if(d>0.2)IB.moveEnt(z,(z.wt.x-z.x)/d*z.spd*0.4*dt,(z.wt.y-z.y)/d*z.spd*0.4*dt,0.24,false);
+        }
       }
       if(z.type==='guardian'&&!IB.HIDE&&pd<z.sight){z.state='chase';}
     }
@@ -452,11 +470,24 @@ IB.updateEnts=function(dt){
       if(zNear&&zD<2.8){
         s.moving=true;s.anim+=dt*4.5;
         const l=IB.M.max(0.01,zD);
-        IB.moveEnt(s,(s.x-zNear.x)/l*s.spd*0.85*dt,(s.y-zNear.y)/l*s.spd*0.85*dt,0.22,false);
+        let vx=(s.x-zNear.x)/l*s.spd*0.85*dt,vy=(s.y-zNear.y)/l*s.spd*0.85*dt;
+        /* БАТЧ 36: застряг — тікає вбік, не в стіну */
+        if((s._blk||0)>0.5){const sgn=IB.rnd(0,1)<0.5?-1:1,ox=vx,oy=vy;vx=ox*0.3-oy*sgn;vy=oy*0.3+ox*sgn;}
+        IB.moveEnt(s,vx,vy,0.22,false);
       } else {
         s.wT-=dt;
-        if(s.wT<=0){s.wT=IB.rnd(2,4);const a=IB.rnd(0,6.28),r=IB.rnd(0.6,1.8);s.wt={x:s.x+IB.M.cos(a)*r,y:s.y+IB.M.sin(a)*r};}
-        if(s.wt){const d=IB.dist(s.x,s.y,s.wt.x,s.wt.y);if(d>0.2){IB.moveEnt(s,(s.wt.x-s.x)/d*s.spd*0.35*dt,(s.wt.y-s.y)/d*s.spd*0.35*dt,0.22,false);s.moving=true;}}
+        if(s.wT<=0){
+          s.wT=IB.rnd(2,4);
+          const a=IB.rnd(0,6.28),r=IB.rnd(0.6,1.8);
+          let tx2=s.x+IB.M.cos(a)*r,ty2=s.y+IB.M.sin(a)*r;
+          /* БАТЧ 36: ціль блукання — вільний тайл */
+          if(W.freeSpot){const f=W.freeSpot(tx2,ty2,3);if(f){tx2=f.x;ty2=f.y;}}
+          s.wt={x:tx2,y:ty2};
+        }
+        if(s.wt){
+          if((s._blk||0)>1.2){s.wt=null;s._blk=0;s.wT=0;}
+          else{const d=IB.dist(s.x,s.y,s.wt.x,s.wt.y);if(d>0.2){IB.moveEnt(s,(s.wt.x-s.x)/d*s.spd*0.35*dt,(s.wt.y-s.y)/d*s.spd*0.35*dt,0.22,false);s.moving=true;}}
+        }
       }
       /* кричить HELP — шум приваблює і гравця, і заражених */
       s.screamT-=dt;
@@ -467,7 +498,15 @@ IB.updateEnts=function(dt){
       if(d>1.7){
         const sp=d>5?3.7:3.0;
         const l=IB.M.max(0.01,d);
-        IB.moveEnt(s,(p.x-s.x)/l*sp*dt,(p.y-s.y)/l*sp*dt,0.22,false);
+        let vx=(p.x-s.x)/l*sp*dt,vy=(p.y-s.y)/l*sp*dt;
+        /* БАТЧ 36: герой застряг за будівлею/парканом — об'їзд збоку, не «танці» на місці */
+        if((s._blk||0)>0.5){
+          if(s._side===undefined)s._side=IB.rnd(0,1)<0.5?-1:1;
+          if(IB.rnd(0,1)<0.02)s._side=-s._side;
+          const ox=vx,oy=vy;
+          vx=ox*0.35-oy*s._side;vy=oy*0.35+ox*s._side;
+        }
+        IB.moveEnt(s,vx,vy,0.22,false);
         s.moving=true;s.anim+=dt*8;
       }
       if(zD<3.5){s.screamT-=dt;if(s.screamT<=0){s.screamT=2.2;IB.AUDIO.sfx('growl');IB.toast(s.name+': «ЗАРАЖЕНІ ПОБЛИЗУ!»','red');}}

@@ -836,6 +836,37 @@ IB.GFX=(function(){
     W._zc=out;
     return out;
   }
+  /* БАТЧ 36: габарити зони з бітової карти — для режиму мінімапи «РАЙОН»
+     (вікно показує ВЕСЬ район: кварталами, без масштабу всього міста) */
+  function zoneBBox(z){
+    const W=IB.WORLD;if(!W||!W.zone||z<=0)return null;
+    W._zbb=W._zbb||{};
+    if(W._zbb[z])return W._zbb[z];
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;
+    for(let y=0;y<W.H;y+=4)for(let x=0;x<W.W;x+=4){
+      if(W.zone[W.ridx(x,y)]!==z)continue;
+      n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    }
+    const bb=n?[x0,y0,x1,y1]:null;
+    W._zbb[z]=bb;
+    return bb;
+  }
+  /* вікно мінімапи для режимів РАЙОН/ЛОКАЛЬНО (і рамка цього вікна на ПЛАНІ) */
+  function mmView(){
+    const W=IB.WORLD,PL=IB.PL,G=IB.G;
+    if(!W||!PL)return{SP:52,sx:0,sy:0};
+    if(G.mmMode==='district'&&IB.layer!=='metro'){
+      const zNow=W.zone[W.ridx(PL.x|0,PL.y|0)];
+      const bb=zoneBBox(zNow);
+      if(bb&&Math.max(bb[2]-bb[0]+1,bb[3]-bb[1]+1)<=300){
+        const bw=bb[2]-bb[0]+1,bh=bb[3]-bb[1]+1;
+        const SP=Math.max(70,Math.min(300,Math.max(bw,bh)+26));
+        return{SP,sx:IB.clamp((bb[0]+bb[2])/2-SP/2,0,W.W-SP),sy:IB.clamp((bb[1]+bb[3])/2-SP/2,0,W.H-SP)};
+      }
+    }
+    const SP=52;
+    return{SP,sx:IB.clamp(PL.x-SP/2,0,W.W-SP),sy:IB.clamp(PL.y-SP/2,0,W.H-SP)};
+  }
   function drawMinimapHUD(g){
     const W=IB.WORLD,PL=IB.PL,G=IB.G;
     if(!W||!PL)return;
@@ -901,9 +932,9 @@ IB.GFX=(function(){
       }
       const[px2,py2]=P(PL.x,PL.y);
       dot(px2,py2,NOW%300<150?'#ffffff':'#d6dae6',2);
-      /* рамка поточного локального виду */
-      const SP=52,sx=IB.clamp(PL.x-SP/2,0,W.W-SP),sy=IB.clamp(PL.y-SP/2,0,W.H-SP);
-      g.strokeStyle='#ffffff88';g.strokeRect(ox+sx*sc,sy*sc,SP*sc,SP*sc);
+      /* рамка поточного виду (РАЙОН або ЛОКАЛЬНО) */
+      const MW=mmView();
+      g.strokeStyle='#ffffff88';g.strokeRect(ox+MW.sx*sc,MW.sy*sc,MW.SP*sc,MW.SP*sc);
       /* БАТЧ 15: GPS — ЧЕРВОНА ЛІНІЯ НАВІГСАЦІЇ по тайлах + точка */
       if(way){
         const[wx2,wy2]=P(way.x,way.y);
@@ -914,11 +945,13 @@ IB.GFX=(function(){
       }
       g.font='6px monospace';g.textAlign='left';
       g.fillStyle='#f0d050';g.fillText('ПЛАН',3,8);
-      g.fillStyle='#8a92a8';g.textAlign='right';g.fillText('P — ЛОКАЛЬНО',SZ-3,8);
+      g.fillStyle='#8a92a8';g.textAlign='right';g.fillText('P — РАЙОН',SZ-3,8);
     } else {
-      /* ЛОКАЛЬНИЙ РЕЖИМ: зона навколо героя */
-      const SP=52;
-      const sx=IB.clamp(PL.x-SP/2,0,W.W-SP),sy=IB.clamp(PL.y-SP/2,0,W.H-SP);
+      /* РАЙОН (за замовчуванням, батч 36) — видно ВЕСЬ поточний район з позначками.
+         ЛОКАЛЬНО (52×52) лишається як другий рівень зуму. У метро — тільки локально. */
+      const DIST=G.mmMode==='district'&&IB.layer!=='metro';
+      const MVW=mmView();
+      const SP=MVW.SP,sx=MVW.sx,sy=MVW.sy;
       g.drawImage(W.mm,sx,sy,SP,SP,0,0,SZ,SZ);
       const P=(wx,wy)=>[(wx-sx)*SZ/SP,(wy-sy)*SZ/SP];
       /* БАТЧ 23: EDGE-CLAMP — позначки за межами вікна 52×52 більше НЕ зникають.
@@ -984,11 +1017,11 @@ IB.GFX=(function(){
       dot(pxx,pyy,NOW%300<150?'#ffffff':'#d6dae6',2);
       g.strokeStyle='#ffffff';g.beginPath();g.moveTo(pxx,pyy);g.lineTo(pxx+PL.fx*7,pyy+PL.fy*7);g.stroke();
       g.font='6px monospace';g.textAlign='left';
-      g.fillStyle='#f0d050';g.fillText('ЛОКАЛЬНО',3,8);
-      /* БАТЧ 27: назва поточного району прямо на локальній мінімапі */
+      g.fillStyle='#f0d050';g.fillText(DIST?'РАЙОН':'ЛОКАЛЬНО',3,8);
+      /* БАТЧ 27/36: назва поточного району прямо на мінімапі */
       const zNow=W.zone[W.ridx(PL.x|0,PL.y|0)];
       g.fillStyle='#8a92a8';g.textAlign='right';
-      g.fillText(((DSC[zNow]||W.zoneName(zNow))+' • P — ПЛАН'),SZ-3,8);
+      g.fillText(((DSC[zNow]||W.zoneName(zNow))+(DIST?' • P — ПЛАН':' • P — РАЙОН')),SZ-3,8);
     }
     g.strokeStyle='#3c4356';g.strokeRect(0.5,0.5,SZ-1,SZ-1);
   }
@@ -1053,7 +1086,7 @@ IB.GFX=(function(){
      координатах 1860x2040 і звірений з реальною географією Києва:
      Харківський масив — на південному сході (за Дарницею), Березняки — на своїй
      band'і за Вигурівщиною, Совки/Відродження — на місці колишнього парку. */
-  const ANCH=[[1820,420],[1652,910],[960,728],[1428,1036],[1715,1204],[1694,1358],[1757,1330],[1890,1400],[1932,1652],[2030,1638],[1820,840],[2128,1218],[2072,1288],[2408,1204],[2212,840],[2184,1022],[2660,980],[2352,1610],[2380,1820],[2450,1568],[2450,2170],[1540,1470],[1288,1792],[1512,1792],[1344,1330],[1190,980],[1652,1246],[1064,1260],[910,1190],[1666,1638],[1638,1806],[1610,2198],[1568,2128],[1344,2422],[1988,2226],[1232,2450],[854,1932],[1022,1862],[238,630],[350,490],[196,420],[3248,868],[3346,1050],[3374,2226],[3437,2016],[980,2660],[1778,252],[2562,1022],[2184,2478]];
+  const ANCH=[[1820,420],[1652,910],[960,728],[1428,1036],[1715,1204],[1694,1358],[1757,1330],[1890,1400],[1932,1652],[2030,1638],[1820,840],[2128,1218],[2072,1288],[2408,1204],[2212,840],[2184,1022],[2660,980],[2352,1610],[2380,1820],[2450,1568],[2450,2170],[1540,1470],[1288,1792],[1512,1792],[1466,1342],[1190,980],[1652,1246],[1064,1260],[910,1190],[1666,1638],[1638,1806],[1610,2198],[1568,2128],[1344,2422],[1988,2226],[1232,2450],[854,1932],[1022,1862],[238,630],[350,490],[196,420],[3248,868],[3346,1050],[3374,2226],[3437,2016],[980,2660],[1778,252],[2562,1022],[2184,2478],[1278,1342]];
   const LMN={sophia_cath:'СОФІЙСЬКИЙ СОБОР',sophia_bell:'ДЗВІНИЦЯ СОФІЇ',golden_gate:'ЗОЛОТІ ВОРОТА',
     maidan_col:'МОНУМЕНТ НЕЗАЛЕЖНОСТІ',independence:'МОНУМЕНТ НЕЗАЛЕЖНОСТІ',lachida:'ЛАЧІДА-ВОРОТА',lavra_cath:'УСПЕНСЬКИЙ СОБОР',
     lavra_bell:'ЛАВРСЬКА ДЗВІНИЦЯ',lavra_refect:'ТРАПЕЗНА ЛАВРИ',caves_chapel:'ПЕЧЕРИ ЛАВРИ',
@@ -1077,9 +1110,9 @@ IB.GFX=(function(){
      лівого берега за Вигурівщиною — Березняки), + 5 нових районів z38..z42 */
   const DSC=['ДНІПРО','ОБОЛОНЬ','ПУЩА-ВОДИЦЯ','КУРЕНІВКА','ПОДІЛ','СТАРЕ МІСТО','МАЙДАН','ПЕЧЕРСЬК','ЛАВРА','ГІДРОПАРК','ОСТРОВИ',
     'ВОСКРЕСЕНКА','РУСАНІВКА','СОЦМІСТЕЧКО','ТРОЄЩИНА','ВИГУРІВЩИНА','БИКІВНЯ','ДАРНИЦЯ','ПОЗНЯКИ','ХАРКІВСЬКИЙ','БОРТНИЧІ',
-    "СОЛОМ'ЯНКА",'ЧОКОЛІВКА','ВІДРАДНИЙ','ШУЛЯВКА','НІВКИ',"ЛУК'ЯНІВСЬКА",'СВЯТОШИН','АКАДЕМ.','ЛИБІДСЬКА','ДЕМІЇВСЬКА',
+    "СОЛОМ'ЯНКА",'ЧОКОЛІВКА','ВІДРАДНИЙ','КПІ','НІВКИ',"ЛУК'ЯНІВСЬКА",'СВЯТОШИН','АКАДЕМ.','ЛИБІДСЬКА','ДЕМІЇВСЬКА',
     'ГОЛОСІЇВ','ТЕРЕМКИ','ПИРІГІВ','КОНЧА-ЗАСПА','ХОТІВ','ВИШНЕВЕ','БОРЩАГІВКИ','БУЧА • ІРПІНЬ','ГОСТОМЕЛЬ','ВОРЗЕЛЬ',
-    'БРОВАРИ','КНЯЖИЧІ','БОРИСПІЛЬ','ПРОЛІСКИ','ЛІСИ','ВИШГОРОД','ЛІСОВИЙ','ТРИПІЛЛЯ'];
+    'БРОВАРИ','КНЯЖИЧІ','БОРИСПІЛЬ','ПРОЛІСКИ','ЛІСИ','ВИШГОРОД','ЛІСОВИЙ','ТРИПІЛЛЯ','ШУЛЯВКА'];
   const LMNS={sophia_cath:'СОФІЯ',sophia_bell:'СОФІЯ-ДЗВ',golden_gate:'ЗОЛОТІ ВОРОТА',maidan_col:'МОНУМЕНТ',
     independence:'МОНУМЕНТ',lachida:'ЛАЧІДА',lavra_cath:'УСПЕНСЬКИЙ',lavra_bell:'ЛАВРА-ДЗВ',lavra_refect:'ТРАПЕЗНА',caves_chapel:'ПЕЧЕРИ',
     st_andrew:'АНДРІЇВСЬКА',motherland:'Б.-МАТИ',museum:'МУЗЕЙ',gostyny:'ГОСТИННИЙ',samson:'САМСОН',chapel:'КАПЛИЦЯ',
@@ -1326,8 +1359,8 @@ IB.GFX=(function(){
         g.fillStyle='#38d8b0';g.fillRect(x-6,y-6,12,12);
         g.fillStyle='#0b0d14';g.font='bold 9px monospace';g.textAlign='center';g.fillText('B',x,y+3.5);
         g.font='bold '+(9+IB.M.min(6,(z-1)*2))+'px monospace';g.textAlign='left';
-        g.fillStyle='#0b0d14';g.fillRect(x+9,y-8,g.measureText('БАЗА ВВ13 • ДОМІВКА').width+6,13);
-        g.fillStyle='#3ce8bc';g.fillText('БАЗА ВВ13 • ДОМІВКА',x+12,y+3);
+        g.fillStyle='#0b0d14';g.fillRect(x+9,y-8,g.measureText('БАЗА ВВ13 • КПІ • МЕТРО').width+6,13);
+        g.fillStyle='#3ce8bc';g.fillText('БАЗА ВВ13 • КПІ • МЕТРО',x+12,y+3);
       }
       /* --- БАТЧ 14: АЗС (оранжеві Ф) --- */
       for(const gs of W.gas||[]){
