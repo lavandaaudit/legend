@@ -138,9 +138,9 @@ IB.LOOT={
  pharmacy:['medkit','bandage','pills','alcohol'],
  market:['food','food','stew','water','water','bandage','energy'],
  dumpster:['cloth','bottle','alcohol','cloth','energy'],
- crate:['ammo','parts','cloth','grenade','energy','stew'],
+ crate:['ammo','parts','cloth','grenade','energy','stew','torch2'],
  barrels:['fuel','fuel','parts'],
- cache:['grenade','ammo','pills','parts','mask'],
+ cache:['grenade','ammo','pills','parts','mask','axe'],
  flat:['food','water','stew','bandage','energy'],
  gate:['ammo','parts','docs','keycard'],
  caves:['docs','ammo','medkit','keycard','mask'],
@@ -148,8 +148,9 @@ IB.LOOT={
  podil:['cloth','bottle','parts'],
  andrew:['bandage','alcohol','docs'],
  trunk:['parts','cloth','ammo','fuel'],
- metro:['ammo','ammo','parts','battery','battery','cloth','bottle','alcohol','food'],   /* лут підземки: батарейки для ліхтаря! */
+ metro:['ammo','ammo','parts','battery','battery','cloth','bottle','alcohol','food','torch2'],   /* лут підземки: батарейки для ліхтаря! */
  well:['water','water','food'],      /* батч 14: криниця селища */
+ metal:['kuvalda','axe','parts','parts','ammo','battery'],   /* батч 38: металеві тайники у цехах/майстернях — КУВАЛДА і ТОПОР */
 };
 IB.RECIPES=[
  {id:'bandage',n:'БИНТ',req:{cloth:1,alcohol:1}},
@@ -157,9 +158,41 @@ IB.RECIPES=[
  {id:'medkit',n:'АПТЕЧКА',req:{bandage:2,alcohol:1}},
  {id:'ammo10',n:'ПАТРОНИ 5.45 ×10',req:{parts:2,cloth:1},out:{id:'ammo',n:10},base:1},   /* крафт тільки на базі ВВ13 */
  {id:'grenade',n:'ГРАНАТА РГД',req:{parts:1,fuel:1,cloth:1},base:1},
+ /* БАТЧ 38: зброя, фонарики 3 види, детектор аномалій (усі — на верстаку ВВ13) */
+ {id:'axe',n:'ТОПОР (SPACE: 56 ШКОДИ)',req:{parts:2,cloth:1},base:1},
+ {id:'torch2',n:'ФАРА ВОЙСЬКОВА (СВІТИТЬ ДАЛІ)',req:{battery:1,parts:1,cloth:1},base:1},
+ {id:'torch3',n:'ПРОЖЕКТОР (СВІТИТЬ КРІЗЬ ТЕМРЯВУ)',req:{battery:2,parts:3,cloth:2},base:1},
+ {id:'detector',n:'ДЕТЕКТОР «ЕХО» (АНОМАЛІЇ)',req:{parts:3,battery:1,radio_p:1},base:1},
 ];
 
 IB.SYS={
+  /* ---------- БАТЧ 38: тир фонарика — базовий / ФАРА / ПРОЖЕКТОР ---------- */
+  torchTier(){
+    const p=IB.PL;if(!p||!p.inv)return 1;
+    if(p.inv.torch3>=1)return 3;
+    if(p.inv.torch2>=1)return 2;
+    return 1;
+  },
+  /* ---------- БАТЧ 38: ВРЯТОВАНІ І КОМПАНЬЙОНИ ЗАБІГАЮТЬ ЗА ТОБОЮ В БУДІВЛІ
+     (запит гравця «коли ведеш — щоб за тобою забігав в будівлі»):
+     перед чищенням сутностей на переході шару зберігаємо тих, хто іде слідом,
+     і переносимо їх за гравцем у новий шар (метро / інтер'єр / база) ---------- */
+  carryFollowers(){
+    return IB.ENTS.survivors.filter(s=>s.state==='follow');
+  },
+  restoreFollowers(flw){
+    const p=IB.PL;
+    for(const s of flw||[]){
+      const f=IB.snapFree(p.x+IB.rnd(-1,1),p.y+IB.rnd(-1,1));
+      s.x=f.x;s.y=f.y;s.hidden=false;s._blk=0;
+      IB.ENTS.survivors.push(s);
+    }
+    /* компаньйони з палкою теж переносяться за гравцем у будь-який шар */
+    for(const c of IB.ENTS.comp||[]){
+      const f=IB.snapFree(p.x+IB.rnd(-1,1),p.y+IB.rnd(-1,1));
+      c.x=f.x;c.y=f.y;c._blk=0;
+    }
+  },
   /* ---------- МЕТРО: спуск у підземку / підйом (батч 10) ---------- */
   descend(st){
     if(!IB.MWORLD)return;
@@ -170,10 +203,12 @@ IB.SYS={
       IB.toast('У ТУНЕЛЯХ ТИХО — АТАКА ЗАЛИШИЛАСЬ НАГОРІ','gold');}
     if(p.car){IB.exitCar();}
     IB.CPOS={x:p.x,y:p.y};
+    const _flw=IB.SYS.carryFollowers();
     IB.layer='metro';IB.WORLD=IB.MWORLD;
-    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];
+    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.throws=[];
     const f=IB.snapFree(st.x+1.5,st.y);
     p.x=f.x;p.y=f.y;
+    IB.SYS.restoreFollowers(_flw);
     IB.cam.x=p.x;IB.cam.y=p.y;
     IB.AUDIO.sfx('door');
     IB.banner('МЕТРО • '+st.n);
@@ -195,6 +230,7 @@ IB.SYS={
     IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.throws=[];
     const f=IB.snapFree(surf.x+1.4,surf.y+0.6);
     p.x=f.x;p.y=f.y;
+    IB.SYS.restoreFollowers(IB.SYS.carryFollowers());
     IB.cam.x=p.x;IB.cam.y=p.y;
     IB.AUDIO.sfx('door');
     IB.banner(surf.n);
@@ -240,10 +276,12 @@ IB.SYS={
     const B=IB.CWORLD.base;
     W.exitTo={x:B.x,y:B.y+0.9};   /* батч 37: вихід прямо на килимок біля дверей — підказка E видно одразу */
     IB.layer='interior';IB.WORLD=W;
-    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];
+    const _flw=IB.SYS.carryFollowers();
+    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.throws=[];
     const dp=W.props.find(q=>q.meta==='exit');
     const f=IB.snapFree(dp?dp.x:W.W/2,dp?(dp.y-1):W.H/2);
     p.x=f.x;p.y=f.y;
+    IB.SYS.restoreFollowers(_flw);
     IB.cam.x=p.x;IB.cam.y=p.y;
     IB.G.spawn={x:IB.CPOS.x,y:IB.CPOS.y,n:'БАЗА ВВ13'};
     IB.AUDIO.sfx('door');
@@ -285,7 +323,8 @@ IB.SYS={
     st.floor=f;
     const p=IB.PL;
     IB.layer='interior';IB.WORLD=W;
-    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];
+    const _flw=IB.SYS.carryFollowers();
+    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.throws=[];
     const alive=W.zdefs.filter(d=>!d.dead).length;
     if(!st.cleared){
       W.zdefs.forEach((d,zi)=>{
@@ -302,6 +341,7 @@ IB.SYS={
     }
     const fs=IB.snapFree(sp?sp.x:W.W/2,sp?sp.y:W.H/2);
     p.x=fs.x;p.y=fs.y;
+    IB.SYS.restoreFollowers(_flw);
     IB.cam.x=p.x;IB.cam.y=p.y;
     IB.AUDIO.sfx('door');
     const st2=IB.bldState(bi);
@@ -318,9 +358,11 @@ IB.SYS={
     if(wasBase){dp=IB.WORLD.exitTo||{x:IB.CWORLD.base.x,y:IB.CWORLD.base.y+0.9};}
     else{const b=IB.CWORLD.blds[bi];dp=b.door||{x:b.x,y:b.y+b.dT};}
     IB.layer='city';IB.WORLD=IB.CWORLD;IB.INT=null;
-    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];
+    const _flw=IB.SYS.carryFollowers();
+    IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.throws=[];
     const f=IB.snapFree(dp.x,dp.y+0.9);
     p.x=f.x;p.y=f.y;
+    IB.SYS.restoreFollowers(_flw);
     IB.cam.x=p.x;IB.cam.y=p.y;
     if(!wasBase){
       IB.bldState(bi).floor=0;
@@ -416,11 +458,14 @@ IB.SYS={
     G.t=8;G.day=1;G.mi=0;G.mdone=[];G.flags={};G.stash={};G.visited={};G.deaths=0;G.evT=100;G.ending=false;
     G.stats={att:0,saved:0,bld:0,zones:0};
     G.blds={};G.playT=0;G.loot=0;   /* БАТЧ 22: зібрано речей за цей раз */
+    G.party=[];                     /* БАТЧ 38: табір врятованих ВВ13 порожній */
+    IB.ENTS.comp=[];                /* активні компаньйони теж скидаються */
     IB.INTERIORS={};
     G.shah={t:IB.rnd(260,330),phase:null,s1:false,sirT:0,spawnN:0,count:0,targets:[],tip:false,offT:0};
     G.survT=IB.rnd(70,110);G.atBase=false;
     IB.clearMissionAreas();
     IB.MAIL&&IB.MAIL.spawn&&IB.MAIL.spawn();   /* квест «НЕДОСТАВЛЕНІ»: конверти по районах */
+    IB.Q2&&IB.Q2.spawn&&IB.Q2.spawn();         /* батч 38: аномалії/артефакти, грибні поляни, металеві тайники */
     const sp=IB.snapFree(1614,820);   /* двір квартири на Оболоні — БАТЧ 35: карта ×1.4, спавн РОВНО на Оболоні */
     G.spawn={x:sp.x,y:sp.y};
     IB.PL.x=sp.x;IB.PL.y=sp.y;
@@ -490,6 +535,8 @@ IB.SYS={
     }
     /* КВЕСТ «НЕДОСТАВЛЕНІ»: конверти листів (тільки на поверхні) */
     if(city&&W.letters)for(const lt of W.letters){const d=IB.dist(p.x,p.y,lt.x,lt.y);if(d<1.7)out.push({d,label:'E — ПРОЧИТАТИ ЛИСТ • '+((IB.ZONES[lt.z]||{}).n||'КИЇВ'),act:()=>IB.MAIL.openLetter(lt.id),kind:'mail'});}
+    /* БАТЧ 38: артефакти в аномаліях + гриби «хвойник» (квест-лінії) */
+    if(IB.Q2)for(const o of IB.Q2.interact())out.push(o);
     if(city)for(const c of W.cars){
       const d=IB.dist(p.x,p.y,c.x,c.y);
       if(d<1.45&&!p.car)out.push({d,c,label:c.broken?'E — ОГЛЯНУТИ АВТО':'E — СІСТИ: '+(IB.SPR.CARS[c.mdl].name).toUpperCase(),act:c.broken?()=>IB.SYS.carLoot(c):()=>IB.enterCar(c),kind:'car'});
@@ -641,6 +688,8 @@ IB.SYS={
     G.t=8;G.day++;
     IB.PL.hp=IB.M.min(100,IB.PL.hp+40);IB.PL.st=100;
     IB.PL.hu=IB.M.max(15,IB.PL.hu-18);IB.PL.wa=IB.M.max(15,IB.PL.wa-15);
+    /* БАТЧ 38: компаньйони на базі приводяться до ладу */
+    for(const c of IB.ENTS.comp||[]){c.hp=c.maxHp;}
     IB.banner('ДЕНЬ '+G.day+' • 08:00');
     IB.ENTS.zombies=IB.ENTS.zombies.filter(z=>IB.dist(z.x,z.y,IB.PL.x,IB.PL.y)>14);
     IB.SYS.spawnStartProps();
@@ -707,6 +756,45 @@ IB.SYS={
         {t:'ВИЙТИ',f:()=>{}},
       ];
       IB.dialog('ГАНЯ • ЛІВОБЕРЕЖЖЯ','«Все міняю: тушонку на патрони, патрони на їжу. Виживаємо як умеємо.»',opts);
+    } else if(np.role==='guard'&&np.n.indexOf('ОЛЕГ')===0){
+      /* БАТЧ 38: ОЛЕГ — вартовий ТАБІРУ ВВ13: вибір компаньйонів + вилазка загіну */
+      const g=IB.G;
+      const opts=[
+        {t:'ТАБІР: ХТО ЙДЕ ЗІ МНОЮ? (КОМПАНЬЙОНИ)',f:()=>IB.PARTY.ui()},
+      ];
+      if((g.stats.saved||0)>=4&&!g.flags.bandOn&&!g.flags.bandFin){
+        opts.push({t:'ВИЛАЗКА: ЗЛАМАТИ ОРДУ ДАРНИЦІ (ЗАГІН 3 ЧОЛ)',f:()=>{
+          g.flags.bandOn=1;
+          IB.banner('ВИЛАЗКА ЗАГІНУ «ЛЕГЕНДА» — МАТКА ОРДИ В ДАРНИЦІ');
+          IB.dialog('ОЛЕГ • ВАРТОВИЙ ВВ13','«Слухай сюди, Легендо. Дарницька орда вибрала МАТКУ — вона в промзоні біля рембази. Бери двох хлопців з табору (банда 3 чоловік) і зламай її. Достанеш ТОПОР «ЛЕГЕНДИ» з нашого складу.»',[{t:'ЙДЕМО',f:()=>{IB.SYS.save();}}]);
+        }});
+      }
+      if(g.flags.bandFin&&!g.flags.bandDone){
+        g.flags.bandDone=1;IB.addItem('ammo',10);
+        IB.toast('+ ПАТРОНИ ×10 (ОЛЕГ ПРИВІТАВ З ПЕРЕМОГОЮ)','gold');
+      }
+      opts.push({t:'ДОБРЕ',f:()=>{}});
+      IB.dialog('ОЛЕГ • ВАРТОВИЙ БАЗИ ВВ13','«Врятовані живуть у таборі. Хто йде з тобою — той бʼє заражених палкою і забігає за тобою в будівлі. Врятовано: '+(g.stats.saved||0)+'. '+(g.stats.saved>=4?'Виходьте бандою 3 чоловік — решта чекає тут.':'Поки виходьте в парі — рятуй ще двох, і зформуємо загін.»'),opts);
+    } else if(np.role==='geolog'){
+      /* БАТЧ 38: ВАСИЛЬ — геолог бази ВВ13, квест «АРТЕФАКТИ КИЄВА» */
+      const st=IB.G.flags.q2||{};
+      const n=IB.Q2?IB.Q2.artCount():0;
+      const opts=[
+        {t:'«РОЗКАЖИ ПРО АНОМАЛІЇ»',f:()=>{IB.dialog('ВАСИЛЬ • ГЕОЛОГ','«Зразок 7 з лаврських печер просочився в ґрунт. Сім місць міста світиться: ТЕЦ Трипілля, Дарниця-рембаза, Муромець, Ірпінь, Феофанія, Гідропарк, Лісовий масив. Занеси Артефакт звідти — застигла сльоза Зразка. Бери детектор «ЕХО» на верстаку: без нього аномалія ріже шість шкіру в секунду і тягне всередину.»',[{t:'ЗРОЗУВ',f:()=>{}}]);}},
+      ];
+      if(n>=8&&!st.artTurn)opts.push({t:'ВІДДАТИ ВСІ 8 АРТЕФАКТІВ (НАУКА ПЕРЕМОЖЕ)',f:()=>IB.Q2.turnInArt()});
+      else opts.push({t:'«ЩО ТИ ПРИЙМАЄШ?» (АРТЕФАКТИ: '+n+'/8)',f:()=>{IB.dialog('ВАСИЛЬ • ГЕОЛОГ','«Верни всі вісім: МЕДЯНИК, СЛИЗА, ІСКРА, ПРОМАХ, ВАНТАЖ, КВАРЦ, ТІННИК і останній. За повний набір віддам СЕРЦЕ КИЄВА — з ним ти завжди швидший, і детектор «ЕХО» тобі залишу. Артефакти працюють просто з рюкзака.» (зібрано '+n+'/8)',[{t:'ЙДУ',f:()=>{}}]);}});
+      opts.push({t:'ВИЙТИ',f:()=>{}});
+      if(!IB.G.flags.q2||!IB.G.flags.q2.artIntro)IB.banner('КВЕСТ «АРТЕФАКТИ КИЄВА»: ВАСИЛЬ ШУКАЄ 8 АРТЕФАКТІВ В 7 АНОМАЛІЯХ');
+      IB.dialog('ВАСИЛЬ • ГЕОЛОГ БАЗИ ВВ13','«Я колись викладав геологію в КПІ. Тепер міряю свічення землі. Артефакти — це наша зброя розуму проти Зразка. Принеси мені всі вісім — і місто отримає свої втрачені сили.»',opts);
+    } else if(np.role==='gribnik'){
+      /* БАТЧ 38: МАКАР — грибник Пущі-Водиці, квест «ГРИБНИК» */
+      const st=IB.G.flags.q2||{};
+      const opts=[];
+      if(!st.shTurn)opts.push({t:'ВІДДАТИ 3 ГРИБИ «ХВОЙНИК»',f:()=>IB.Q2.turnInShroom()});
+      opts.push({t:'«ЩО ЗА ГРИБ?»',f:()=>{IB.dialog('МАКАР • ГРИБНИК','«Хвойник. Зорвеш — і Київ стане другим: кольори крутяться, все мерехтить, з-під землі світяться ложні аномалії, ноги то ватні, то пружні. Тріп триває рівно один день — до ранку. Гриби відростають щодня. Але не їж всі підряд — ліс довше памʼятає, ніж радіо.»',[{t:'ДЯКУЮ',f:()=>{}}]);}});
+      opts.push({t:'ВИЙТИ',f:()=>{}});
+      IB.dialog('МАКАР • ГРИБНИК • ПУЩА-ВОДИЦЯ','«А, живий! Я тут тридцять років гриби збираю, а таке — вперше. Принеси мені ТРИ гриба «хвойник» з полян — заплачу аптечками і батарейками. Ліси шукай: Пуща-Водиця, Ірпінь, Конча-Заспа, Лісовий масив, Голосіїв.»',opts);
     } else if(np.role==='guard'){
       const G=IB.G;
       if(!G.flags.guardMet){
@@ -731,10 +819,12 @@ IB.SYS={
     const sp=IB.snapFree(B.x,B.y+1.2);
     IB.G.spawn={x:sp.x,y:sp.y,n:'БАЗА ВВ13'};
     const s=IB.G.stats;
-    IB.dialog('БАЗА ВВ13 • КПІ','Безпечна зона. Калітка закрита, генератор гудить, на даху — синьо-жовтий прапор. Тут складаєш усе що зібрав, крафтиш патрони й гранати на верстаку і перепочиваєш.\n\nСТАТИСТИКА: заражених знищено '+ (p.kills||0) +' • атак пережито '+s.att+' • людей врятовано '+s.saved,[
+    IB.dialog('БАЗА ВВ13 • КПІ','Безпечна зона. Калітка закрита, генератор гудить, на даху — синьо-жовтий прапор. Тут складаєш усе що зібрав, крафтиш патрони й гранати на верстаку і перепочиваєш.\n\nСТАТИСТИКА: заражених знищено '+ (p.kills||0) +' • атак пережито '+s.att+' • людей врятовано '+s.saved+' • в таборі: '+((IB.G.party||[]).length),[
       {t:'ВІДПОЧИТИ (ДО 08:00, +40 HP)',f:()=>IB.SYS.rest()},
       {t:'СКЛАД — ПОКЛАСТИ / ЗАБРАТИ',f:()=>IB.SYS.stashUI()},
-      {t:'ВЕРСТАК — КРАФТ (ПАТРОНИ, ГРАНАТИ)',f:()=>{IB.MAIN&&IB.MAIN.openInv&&IB.MAIN.openInv();}},
+      {t:'ВЕРСТАК — КРАФТ (ПАТРОНИ, ГРАНАТИ, ТОПОР, ФАРА, ДЕТЕКТОР)',f:()=>{IB.MAIN&&IB.MAIN.openInv&&IB.MAIN.openInv();}},
+      /* БАТЧ 38: табір врятованих — вибір компаньйонів (палю, пара/банда) */
+      {t:'ТАБІР: ХТО ЙДЕ ЗІ МНОЮ? (КОМПАНЬЙОНИ)',f:()=>IB.PARTY.ui()},
       /* КВЕСТ «НЕДОСТАВЛЕНІ»: фінальний ефір, коли всі листи зібрані */
       (IB.MAIL&&IB.MAIL.progress().read>=IB.MAIL.TOTAL&&!IB.G.flags.mailFin
         ?{t:'ЕФІР 103.1 — ПОСТАВИТИ ЛИСТИ В ГОЛОС (КВЕСТ «НЕДОСТАВЛЕНІ»)',f:()=>IB.MAIL.finalBroadcast()}
@@ -844,7 +934,7 @@ IB.SYS={
     /* час */
     G.t+=dt*24/IB.DAY_LEN;
     G.playT=(G.playT||0)+dt;                         /* реальний час сесії (рекаптура будівель) */
-    if(G.t>=24){G.t-=24;G.day++;IB.banner('ДЕНЬ '+G.day);IB.SYS.save();}
+    if(G.t>=24){G.t-=24;G.day++;IB.banner('ДЕНЬ '+G.day);IB.Q2&&IB.Q2.newDay&&IB.Q2.newDay();IB.SYS.save();}
     /* БАТЧ 13: зачистка інтер'єрів + рекаптура */
     IB.SYS.clearedCheck();
     IB.SYS.recaptureTick();
@@ -870,6 +960,8 @@ IB.SYS={
     if(p.wa<=0&&!p._wa0T){p._wa0T=1;IB.toast('СПРАГА — ХОДИШ ЩЕ ПОВІЛЬНІШЕ. ЗНАЙДИ ВОДУ','gold');IB.AUDIO.sfx('sel');}
     else if(p.wa>10)p._wa0T=0;
     if(p.hu>50&&p.wa>50&&p.hp<100)p.hp=IB.M.min(100,p.hp+dt*0.9);
+    /* БАТЧ 38: артефакт СЛИЗА — пасивна регенерація */
+    if(IB.ART&&p.hp<100)p.hp=IB.M.min(100,p.hp+IB.ART.regen()*dt);
     if(p.hp<=0&&p.alive){p.hp=0;p.alive=false;G.deaths++;}
     /* зона відвідування */
     const z=W.zoneAt(IB.PL.x,IB.PL.y);
@@ -882,6 +974,8 @@ IB.SYS={
     if(IB.QUEST19)IB.QUEST19.tick();
     /* БАТЧ 30: квест «СХОВАНКИ КИЄВА» — обійти всі схованки міста */
     if(IB.QUEST28)IB.QUEST28.tick();
+    /* БАТЧ 38: аномалії + артефакти + матка орди + грибний тріп */
+    if(IB.Q2)IB.Q2.tick(dt);
     /* токсична промзона: без протигаза медленно шкідливо */
     if(z===10&&!G.flags.mask&&p.alive&&!p.car){
       p.hp-=dt*1.4;
@@ -911,6 +1005,7 @@ IB.SYS={
     /* despawn далеких + заражені не заходять у безпечну зону ВВ13 */
     for(let i=E.zombies.length-1;i>=0;i--){
       const zz=E.zombies[i];
+      if(zz.matka)continue;   /* матка орди (квест «ЗАГІН») не деспавниться */
       if(IB.dist(zz.x,zz.y,p.x,p.y)>(metro?40:62))E.zombies.splice(i,1);
       else if(W.base&&IB.dist(zz.x,zz.y,W.base.x,W.base.y)<W.base.r)E.zombies.splice(i,1);
     }
@@ -938,12 +1033,16 @@ IB.SYS={
     if(!type){
       const r=IB.rnd(0,1);
       if(IB.layer==='metro'){
-        /* фауна підземки: сліпі, повзуни і блукачі — темрява їм не завада */
-        type=r<0.34?'blind':(r<0.62?'crawler':(r<0.88?'walker':'guardian'));
+        /* фауна підземки: сліпі, повзуни і блукачі — темрява їм не завада;
+           БАТЧ 38: у тунелях завив ВИЙ і вистежує ТІНЬ */
+        type=r<0.28?'blind':(r<0.52?'crawler':(r<0.76?'walker':(r<0.88?'guardian':(r<0.96?'shade':'vij'))));
       }
-      else if(danger<=2)type=r<0.72?'walker':(r<0.92?'runner':'crawler');
-      else if(danger===3)type=r<0.45?'walker':(r<0.72?'runner':(r<0.82?'screamer':(r<0.92?'blind':'crawler')));
-      else type=r<0.3?'walker':(r<0.58?'runner':(r<0.7?'screamer':(r<0.8?'blind':(r<0.9?(night&&IB.rnd(0,1)<0.2?'alpha':'brute'):'guardian'))));
+      else if(danger<=2)type=r<0.68?'walker':(r<0.90?'runner':(r<0.96?'crawler':(night?'shade':'screamer')));
+      else if(danger===3)type=r<0.40?'walker':(r<0.64?'runner':(r<0.74?'screamer':(r<0.82?'blind':(r<0.87?'crawler':(r<0.93?(night?'shade':'screamer'):'vij')))));
+      else type=r<0.26?'walker':(r<0.48?'runner':(r<0.56?'screamer':(r<0.63?'blind':(r<0.72?(night&&IB.rnd(0,1)<0.2?'alpha':'brute'):(r<0.80?'guardian':(r<0.88?'shade':(r<0.94?'puza':'vij')))))));
+      /* БАТЧ 38: у промзоні Дарниці і біля ТЕЦ частіше трапляється ПУЗАН */
+      const zk=W.zoneAt(tx,ty);
+      if((zk===17||zk===48)&&IB.rnd(0,1)<0.20)type='puza';
     }
     IB.makeZombie(type,x,y);
   },
@@ -987,6 +1086,16 @@ IB.SYS={
       case 'parts':if(p.car){if(IB.takeItem(id)){p.car.hp=IB.M.min(IB.SPR.CARS[p.car.mdl].hp,p.car.hp+30);p.car.broken=false;IB.toast('АВТО ВІДРЕМОНТОВАНО +30');IB.AUDIO.sfx('craft');}}else IB.toast('Ремонт — тільки в авто','red');break;
       case 'molotov':if(IB.takeItem(id)){IB.throwObj('molotov');IB.AUDIO.sfx('melee');}break;
       case 'grenade':IB.throwObj('grenade');IB.AUDIO.sfx('melee');break;
+      /* БАТЧ 38: грибний тріп на 1 день */
+      case 'shroom':if(IB.takeItem(id)&&IB.TRIP){IB.TRIP.start();}break;
+      /* БАТЧ 38: зброя/фонарики/детектор — пасивні, пояснюємо */
+      case 'axe':IB.toast('ТОПОР У РЮКЗАКУ — SPACE ТЕПЕР РУБАЄ 56','gold');break;
+      case 'kuvalda':IB.toast('КУВАЛДА У РЮКЗАКУ — SPACE ТЕПЕР РУБАЄ 74','gold');break;
+      case 'topor2':IB.toast('ТОПОР «ЛЕГЕНДИ» У РЮКЗАКУ — SPACE РУБАЄ 64','gold');break;
+      case 'sword2':IB.toast('МЕЧ «ЛЕГЕНДА» У РЮКЗАКУ — SPACE РУБАЄ 62','gold');break;
+      case 'torch2':IB.toast('ФАРА ВОЙСЬКОВА — F ТЕПЕР СВІТИТЬ ДАЛІ (БАТАРЕЙКУ ЇСТЬ ШВИДШЕ)','gold');break;
+      case 'torch3':IB.toast('ПРОЖЕКТОР — F СВІТИТЬ КРІЗЬ ТЕМРЯВУ (БАТАРЕЙКУ ЇСТЬ ШВИДШЕ)','gold');break;
+      case 'detector':IB.toast('ДЕТЕКТОР «ЕХО» — АНОМАЛІЇ ГАСЯТЬ ШКОДУ ВДВІЧІ, ВІДСТАНІ НА КАРТІ','gold');break;
       default:IB.toast((IB.SPR.itemsDB[id]||{}).d||'','dim');
     }
   },
@@ -1017,6 +1126,8 @@ IB.SYS={
         lootedM:IB.layer==='metro'&&IB.MWORLD?IB.MWORLD.props.filter(pr=>pr.looted).map(pr=>pr.id):[],
         pl:{x:p.x,y:p.y,hp:p.hp,st:p.st,hu:p.hu,wa:p.wa,inv:p.inv,batt:p.batt,kills:p.kills,sword2:!!p.sword2},
         stats:{att:G.stats.att,saved:G.stats.saved,bld:G.stats.bld||0,zones:G.stats.zones||0},shah:{t:G.shah.t},
+        /* БАТЧ 38: табір врятованих + активні компаньйони */
+        party:G.party||[],comp:(IB.ENTS.comp||[]).map(c=>({name:c.name,pal:c.pal,hp:c.hp})),
         blds:G.blds||{},playT:G.playT||0,loot:G.loot||0,
         looted,cars,
       }));
@@ -1044,6 +1155,10 @@ IB.SYS={
     Object.assign(p,d.pl);
     IB.clearMissionAreas();
     IB.MAIL&&IB.MAIL.spawn&&IB.MAIL.spawn();   /* квест «НЕДОСТАВЛЕНІ»: конверти + схованки за сейвом */
+    IB.Q2&&IB.Q2.spawn&&IB.Q2.spawn();         /* батч 38: аномалії/поляни/тайники + відновлення стану */
+    /* БАТЧ 38: табір врятованих + компаньйони, що виходять з тобою */
+    G.party=d.party||[];
+    for(const c of d.comp||[])IB.PARTY&&IB.PARTY.spawnComp(c.name,c.pal,c.hp);
     const f=IB.snapFree(p.x,p.y);p.x=f.x;p.y=f.y;
     if(G.spawn&&G.spawn.x!==undefined){const sf=IB.snapFree(G.spawn.x,G.spawn.y);G.spawn={x:sf.x,y:sf.y,n:G.spawn.n};}
     p.alive=true;p.car=null;p.fx=0;p.fy=1;p.dirKey='F';
@@ -1060,6 +1175,11 @@ IB.SYS={
     IB.layer='city';IB.HIDE=null;
     if(IB.CWORLD)IB.WORLD=IB.CWORLD;
     for(const s of IB.ENTS.survivors)s.hidden=false;
+    /* БАТЧ 38: компаньйони відводять пораненого і чекають на базі */
+    if(IB.ENTS.comp&&IB.ENTS.comp.length){
+      IB.ENTS.comp=[];
+      IB.toast('КОМПАНЬЙОНИ ВІДВЕЛИ ТЕБЕ ДО СХОВАНКИ — ЧЕКАЮТЬ НА БАЗІ (ОЛЕГ)','gold');
+    }
     const f=IB.snapFree(G.spawn.x,G.spawn.y);
     p.x=f.x;p.y=f.y;p.hp=60;p.st=100;p.hu=IB.M.max(p.hu,55);p.wa=IB.M.max(p.wa,55);p.alive=true;p.car=null;
     IB.ENTS.zombies=[];

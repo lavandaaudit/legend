@@ -371,10 +371,25 @@ IB.GFX=(function(){
         const img=side?sp.s[fr]:sp.f[fr];
         const e=W.elevAt(zx,zy);
         const sx=IB.wx(z.x,z.y)-csx-64+shx, sy=IB.wy(z.x,z.y)-csy-e*14-112+shy;
+        /* БАТЧ 38: ТІНЬ ледь видимий у темряві, поки ти на нього не дивишся */
+        let zA=1;
+        if(z.type==='shade'){
+          const dp2=IB.dist(z.x,z.y,PL.x,PL.y);
+          const nfL=IB.nightFactor?IB.nightFactor():0;
+          zA=(z.seen||dp2<2.6||nfL<0.4)?0.92:0.34;
+        }
+        gg.globalAlpha=zA;
         /* тінь */
         gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+64,IB.wy(z.x,z.y)-csy-e*14+shy+4,16,6,0,0,7);gg.fill();
         if(side&&dx<0){gg.save();gg.translate(sx+64,sy);gg.scale(-1,1);gg.drawImage(img,-64,0);gg.restore();}
         else gg.drawImage(img,sx,sy);
+        gg.globalAlpha=1;
+        /* БАТЧ 38: ВИЙ завиває — хвиля-кільце навколо */
+        if(z.type==='vij'&&z.howlB>0){
+          const hw=(4-z.howlB)/4;
+          gg.strokeStyle='rgba(240,208,80,'+(0.5-hw*0.4).toFixed(2)+')';gg.lineWidth=2;
+          gg.beginPath();gg.ellipse(IB.wx(z.x,z.y)-csx,IB.wy(z.x,z.y)-csy,(3+hw*22),(1.5+hw*11),0,0,7);gg.stroke();
+        }
         /* ЗАМАХ: червоний '!' — встиг відійти або відбити */
         if(z.wind>0){
           gg.fillStyle='#e04a3a';gg.font='bold 9px monospace';gg.textAlign='center';
@@ -415,6 +430,30 @@ IB.GFX=(function(){
           gg.fillStyle='#1a1a20';gg.fillRect(sx+48,sy-3,32,4);
           gg.fillStyle='#e04a3a';gg.fillRect(sx+48,sy-3,IB.M.max(2,32*s.hp/55),4);
         }
+      }});
+    }
+    /* БАТЧ 38: КОМПАНЬЙОНИ — виходять з тобою з палкою, малюються як герої */
+    for(const c of E.comp){
+      const cx2=c.x|0,cy2=c.y|0;
+      if(cx2<b0||cx2>b1||cy2<c0||cy2>c1)continue;
+      items.push({s:c.x+c.y-0.3,f:(gg)=>{
+        const set=(IB.SPR.npcs&&IB.SPR.npcs[c.pal])||IB.SPR.player.F;
+        const img=set[IB.M.floor(c.anim)%set.length];
+        const e=W.elevAt(cx2,cy2);
+        const sx=IB.wx(c.x,c.y)-csx-64+shx, sy=IB.wy(c.x,c.y)-csy-e*14-116+shy;
+        /* тінь */
+        gg.fillStyle='rgba(8,10,16,0.32)';gg.beginPath();gg.ellipse(sx+64,IB.wy(c.x,c.y)-csy-e*14+shy+4,16,6,0,0,7);gg.fill();
+        gg.drawImage(img,sx,sy);
+        /* замах палицею — дерев'яна дуга */
+        if(c.stickT>0){
+          gg.strokeStyle='#d8b878';gg.lineWidth=2.5;
+          gg.beginPath();gg.moveTo(sx+70,sy+66);gg.lineTo(sx+88,sy+40);gg.stroke();
+        }
+        gg.fillStyle='#0b0d14cc';gg.font='5px monospace';gg.textAlign='center';
+        gg.fillText(c.name,sx+64,sy-6);
+        /* смуга HP компаньйона */
+        gg.fillStyle='#1a1a20';gg.fillRect(sx+46,sy-3,36,4);
+        gg.fillStyle=c.hp>40?'#5ecc82':'#e04a3a';gg.fillRect(sx+46,sy-3,IB.M.max(2,36*c.hp/c.maxHp),4);
       }});
     }
     /* NPC */
@@ -572,6 +611,55 @@ IB.GFX=(function(){
         if(sh.phase==='fall'){g.fillStyle='#f0d050';g.beginPath();g.arc(gx,gy-sh.alt+8+wob,2.5+IB.rnd(0,1.5),0,7);g.fill();}
       }
     }
+    /* --- БАТЧ 38: АНОМАЛЬНІ КЛАСТЕРИ — світляні кільця над землею --- */
+    if(IB.Q2&&IB.Q2.anoms&&IB.layer==='city'){
+      const ttA=Date.now()*0.001;
+      for(const A of IB.Q2.anoms){
+        if(A.x<b0-8||A.x>b1+8||A.y<c0-8||A.y>c1+8)continue;
+        const dpA=IB.dist(PL.x,PL.y,A.x,A.y);
+        if(dpA>34)continue;
+        const gx=IB.wx(A.x,A.y)-csx,gy=IB.wy(A.x,A.y)-csy;
+        const rr=A.r*16;
+        /* м'яке сяйво землі всередині кластера */
+        const grA=g.createRadialGradient(gx,gy,4,gx,gy,rr);
+        grA.addColorStop(0,'rgba(124,232,168,0.16)');
+        grA.addColorStop(0.6,'rgba(138,124,240,0.10)');
+        grA.addColorStop(1,'rgba(138,124,240,0)');
+        g.fillStyle=grA;g.beginPath();g.ellipse(gx,gy,rr,rr*0.55,0,0,7);g.fill();
+        for(let k=0;k<3;k++){
+          g.strokeStyle='hsla('+IB.M.round(150+k*70+IB.M.sin(ttA*1.7+k*2.1)*30)+',85%,62%,'+(0.42+0.14*IB.M.sin(ttA*2.2+k)).toFixed(2)+')';
+          g.lineWidth=2.5;
+          g.beginPath();g.ellipse(gx,gy,rr*(0.55+0.22*k),rr*(0.27+0.11*k),0,0,7);g.stroke();
+        }
+        /* частинки, що підіймаються з аномалії */
+        if(IB.rnd(0,1)<0.55)E.parts.push({x:A.x+IB.rnd(-A.r,A.r)*0.8,y:A.y+IB.rnd(-A.r,A.r)*0.5,vx:IB.rnd(-0.2,0.2),vy:IB.rnd(-0.55,-0.15),ttl:0.9,c:'#7ce8a8'});
+        if(IB.rnd(0,1)<0.3)E.parts.push({x:A.x+IB.rnd(-A.r,A.r)*0.8,y:A.y+IB.rnd(-A.r,A.r)*0.5,vx:IB.rnd(-0.2,0.2),vy:IB.rnd(-0.4,-0.1),ttl:0.8,c:'#8a7cf0'});
+      }
+    }
+    /* --- БАТЧ 38: ГРИБНИЙ ТРІП — кольори крутяться, мерехтіння, ложні аномалії --- */
+    if(IB.TRIP&&IB.TRIP.on()){
+      const ttT=Date.now()*0.001;
+      g.globalCompositeOperation='multiply';
+      g.fillStyle='hsl('+IB.M.round((ttT*36)%360)+',55%,'+IB.M.round(64+IB.M.sin(ttT*2.4)*9)+'%)';
+      g.fillRect(0,0,IB.CAMW,IB.CAMH);
+      g.globalCompositeOperation='source-over';
+      /* мерехтіння */
+      if(IB.rnd(0,1)<0.10){
+        g.fillStyle=IB.rnd(0,1)<0.5?'rgba(255,240,200,0.12)':'rgba(14,4,36,0.18)';
+        g.fillRect(0,0,IB.CAMW,IB.CAMH);
+      }
+      /* ложні аномалії */
+      for(const fx of IB.TRIP.fx){
+        const gx=IB.wx(fx.x,fx.y)-csx,gy=IB.wy(fx.x,fx.y)-csy;
+        if(gx<-80||gx>IB.CAMW+80||gy<-80||gy>IB.CAMH+80)continue;
+        const rr=fx.r*16,al=IB.M.min(1,fx.ttl/3);
+        g.strokeStyle='hsla('+IB.M.round((ttT*120)%360)+',85%,62%,'+(0.34*al).toFixed(2)+')';
+        g.lineWidth=2;
+        g.beginPath();g.ellipse(gx,gy,rr,rr*0.5,0,0,7);g.stroke();
+        g.beginPath();g.ellipse(gx,gy,rr*0.6,rr*0.3,0,0,7);g.stroke();
+        if(IB.rnd(0,1)<0.4)E.parts.push({x:fx.x+IB.rnd(-fx.r,fx.r),y:fx.y+IB.rnd(-fx.r*0.5,fx.r*0.5),vx:IB.rnd(-0.3,0.3),vy:IB.rnd(-0.5,-0.1),ttl:0.7,c:'#c0b0ff'});
+      }
+    }
     /* --- нічне освітлення --- */
     const nf=IB.nightFactor();
     if(nf>0.04){
@@ -591,7 +679,17 @@ IB.GFX=(function(){
       }
       for(const L of lights)hole(L.x,L.y,L.r*(L.flick?0.85+IB.rnd(0,0.3):1),0.85);
       if(PL.flash&&!PL.car){
-        for(let i=1;i<=4;i++)hole(PL.x+PL.fx*i*1.1,PL.y+PL.fy*i*1.1,2.4,0.5);
+        /* БАТЧ 38: 3 види фонариків — базовий / ФАРА / ПРОЖЕКТОР (сильніші світять далі) */
+        const tT=IB.SYS.torchTier?IB.SYS.torchTier():1;
+        const R=(tT===3?3.6:(tT===2?2.9:2.4))*(IB.ART?IB.ART.light():1);
+        const STR=tT===3?0.62:(tT===2?0.55:0.5);
+        const N=tT===3?6:4;
+        for(let i=1;i<=N;i++)hole(PL.x+PL.fx*i*1.1,PL.y+PL.fy*i*1.1,R,STR);
+        if(tT>=2){   /* ширший промінь убік — фара і прожектор */
+          const px2=-PL.fy,py2=PL.fx;
+          hole(PL.x+px2*0.9,PL.y+py2*0.9,R*0.8,0.42);
+          hole(PL.x-px2*0.9,PL.y-py2*0.9,R*0.8,0.42);
+        }
       }
       if(PL.car&&PL.car.engine){
         const dv=[[1,0],[-1,0],[0,1],[0,-1]][PL.car.dir];

@@ -3,11 +3,11 @@ IB.Input=(function(){
   const keys={},pressed={};
   const MAP={KeyW:'w',ArrowUp:'up',KeyS:'s',ArrowDown:'down',KeyA:'a',ArrowLeft:'left',KeyD:'d',ArrowRight:'right',
     ShiftLeft:'shift',ShiftRight:'shift',KeyE:'e',Space:'space',KeyQ:'q',KeyM:'m',Tab:'tab',Escape:'esc',
-    Enter:'enter',KeyF:'f',KeyG:'g',KeyH:'h',KeyX:'x',Digit1:'1',Digit2:'2',Digit3:'3',Digit4:'4',KeyI:'i',KeyV:'fs',KeyP:'p'};
+    Enter:'enter',KeyF:'f',KeyG:'g',KeyH:'h',KeyX:'x',Digit1:'1',Digit2:'2',Digit3:'3',Digit4:'4',KeyI:'info',KeyV:'fs',KeyP:'p'};
   window.addEventListener('keydown',ev=>{
     const k=MAP[ev.code];
     if(k){if(!keys[k])pressed[k]=true;keys[k]=true;
-      if(['space','tab','esc','enter','q','e','m','i','f','g','h','x','fs','p','1','2','3','4','up','down','left','right'].indexOf(k)>=0)ev.preventDefault();}
+      if(['space','tab','esc','enter','q','e','m','i','info','f','g','h','x','fs','p','1','2','3','4','up','down','left','right'].indexOf(k)>=0)ev.preventDefault();}
     IB.AUDIO.init();
   },{passive:false});
   window.addEventListener('keyup',ev=>{const k=MAP[ev.code];if(k)keys[k]=false;});
@@ -17,7 +17,7 @@ IB.Input=(function(){
   function bindTouch(){
     const pad=document.getElementById('dpad');if(!pad)return;
     const knob=document.getElementById('dpad-knob');
-    const btns={a:'e',b:'space',c:'tab',d:'m',e:'f',h:'shift',k:'x',g:'w',br:'s'};   /* g=GAS(газ), br=BRK(гальмо) — водіння (батч 18) */
+    const btns={a:'e',b:'space',c:'tab',d:'m',e:'f',h:'shift',k:'x',g:'w',br:'s',j:'info'};   /* g=GAS(газ), br=BRK(гальмо) — водіння (батч 18); j=INFO (батч 38) */
     document.querySelectorAll('[data-tk]').forEach(el=>{
       const k=btns[el.dataset.tk];
       const toggleMode=k==='shift';   /* RUN — перемикач (мобільно зручніше) */
@@ -184,6 +184,11 @@ IB.MAIN=(function(){
         h+='<div class="ms-h">СХОВАНКИ • КВЕСТ • '+Q2.r+'/'+Q2.total+(Q2.fin?' • «СХОВАНКИ КИЄВА» ВИКОНАНО':'')+'</div>';
         for(const o of J2)h+='<div class="ms-r '+(o.done?'ml':'mu')+'" data-x="'+o.x+'" data-y="'+o.y+'" data-n="'+String(o.n).replace(/"/g,'')+'"><span class="ms-n">'+(o.done?'\u2713 ':'\u2727 ')+o.n+'</span><span class="ms-d">'+(o.done?'запис залишено':'клік — маршрут')+'</span></div>';
       }
+      /* БАТЧ 38: АНОМАЛІЇ — список з'являється з детектором «ЕХО» в рюкзаку */
+      if(IB.Q2&&IB.hasItem&&IB.hasItem('detector')){
+        h+='<div class="ms-h">АНОМАЛІЇ — '+IB.Q2.ANOM_DEFS.length+' • ДЕТЕКТОР «ЕХО» АКТИВНИЙ</div>';
+        for(const A of IB.Q2.ANOM_DEFS)h+='<div class="ms-r t" data-x="'+A.x+'" data-y="'+A.y+'" data-n="АНОМАЛІЯ '+A.n+'"><span class="ms-n">◉ '+A.n+'</span><span class="ms-d">'+A.z+' • клік — маршрут</span></div>';
+      }
       /* БАТЧ 14: АЗС / FN< / СТАДІОНИ */
       if(P.gas&&P.gas.length){
         h+='<div class="ms-h">АЗС — '+P.gas.length+'</div>';
@@ -324,7 +329,9 @@ IB.MAIN=(function(){
     }
     /* хотбар: МЕЧ / ВИНТОВКА / ГРАНАТА / АПТЕЧКА */
     if(uiTick%10===0){
-      const slots=[{ic:'machete',n:'SPACE'},{ic:'rifle',n:'X • '+(p.inv.ammo||0)},{ic:'grenade',n:'G • '+(p.inv.grenade||0)},{ic:'medkit',n:'H • '+(p.inv.medkit||0)}];
+      /* БАТЧ 38: слот SPACE показує поточну зброю (мачете→топор→меч→кувалда) */
+      const wic=(IB.WEAPON&&IB.WEAPON().ic)||'machete';
+      const slots=[{ic:wic,n:'SPACE'},{ic:'rifle',n:'X • '+(p.inv.ammo||0)},{ic:'grenade',n:'G • '+(p.inv.grenade||0)},{ic:'medkit',n:'H • '+(p.inv.medkit||0)}];
       document.querySelectorAll('#hotbar .slot').forEach((el,i)=>{
         const c=el.querySelector('canvas'),cg=c.getContext('2d');
         cg.clearRect(0,0,26,22);
@@ -353,9 +360,11 @@ IB.MAIN=(function(){
     }
     if(hud.pr!==pr){hud.pr=pr;const el=$('prompt');el.textContent=pr.replace(/^E — /,'');el.classList.toggle('hidden',!pr);
       if(pr.indexOf('E — ')===0)el.innerHTML='<b>E</b> — '+pr.slice(4);}
-    /* toolbelt: ліхтар / авто / СХОВАНО */
+    /* toolbelt: ліхтар / авто / СХОВАНО / ТРІП */
     $('tb-light').classList.toggle('hidden',!p.flash);
     $('tb-car').classList.toggle('hidden',!p.car);
+    const tbT=$('tb-trip');
+    if(tbT)tbT.classList.toggle('hidden',!(IB.TRIP&&IB.TRIP.on()));
     document.body.classList.toggle('incar',!!p.car);   /* батч 18: у авто показуємо GAS/BRK */
     const tbH=$('tb-radio');
     if(tbH){tbH.textContent='СХОВАНО';tbH.classList.toggle('hidden',!IB.HIDE);}
@@ -404,15 +413,13 @@ IB.MAIN=(function(){
     setMenu(items,'title');
     try{IB.AUDIO.wantMusic('title');}catch(e){}   /* БАТЧ 24: без створення AudioContext до жести */
   }
-  /* БАТЧ 25: Kenney-ассети — застосовуються ТІЛЬКИ на екрані завантаження
-     (поза тайтлом і поза грою): ні фріза при відкритті, ні фріза посеред бою */
+  /* БАТЧ 38: спогади про KENNEY З ПЕРШОГО ЗАПУСКУ ПРИБРАНО (запит гравця
+     «спогади про кенні асетс забери з початку гри — не треба»): ассети
+     застосовуються ТИХО на екрані завантаження, без написів і тостів */
   let kenneyDone=false;
   function applyKenney(){
     if(kenneyDone)return;kenneyDone=true;
-    try{
-      const r=IB.KENNEY.apply();
-      if(r&&r.bldOk>0)IB.toast('МІСЬКІ АССЕТИ ПІДКЛЮЧЕНО','gold');
-    }catch(e){/* процедурний стиль лишається */}
+    try{IB.KENNEY.apply();}catch(e){/* процедурний стиль лишається */}
   }
   /* БАТЧ 25: ЧЕСНИЙ ЕКРАН ЗАВАНТАЖЕННЯ ЗІ СПИСКОМ ЛОКАЦІЙ (як просили —
      «краще там чекати і читати»). Світ НЕ генерується при відкритті сторінки
@@ -494,7 +501,7 @@ IB.MAIN=(function(){
       'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×1.6), ТРИ ЛІНІЇ',
       'ВЦІЛІЛІ, СХОВАНКИ, ПОШТА',
       'ЗАРАЖЕНІ І ХВИЛІ',
-      'АССЕТИ МІСТА (KENNEY CITY)',
+      'МІСЬКІ АССЕТИ — СПРАЙТИ МІСТА',
       'ФІНАЛЬНА ПЕРЕВІРКА СЕКТОРА',
     ]);
     runStages([
@@ -511,7 +518,7 @@ IB.MAIN=(function(){
       'ВЕЛИКИЙ КИЇВ — РАЙОНИ БІЛЬШІ • ПОЛЯ МІЖ НИМИ',
       'МЕТРО — 52 СТАНЦІЇ (ВІДСТАНІ ×1.6), ТРИ ЛІНІЇ',
       'РЯТІВНИЙ ЩОДЕННИК (СЕЙВ)',
-      'АССЕТИ МІСТА (KENNEY CITY)',
+      'МІСЬКІ АССЕТИ — СПРАЙТИ МІСТА',
       'ФІНАЛЬНА ПЕРЕВІРКА СЕКТОРА',
     ]);
     runStages([
@@ -562,6 +569,16 @@ IB.MAIN=(function(){
     show('inv',true);
   }
   MAIN.openInv=invMenu;   /* верстак бази ВВ13 відкриває рюкзак+крафт */
+  /* ---------- БАТЧ 38: КНОПКА І — ІНФО/ЖУРНАЛ (сюжет, квести, листи, схованки, прогрес) ---------- */
+  function openInfo(){
+    if(!IB.JOURNAL)return;
+    mode='info';show('info',true);show('bigmap',false);show('inv',false);show('dialog',false);
+    IB.JOURNAL.render();
+    IB.AUDIO.sfx('ui');
+  }
+  function closeInfo(){show('info',false);if(mode==='info')mode='game';}
+  MAIN.openInfo=openInfo;
+  MAIN.closeInfo=closeInfo;
   /* БАТЧ 17: велика карта з інтер'єру (стіл-план міста на базі ВВ13) */
   MAIN.openMap=function(){
     if(mode!=='game'||IB.layer!=='interior')return;
@@ -603,18 +620,18 @@ IB.MAIN=(function(){
      X — ВИНТОВКА (стріляє). Відбивайся: удар у момент замаху зараженого = ПАРУВАННЯ.
      G — граната, H — аптечка. */
   function doSword(){
-    const p=IB.PL;
+    const p=IB.PL,W=IB.WEAPON();   /* БАТЧ 38: драбина зброї — найсильніша в рюкзаку береться сама */
     if(p.atkCd>0)return;
-    p.atkCd=0.42;MAIN.attackAnim=0.22;IB.AUDIO.sfx('melee');
+    p.atkCd=W.cd;MAIN.attackAnim=0.22;IB.AUDIO.sfx('melee');
     IB.NOISE.push({x:p.x,y:p.y,r:2.5,t:'melee'});
     /* випад вперед — тиск у бій */
     IB.moveEnt(p,p.fx*0.22,p.fy*0.22,0.26,true);
     let hits=0;
     for(const z of IB.ENTS.zombies.slice()){
       const d=IB.dist(p.x,p.y,z.x,z.y);
-      if(d<1.5){
+      if(d<W.arc){
         const dot=((z.x-p.x)*p.fx+(z.y-p.y)*p.fy)/Math.max(0.01,d);
-        if(dot>0.22){IB.hurtZombie(z,p.sword2?62:44,p.fx,p.fy,2);hits++;IB.AUDIO.sfx('hit');}   /* МЕЧ «ЛЕГЕНДА» — нагорода квесту «НЕДОСТАВЛЕНІ» */
+        if(dot>0.22){IB.hurtZombie(z,W.dmg+(IB.ART?IB.ART.dmg():0),p.fx,p.fy,2);hits++;IB.AUDIO.sfx('hit');}   /* ТОПОР 56 / МЕЧ «ЛЕГЕНДА» 62 / ТОПОР «ЛЕГЕНДИ» 64 / КУВАЛДА 74 + ІСКРА */
       }
     }
     if(hits>=3)IB.toast('ОДНИМ РОЗМАХОМ — '+hits+'!','gold');
@@ -667,7 +684,8 @@ IB.MAIN=(function(){
       return;
     }
     if(IB.Input.consume('esc')){pauseMenu();return;}
-    if(IB.Input.consume('m')||IB.Input.consume('i')){invMenu();return;}
+    if(IB.Input.consume('info')){openInfo();return;}
+    if(IB.Input.consume('m')){invMenu();return;}
     if(IB.Input.consume('f')){
       p.flash=!p.flash;
       if(p.flash&&p.batt<=0){p.flash=false;IB.toast('БАТАРЕЙКА СКАСУВАЛАСЬ — ЗНАЙДИ БАТАРЕЙКИ','red');}
@@ -707,7 +725,7 @@ IB.MAIN=(function(){
     }
   }
   function updateInv(){
-    if(IB.Input.consume('esc')||IB.Input.consume('m')||IB.Input.consume('i')){show('inv',false);mode='game';}
+    if(IB.Input.consume('esc')||IB.Input.consume('m')){show('inv',false);mode='game';}
     if(IB.Input.consume('down')){invSel++;renderInv();}
   }
 
@@ -716,7 +734,7 @@ IB.MAIN=(function(){
     /* БАТЧ 24: один виняток у кадрі більше не може залишити «застиглий»
        екран — тіло кадру захищено, наступний кадр гарантовано відбудеться */
     try{
-    document.body.classList.toggle('playing', mode==='game'||mode==='map'||mode==='dialog'||mode==='inv'||mode==='dead'||mode==='end');
+    document.body.classList.toggle('playing', mode==='game'||mode==='map'||mode==='dialog'||mode==='inv'||mode==='info'||mode==='dead'||mode==='end');
     const dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;
     uiTick++;
     IB.G.mode=mode;
@@ -725,6 +743,7 @@ IB.MAIN=(function(){
     if(mode==='title'){titleT+=dt;}
     else if(mode==='game'||mode==='map'){updateGame(dt);}
     else if(mode==='dialog'){updateDialog(dt);}
+    else if(mode==='info'){if(IB.JOURNAL)IB.JOURNAL.input();}
     else if(mode==='pause'||mode==='title'||mode==='controls'||mode==='about'){updateMenus();}
     else if(mode==='inv'){updateInv();}
     else if(mode==='dead'){
@@ -744,7 +763,7 @@ IB.MAIN=(function(){
     }
     /* --- рендер --- */
     if(IB.PL){
-      if(mode==='game'||mode==='map'||mode==='dialog'||mode==='inv'||mode==='dead'||mode==='end'){
+      if(mode==='game'||mode==='map'||mode==='dialog'||mode==='inv'||mode==='info'||mode==='dead'||mode==='end'){
         const p=IB.PL;
         const tx=p.car?p.car.x:p.x, ty=p.car?p.car.y:p.y;
         IB.cam.x+=(tx-IB.cam.x)*Math.min(1,dt*6);

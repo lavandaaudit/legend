@@ -158,6 +158,15 @@ IB.SPR = (function(){
   prop('doorp',(g,x,y)=>{IB.P(g,x-5,y-14,10,14,P.b1);IB.P(g,x-4,y-13,8,13,P.d02);IB.P(g,x-2,y-8,4,7,P.y1);IB.P(g,x-5,y-15,10,1,P.gr2);});
   prop('stairs',(g,x,y)=>{IB.PA(g,[[x-8,y-2],[x+8,y-2],[x+4,y-12],[x-4,y-12]],P.d01);IB.P(g,x-4,y-11,8,1,P.gr2);IB.P(g,x-4,y-8,8,1,P.gr2);IB.P(g,x-4,y-5,8,1,P.gr2);IB.P(g,x-7,y-3,2,2,P.y3);IB.P(g,x+5,y-3,2,2,P.y3);});
   prop('cache',(g,x,y)=>{IB.isoBox(g,x-6,y-6,12,7,5,P.ol1,P.ol2,P.ol1);IB.P(g,x-3,y-8,6,3,P.y3);IB.P(g,x-2,y-9,1,1,P.y4);IB.P(g,x+2,y-9,1,1,P.y4);});
+  /* БАТЧ 38: ГРИБНА ПОЛЯНА — кущик грибів «хвойник» (E — зірвати) */
+  small('shroomp',26,22,(g,x,y)=>{
+    IB.P(g,x-6,y-4,3,6,'#e8e0cc');IB.O(g,x-5,y-6,5,3,P.rd2);IB.O(g,x-5,y-7,4,2,P.rd3);
+    IB.P(g,x-6,y-7,2,1,P.wht);IB.P(g,x-3,y-8,1,1,P.wht);
+    IB.P(g,x+2,y-3,3,5,'#e8e0cc');IB.O(g,x+3,y-5,4,2.6,P.rd3);IB.O(g,x+3,y-6,3,1.6,P.rd2);
+    IB.P(g,x+2,y-6,1,1,P.wht);
+    IB.P(g,x-1,y-2,2,4,'#e8e0cc');IB.O(g,x,y-4,4,2.4,P.rd2);IB.P(g,x-1,y-5,1,1,P.wht);
+    IB.O(g,x,y,10,3,'rgba(124,232,168,0.16)');
+  });
   prop('corpse',(g,x,y)=>{IB.O(g,x,y-3,9,4,P.zd2);IB.O(g,x+4,y-2,5,3,P.zd2);IB.P(g,x-6,y-5,8,3,P.ol1);IB.O(g,x+6,y-5,3,3,P.zd);IB.speck(g,x-8,y-6,16,6,P.rd1,8,3);});
   prop('fence',(g,x,y)=>{for(let i=-12;i<=12;i+=6){IB.P(g,i+x-1,y-9,2,9,P.m1);}IB.P(g,x-13,y-8,26,1,P.m2);IB.P(g,x-13,y-4,26,1,P.m2);IB.speck(g,x-12,y-9,24,9,P.ru1,6,2);});
   prop('wall_s',(g,x,y)=>{IB.P(g,x-14,y-10,28,10,P.gr2);IB.P(g,x-14,y-10,28,2,P.gr3);IB.speck(g,x-14,y-8,28,8,P.gr1,14,9);IB.P(g,x-14,y-1,28,1,P.d01);});
@@ -358,6 +367,10 @@ IB.SPR = (function(){
     crawler:{c1:'#4a9a6e',c2:'#3f7a58',skin:'#61cb8b',ex:0},
     guardian:{c1:'#38383d',c2:'#2a2a30',skin:'#61cb8b',ex:1},
     alpha:{c1:'#8a2a3a',c2:'#661e2c',skin:'#cf534f',ex:1},
+    /* БАТЧ 38: нові типи */
+    shade:{c1:'#262838',c2:'#1a1c28',skin:'#5c6478',ex:0},   /* ТІНЬ — темний каптурник */
+    puza:{c1:'#7a8a4a',c2:'#5c6a36',skin:'#8ec97a',ex:0},    /* ПУЗАН — роздутий */
+    vij:{c1:'#8a6a2a',c2:'#6a4e1e',skin:'#c9b070',ex:0},     /* ВИЙ — вожак-войовий */
   };
   function zFront(g,type,ph){
     const T=ZT[type],big=type==='brute'||type==='alpha',low=type==='crawler';
@@ -371,8 +384,8 @@ IB.SPR = (function(){
       return;
     }
     /* людські пропорції, трохи менші за героя та горбаті: зріст 24-30px */
-    const H=big?30:(type==='alpha'?28:(type==='guardian'?26:24));
-    const bw=big?13:9;
+    const H=big?30:(type==='alpha'?28:(type==='guardian'?26:(type==='vij'?30:(type==='puza'?23:24))));
+    const bw=big?13:(type==='puza'?15:9);
     const legH=IB.M.round(H*0.34),torH=IB.M.round(H*0.38),headR=big?4:3;
     const legT=cy-legH,chest=legT-torH,headY=chest-headR*2;
     /* ноги — рвані штани, босі стопи */
@@ -403,10 +416,30 @@ IB.SPR = (function(){
     if(type==='blind'){IB.P(g,cx-1,headY+2,5,2,'#3a3e4c');}
     if(type==='guardian'){IB.P(g,cx-bw/2-2,chest,bw+4,3,P.y3);IB.P(g,cx,headY-2,2,5,P.y3);}
     if(type==='alpha'){IB.O(g,cx+1,headY-2,headR,2,P.rd2);IB.P(g,cx-1,headY+3,2,2,P.y4);IB.P(g,cx+3,headY+4,2,2,P.y4);}
+    /* БАТЧ 38: ТІНЬ — капюшон і червоні очі в темряві */
+    if(type==='shade'){
+      IB.P(g,cx-2,headY-1,7,5,T.c2);IB.P(g,cx-1,headY+2,5,2,P.d01);
+      IB.P(g,cx,headY+3,1,1,'#e04a3a');IB.P(g,cx+3,headY+3,1,1,'#e04a3a');
+      IB.P(g,cx-bw/2-1,chest,bw+2,3,T.c2);
+    }
+    /* БАТЧ 38: ПУЗАН — роздутий живіт з наривами Зразка */
+    if(type==='puza'){
+      IB.O(g,cx,chest+torH-1,7,5,IB.shade(T.c1,0.1));
+      IB.O(g,cx-2,chest+torH-2,1.6,1.6,'#d0e88a');IB.O(g,cx+3,chest+torH-3,1.2,1.2,'#d0e88a');
+      IB.O(g,cx+1,chest+torH,1,1,'#7ce8a8');
+    }
+    /* БАТЧ 38: ВИЙ — розкрита паща, шипи на плечах */
+    if(type==='vij'){
+      IB.P(g,cx-1,headY+4,4,3,P.d01);
+      IB.P(g,cx,headY+5,1,2,P.wht);IB.P(g,cx+2,headY+5,1,2,P.wht);
+      IB.PA(g,[[cx-bw/2-2,chest],[cx-bw/2-4,chest-3],[cx-bw/2-1,chest]],T.c2);
+      IB.PA(g,[[cx+bw/2+2,chest],[cx+bw/2+4,chest-3],[cx+bw/2+1,chest]],T.c2);
+      IB.P(g,cx-1,headY-3,4,2,T.c2);
+    }
     IB.speck(g,cx-bw/2,chest,bw,torH-3,P.rd1,big?5:2,4);
   }
   function zSide(g,type,ph,flip){
-    const T=ZT[type],big=type==='brute'||type==='alpha';
+    const T=ZT[type],big=type==='brute'||type==='alpha'||type==='vij'||type==='puza';
     const cx=32,cy=56;
     if(type==='crawler'){
       IB.O(g,cx,cy-3,10,3,T.c1);IB.O(g,cx-6,cy-5,4,3,T.skin);
@@ -431,6 +464,10 @@ IB.SPR = (function(){
     IB.P(g,cx+2,headY+3,1,1,P.rd1);
     if(type==='guardian'){IB.P(g,cx-5,chest,10,3,P.y3);IB.P(g,cx+2,headY-2,2,5,P.y3);}
     if(type==='alpha'){IB.O(g,cx+1,headY-2,headR,2,P.rd2);}
+    /* БАТЧ 38: деталі нових типів у профілі */
+    if(type==='shade'){IB.P(g,cx-2,headY,5,3,T.c2);IB.P(g,cx+1,headY+3,1,1,'#e04a3a');}
+    if(type==='puza'){IB.O(g,cx,chest+torH-1,6,4,IB.shade(T.c1,0.1));IB.O(g,cx+1,chest+torH-2,1.4,1.4,'#d0e88a');}
+    if(type==='vij'){IB.P(g,cx+2,headY+4,4,2,P.d01);IB.P(g,cx+3,headY-3,4,2,T.c2);IB.PA(g,[[cx-5,chest],[cx-7,chest-3],[cx-4,chest]],T.c2);}
     if(flip){/* mirrored at draw time */}
   }
   for(const t in ZT){
@@ -543,6 +580,9 @@ IB.SPR = (function(){
     sv1:{J:'#8a6a52',Jd:'#6a4e3a',Jl:'#a88468',B:'#4a4438',Bd:'#36322a',HR:'#2e2a24'},
     sv2:{J:'#7a8ca0',Jd:'#5c6c80',Jl:'#98aabc',B:'#3e444e',Bd:'#2e323a',HR:'#5a3a22'},
     sv3:{J:'#a05a48',Jd:'#7e4438',Jl:'#bc7660',B:'#424a3e',Bd:'#323830',HR:'#38302a'},
+    /* БАТЧ 38: нові NPC — геолог Василь (білий комбінезон) і грибник Макар (дощовик) */
+    geolog:{J:'#d4d8e0',Jd:'#b0b6c4',Jl:'#eceef4',B:'#3c5a84',Bd:'#2a4a80',HR:'#6a7186'},
+    gribnik:{J:'#4a7a3c',Jd:'#365c2c',Jl:'#669a54',B:'#3e3220',Bd:'#2e2618',HR:'#38302a'},
   };
   SPR.npcs={};
   for(const role in NPCPAL){
@@ -877,6 +917,23 @@ IB.SPR = (function(){
     bottle:{n:'Пляшка',c:P.g5,d:'Крафт'},grenade:{n:'Граната РГД',c:P.g2,d:'Вибух'},
     radio_p:{n:'Підсилювач сигналу',c:P.y4,d:'Для вежі'},keycard:{n:'Ключ-картка',c:P.u3,d:'Доступ'},
     docs:{n:'Документи',c:P.b4,d:'Архіви'},pump_p:{n:'Частина насоса',c:P.m4,d:'Вода для табору'},
+    /* БАТЧ 38: зброя, фонарики, детектор, гриб, артефакти */
+    axe:{n:'Топор',c:P.m4,d:'SPACE: 56 шкоди, широкий розмах'},
+    kuvalda:{n:'Кувалда',c:P.m3,d:'SPACE: 74 шкоди, довга розмаша'},
+    topor2:{n:'Топор «Легенди»',c:P.y4,d:'SPACE: 64 шкоди — нагорода за матку Дарниці'},
+    sword2:{n:'Меч «Легенда»',c:P.y3,d:'SPACE: 62 шкоди — нагорода квесту листів'},
+    torch2:{n:'Фара військова',c:P.y3,d:'F світить далі (батарейку їсть швидше)'},
+    torch3:{n:'Проектор',c:P.gr4,d:'F світить крізь темряву (батарейку їсть швидше)'},
+    detector:{n:'Детектор «ЕХО»',c:P.u2,d:'Аномалії: шкода вдвічі менша, відстані на карті'},
+    shroom:{n:'Гриб «хвойник»',c:P.zd,d:'Їсти — 1 день тріпу: кольори, мерехтіння, аномалії, швидкість/повільність'},
+    art1:{n:'Артефакт «Медяник»',c:'#e0a848',d:'Пасив: батарейки тримають вдвічі довше'},
+    art2:{n:'Артефакт «Слизь»',c:'#7ce8a8',d:'Пасив: +0.6 HP/с регенерация'},
+    art3:{n:'Артефакт «Іскра»',c:'#f0d050',d:'Пасив: +8 шкоди в мілі'},
+    art4:{n:'Артефакт «Промах»',c:'#a8b8f0',d:'Пасив: заражені бачать на 25% гірше'},
+    art5:{n:'Артефакт «Вантаж»',c:'#e07c48',d:'Пасив: відкидання сильніше'},
+    art6:{n:'Артефакт «Кварц»',c:'#d8f0ff',d:'Пасив: фонарик +30% радіуса'},
+    art7:{n:'Артефакт «Тінник»',c:'#8a7cf0',d:'Пасив: при HP<50 ходиш на 15% швидше'},
+    art8:{n:'Артефакт «Серце Києва»',c:'#ffd878',d:'Пасив: завжди швидший на 10% — нагорода за всі 8'},
   };
   function itemIcon(fn){const c=IB.mk(24,22);fn(c.g,12,11);return c;}
   const ICD={
@@ -900,12 +957,34 @@ IB.SPR = (function(){
     keycard:g=>{IB.P(g,6,6,12,9,P.u3);IB.P(g,7,7,10,3,P.u2);IB.P(g,8,11,5,2,P.y4);},
     docs:g=>{IB.P(g,6,4,12,13,P.b4);IB.P(g,7,5,10,2,P.b3);IB.P(g,7,9,10,1,P.gr1);IB.P(g,7,12,8,1,P.gr1);},
     pump_p:g=>{IB.O(g,12,11,6,6,P.m4);IB.O(g,12,11,3,3,P.m2);IB.P(g,6,6,4,4,P.gr3);IB.P(g,14,3,3,5,P.m3);},
+    /* БАТЧ 38 */
+    axe:g=>{IB.P(g,5,6,3,12,P.b3);IB.PA(g,[[7,4],[19,7],[8,11]],P.m4);IB.P(g,8,6,2,2,P.m2);},
+    kuvalda:g=>{IB.P(g,8,7,3,12,P.b3);IB.P(g,4,2,15,7,P.m3);IB.P(g,5,3,13,2,P.m4);IB.P(g,4,7,15,2,P.m2);},
+    topor2:g=>{IB.P(g,5,6,3,12,P.b2);IB.PA(g,[[7,3],[20,6],[8,10]],P.y4);IB.P(g,9,5,2,2,P.y3);},
+    sword2:g=>{IB.P(g,6,17,4,3,P.b3);IB.P(g,10,9,2,8,P.y3);IB.P(g,12,4,7,6,P.y4);IB.P(g,13,5,4,2,P.wht);},
+    torch2:g=>{IB.P(g,9,9,6,9,P.d02);IB.P(g,8,4,8,6,P.m3);IB.O(g,12,7,3,2,P.y3);IB.P(g,4,5,4,3,P.y4);IB.P(g,16,5,4,3,P.y4);},
+    torch3:g=>{IB.P(g,8,10,8,8,P.d02);IB.P(g,6,3,12,8,P.m4);IB.O(g,12,7,4,3,P.gr4);IB.P(g,3,5,3,4,P.gr3);IB.P(g,18,5,3,4,P.gr3);},
+    detector:g=>{IB.P(g,6,7,12,11,P.d02);IB.P(g,7,8,10,4,P.u2);IB.P(g,15,2,2,6,P.gr3);IB.O(g,17,3,2,2,P.rd3);IB.P(g,8,14,3,1,P.zd);IB.P(g,12,14,3,1,P.zd);},
+    shroom:g=>{IB.P(g,10,10,4,7,'#e8e0cc');IB.O(g,12,8,6,4,P.rd2);IB.O(g,12,8,6,2,P.rd3);IB.P(g,9,7,2,1,P.wht);IB.P(g,13,6,2,1,P.wht);IB.P(g,11,10,2,1,P.wht);},
+    art1:g=>{IB.O(g,12,11,5,5,'#e0a848');IB.O(g,12,11,2,2,'#ffd890');IB.P(g,6,5,3,3,'#e0a848');},
+    art2:g=>{IB.PA(g,[[12,5],[16,12],[12,18],[8,12]],'#7ce8a8');IB.P(g,11,10,3,4,'#c8f8d8');},
+    art3:g=>{IB.PA(g,[[9,4],[15,4],[16,16],[8,16]],'#f0d050');IB.P(g,11,7,2,6,'#fff0a0');},
+    art4:g=>{IB.O(g,12,11,5,6,'#a8b8f0');IB.O(g,12,11,2,3,'#d8e0ff');},
+    art5:g=>{IB.P(g,7,8,10,7,'#e07c48');IB.P(g,9,5,6,4,'#f0a878');IB.P(g,10,10,4,2,'#e07c48');},
+    art6:g=>{IB.PA(g,[[12,4],[17,10],[12,18],[7,10]],'#d8f0ff');IB.P(g,11,8,3,5,'#ffffff');},
+    art7:g=>{IB.PA(g,[[8,5],[16,5],[14,17],[10,17]],'#8a7cf0');IB.P(g,11,8,3,6,'#c0b0ff');},
+    art8:g=>{IB.O(g,12,11,6,6,'#ffd878');IB.O(g,12,11,3,3,'#fff0c0');IB.P(g,11,4,2,4,'#e0a848');IB.P(g,11,15,2,4,'#e0a848');IB.P(g,4,10,4,2,'#e0a848');IB.P(g,17,10,4,2,'#e0a848');},
   };
   for(const id in IT){SPR.items[id]={c:itemIcon(ICD[id]),d:IT[id]};}
   SPR.itemsDB=IT;
 
   /* ---------------- HUD ICONS ---------------- */
   SPR.icons.machete=(()=>{const c=IB.mk(26,22),g=c.g;g.strokeStyle=P.gr4;g.lineWidth=2;g.beginPath();g.moveTo(5,17);g.lineTo(13,10);g.stroke();g.strokeStyle=P.m4;g.beginPath();g.moveTo(13,10);g.lineTo(21,4);g.stroke();IB.P(g,4,16,4,3,P.b3);return c;})();
+  /* БАТЧ 38: іконки зброї для хотбара (SPACE показує найкращу в рюкзаку) */
+  SPR.icons.axe=(()=>{const c=IB.mk(26,22),g=c.g;IB.P(g,6,5,3,13,P.b3);IB.PA(g,[[8,3],[22,6],[9,12]],P.m4);IB.P(g,10,5,2,2,P.m2);return c;})();
+  SPR.icons.kuvalda=(()=>{const c=IB.mk(26,22),g=c.g;IB.P(g,10,8,3,12,P.b3);IB.P(g,4,2,18,7,P.m3);IB.P(g,5,3,16,2,P.m4);return c;})();
+  SPR.icons.topor2=(()=>{const c=IB.mk(26,22),g=c.g;IB.P(g,6,5,3,13,P.b2);IB.PA(g,[[8,3],[22,6],[9,12]],P.y4);IB.P(g,10,5,2,2,P.y3);return c;})();
+  SPR.icons.sword2=(()=>{const c=IB.mk(26,22),g=c.g;IB.P(g,5,16,4,3,P.b3);IB.P(g,11,8,3,9,P.y3);IB.PA(g,[[13,3],[21,7],[13,11]],P.y4);IB.P(g,14,4,3,2,P.wht);return c;})();
   SPR.icons.rifle=(()=>{const c=IB.mk(26,22),g=c.g;
     IB.P(g,3,13,5,4,P.b3);            /* приклад */
     IB.P(g,7,11,9,3,P.b2);            /* ців'я */

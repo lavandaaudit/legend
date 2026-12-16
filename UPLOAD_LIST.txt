@@ -1,21 +1,26 @@
-FILES TO UPLOAD — legend repo update v35 -> v36 (4.12 «ДВІР БАЗИ ВВ13», батч 37)
-================================================================
+FILES TO UPLOAD — legend repo update v36 -> v37 (батч 38 «СЮЖЕТ • КНОПКА І»)
+============================================================================
 
-[(корінь)] (5 шт.)
-  CHANGELOG.txt
-  DEPLOY_B37.txt
-  README.md
-  UPLOAD_LIST.txt
+[(корінь)] (4 шт.)
   index.html
+  style.css
+  README.md
+  CHANGELOG.txt
+  DEPLOY_B38.txt
+  UPLOAD_LIST.txt
 
-[js] (4 шт.)
-  js/world.js
+[js] (8 шт.)
+  js/journal.js      (НОВИЙ ФАЙЛ)
+  js/quests2.js      (НОВИЙ ФАЙЛ)
+  js/ents.js
   js/sys.js
-  js/landmarks.js
-  js/landmarks_png.js
+  js/gfx.js
+  js/sprites.js
+  js/world.js
+  js/main.js
 
 [assets] (0 шт.)
-  — нових ассетів немає; всі 512 PNG лишаються як є.
+  — нових PNG немає; всі 512 лишаються як є.
 
 ЦЕ ВСЕ. Розпакувати zip у корінь репозиторію з заміною, commit + push.
-Кеш браузерів скидається ?v=36 у index.html.
+Кеш браузерів скидається ?v=37 у index.html.

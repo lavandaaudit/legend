@@ -377,3 +377,25 @@ body.playing .tbn.tcar,body.touchtest.playing .tbn.tcar{pointer-events:auto;font
   .rel-grid{grid-template-columns:1fr}
   .rel-poster img{max-height:220px;object-fit:contain}
 }
+
+/* ================= БАТЧ 38: КНОПКА І — ПАНЕЛЬ ІНФО/ЖУРНАЛ ================= */
+#info{gap:8px;padding:2.5% 3%}
+#info-tabs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:94%}
+.iftab{font-size:7px;letter-spacing:1px;padding:6px 9px;border:1px solid var(--line);cursor:pointer;color:#9aa1b5;background:var(--darkhud)}
+.iftab:hover{color:#e8ecf6;border-color:#5a6175}
+.iftab.sel{color:var(--gold);border-color:var(--gold);background:#f0d05014}
+#info-body{width:min(760px,94%);flex:0 1 auto;max-height:56vh;overflow-y:auto;text-align:left;border:2px solid var(--line);background:var(--darkhud);padding:10px 14px;font-size:8px;line-height:1.9;color:#cfd4e2}
+#info-body .inf-h{color:var(--gold);letter-spacing:1px;margin:10px 0 3px;font-size:9px}
+#info-body .inf-h:first-child{margin-top:0}
+#info-body .inf-h2{color:#e0b64a;letter-spacing:1px;margin:8px 0 2px;font-size:8px}
+#info-body .inf-t{color:#aab2c6;margin-bottom:6px;white-space:pre-line}
+#info-body .inf-ok{color:var(--grn)}
+#info-body .inf-lock{color:#5a6175}
+#info-body .inf-gold{color:var(--gold)}
+#info-body .inf-warn{color:var(--red)}
+#info-body .inf-row{display:flex;justify-content:space-between;gap:8px;padding:3px 6px;line-height:1.7;border-left:3px solid #3c4356}
+#info-body .inf-row.ms-cur{border-left-color:var(--gold);background:#f0d05010}
+#info-body .inf-row.inf-click{cursor:pointer;border-left-color:var(--gold)}
+#info-body .inf-row.inf-click:hover{background:#1a2030;color:#f0d050}
+#info-body .inf-row .ms-n{color:#c4cad8;flex:1}
+#info-body .inf-row .ms-d{color:#5a6175;white-space:nowrap}

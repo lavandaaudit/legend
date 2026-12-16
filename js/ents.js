@@ -1,5 +1,15 @@
-/* IBONARIUM KYIV — ents.js: гравець, заражені, авто, снаряди, лут, вцілілі, шахеди */
-IB.ENTS={zombies:[],bullets:[],pickups:[],fires:[],throws:[],parts:[],decals:[],survivors:[],shaheds:[]};
+/* IBONARIUM KYIV — ents.js: гравець, заражені, авто, снаряди, лут, вцілілі, шахеди.
+   БАТЧ 38: +3 нові типи заражених з іншою поведінкою (запит гравця «ще 3 види
+   зомбі з поведінкою іншою»):
+     ТІНЬ (shade) — мисливець темряви: коли ти на нього ДИВИШСЯ — майже завмирає;
+       відвернувся — стрімко Наближається. У темряві ледь видимий (прозорий).
+     ПУЗАН (puza) — роздутий міхур Зразка 7: при смерті ВРИВАЄТЬСЯ (шкода і по
+       гравцю, і по зараженим) — вбивай з дистанції або розбігайся.
+     ВИЙ (vij) — вожак-войовий: щопівхвилини завиває — вся орда поруч
+       підхоплює сигнал і прискорюється; сам тримається позаду.
+   Також: КОМПАНЬЙОНИ (E.comp) — врятовані, що виходять з тобою з бази ВВ13
+   з палкою; грибний тріп (IB.TRIP) і пасивки артефактів (IB.ART). */
+IB.ENTS={zombies:[],bullets:[],pickups:[],fires:[],throws:[],parts:[],decals:[],survivors:[],shaheds:[],comp:[]};
 IB.NOISE=[];
 IB.PL=null;
 
@@ -12,10 +22,14 @@ IB.ZSTATS={
   crawler: {hp:40, dmg:7,  spd:1.0,  sight:5,  n:'CRAWLER'},
   guardian:{hp:130,dmg:16, spd:1.4,  sight:7,  n:'GUARDIAN'},
   alpha:   {hp:200,dmg:18, spd:1.7,  sight:10, n:'ALPHA'},
+  /* БАТЧ 38: нові типи з іншою поведінкою */
+  shade:   {hp:70, dmg:14, spd:2.25, sight:11, n:'ТІНЬ'},
+  puza:    {hp:95, dmg:8,  spd:1.05, sight:7,  n:'ПУЗАН'},
+  vij:     {hp:90, dmg:10, spd:1.5,  sight:9,  n:'ВИЙ'},
 };
 
 IB.initEnts=function(){
-  const E=IB.ENTS;E.zombies=[];E.bullets=[];E.pickups=[];E.fires=[];E.throws=[];E.parts=[];E.decals=[];E.survivors=[];E.shaheds=[];IB.NOISE=[];
+  const E=IB.ENTS;E.zombies=[];E.bullets=[];E.pickups=[];E.fires=[];E.throws=[];E.parts=[];E.decals=[];E.survivors=[];E.shaheds=[];E.comp=[];IB.NOISE=[];
   const W=IB.WORLD;
   IB.PL={x:91.5,y:111.5,fx:0,fy:1,dirKey:'F',hp:100,st:100,hu:80,wa:80,inv:{ammo:24,food:1,water:1,medkit:1,grenade:1,battery:1},
     slot:0,car:null,atkCd:0,shootCd:0,kickCd:0,flash:false,batt:100,alive:true,anim:0,moving:false,hurtT:0,invT:0,kills:0,shNoise:0,lowAmmoT:0};
@@ -107,12 +121,19 @@ IB.hurtZombie=function(z,dmg,kx,ky,kb){
   /* БАТЧ 14: бризки крові при кожному ударі */
   for(let i=0;i<2;i++)IB.ENTS.parts.push({x:z.x+kx*0.2,y:z.y+ky*0.2,vx:(kx||0)*3+IB.rnd(-0.8,0.8),vy:(ky||0)*3+IB.rnd(-0.8,0.8),ttl:0.3,c:'#a82018'});
   if(kb){
+    const kbp=kb===2?(IB.ART?IB.ART.kbP():0.55):0.3;   /* артефакт ВАНТАЖ — відкидає далі */
     z.stag=Math.max(z.stag||0,kb===2?0.55:0.3);      /* меч оглушує сильніше за кулю */
     z.wind=0;z.rec=0;z.cd=IB.M.max(z.cd,kb===2?0.75:0.4);
     const l=IB.M.max(0.01,IB.M.hypot(kx||0,ky||0));
-    IB.moveEnt(z,(kx||0)/l*(kb===2?0.55:0.3),(ky||0)/l*(kb===2?0.55:0.3),0.24,false);
+    IB.moveEnt(z,(kx||0)/l*kbp,(ky||0)/l*kbp,0.24,false);
   }
   if(z.hp<=0){
+    /* ПУЗАН (батч 38): вибухає при смерті — шкода і по гравцю, і по зараженим */
+    if(z.type==='puza'&&!z._puffed){
+      z._puffed=true;
+      IB.explode(z.x,z.y,2.1,48,true);
+      if(!IB.G.flags.puzaTip){IB.G.flags.puzaTip=1;IB.toast('ПУЗАН ВРИВАЄТЬСЯ ПРИ СМЕРТІ — БИЙ З ВІДСТАНІ!','red');}
+    }
     IB.PL.kills++;IB.AUDIO.sfx('zdie');
     /* БАТЧ 13: зомбі інтер'єрів — позначаємо def мертвим (зачистка поверху) */
     const WZ=IB.WORLD;
@@ -236,6 +257,9 @@ IB.updateEnts=function(dt){
          нуль їжі → ×0.72, нуль води → ще ×0.6 (разом ×0.43) */
       if(p.hu<=0)spd*=0.72;
       if(p.wa<=0)spd*=0.6;
+      /* БАТЧ 38: грибний тріп — фази швидкості/повільності + артефакти (СЕРЦЕ КИЄВА, ТІННИК) */
+      if(IB.TRIP)spd*=IB.TRIP.speed();
+      if(IB.ART){spd*=IB.ART.spdAll();if(p.hp<50)spd*=IB.ART.spdLow();}
       if(p.swim)spd*=0.42;                       /* у воді 4-5 разів повільніше */
       p.moving=!!(dx||dy);
       if(p.moving){
@@ -266,7 +290,11 @@ IB.updateEnts=function(dt){
       p.invT=IB.M.max(0,(p.invT||0)-dt);          /* і-фрейми після удару */
       p.lowAmmoT=IB.M.max(0,(p.lowAmmoT||0)-dt);
       if(p.flash){
-        p.batt=IB.M.max(0,p.batt-dt*0.55);
+        /* БАТЧ 38: 3 види фонариків — ФАРА і ПРОЖЕКТОР світять далі, але їдять
+           батарейку швидше; артефакт МЕДЯНИК гальмує розрядку вдвічі */
+        const tT=IB.SYS.torchTier?IB.SYS.torchTier():1;
+        const drain=0.55*(tT===3?1.9:(tT===2?1.4:1))*(IB.ART?IB.ART.battMul():1);
+        p.batt=IB.M.max(0,p.batt-dt*drain);
         if(p.batt<=0){
           if(IB.hasItem('battery')){IB.takeItem('battery');p.batt=100;IB.toast('НОВА БАТАРЕЙКА — ЛІХТАР СВІТИТЬ','gold');}
           else p.flash=false;
@@ -342,6 +370,27 @@ IB.updateEnts=function(dt){
       continue;
     }
     if(alphaNear)z.boost=1.35;else z.boost=1;
+    /* БАТЧ 38: ВИЙ — вожак-войовий: завиває, орда поруч прискорюється */
+    if(z.type==='vij'){
+      z.howlT=(z.howlT===undefined?IB.rnd(2,5):z.howlT)-dt;
+      if(z.howlT<=0){
+        z.howlT=IB.rnd(6,9);
+        if(pd<17){
+          IB.AUDIO.sfx('scream');
+          IB.NOISE.push({x:z.x,y:z.y,r:13,t:'howl'});
+          for(const o of E.zombies)if(IB.dist(o.x,o.y,z.x,z.y)<10)o.howlB=4;
+          if(!IB.G.flags.vijTip){IB.G.flags.vijTip=1;IB.toast('ВИЙ ЗАВІВ — ОРДА ПІДХОПИЛА СИГНАЛ І ПРИСКОРИТЬСЯ! ВБИЙ ПЕРШИМ','red');}
+        }
+      }
+    }
+    if(z.howlB>0){z.howlB-=dt;z.boost=IB.M.max(z.boost,1.4);}
+    /* БАТЧ 38: ТІНЬ — коли ти на нього дивишся (під прямим поглядом) — майже завмирає */
+    let spMul=1;
+    if(z.type==='shade'){
+      const facing=((p.fx*(z.x-p.x)+p.fy*(z.y-p.y))/IB.M.max(0.01,IB.M.max(pd,0.01)))||0;
+      z.seen=!IB.HIDE&&pd<9&&facing>0.42;
+      if(z.seen)spMul=0.1;
+    }
     /* реакція на шум: вітер розносить звуки, дощ глушить (у схованку звуки не доходять) */
     if(!IB.HIDE)for(const nn of noises){
       const d=IB.dist(nn.x,nn.y,z.x,z.y);
@@ -352,7 +401,7 @@ IB.updateEnts=function(dt){
     let sNear=null,sD=1e9;
     for(const s of E.survivors){if(s.hidden)continue;const d=IB.dist(z.x,z.y,s.x,s.y);if(d<sD){sD=d;sNear=s;}}
     const pd=IB.dist(z.x,z.y,p.x,p.y);
-    const canSee=!IB.HIDE&&z.sight>0&&pd<z.sight*(night>0.5?0.6:1)*IB.WX.sight()&&(p.alive);   /* у схованку не бачать */
+    const canSee=!IB.HIDE&&z.sight>0&&pd<z.sight*(night>0.5?0.6:1)*IB.WX.sight()*(IB.ART?IB.ART.sightMul():1)&&(p.alive);   /* у схованку не бачать; артефакт ПРОМАХ — бачать гірше */
     const seesS=sNear&&sD<z.sight*0.95;
     const zTgtS=(seesS&&(!canSee||sD<pd-0.5))?sNear:null;
     if(canSee&&z.state!=='chase'){z.state='chase';z.tgt={x:p.x,y:p.y};z.tgtS=null;z.lostT=0;
@@ -411,11 +460,11 @@ IB.updateEnts=function(dt){
         const rx=p.x+IB.M.cos(z.ang)*1.9,ry=p.y+IB.M.sin(z.ang)*1.9;
         const dr=IB.dist(z.x,z.y,rx,ry);
         if(dr>0.2){
-          const sp=z.spd*z.boost*0.6*dt;
+          const sp=z.spd*z.boost*0.6*dt*spMul;
           IB.moveEnt(z,(rx-z.x)/IB.M.max(0.01,dr)*sp,(ry-z.y)/IB.M.max(0.01,dr)*sp,0.24,false);
         }
       } else if(d>0.15){
-        let sp=z.spd*z.boost*(z.type==='brute'&&pd<5&&z.cd<=0?2.6:1)*dt;
+        let sp=z.spd*z.boost*(z.type==='brute'&&pd<5&&z.cd<=0?2.6:1)*dt*spMul;
         const l=IB.M.max(0.001,d);
         let vx=(tx-z.x)/l*sp,vy=(ty-z.y)/l*sp;
         /* БАТЧ 36: застряг у стіні/за кутом — об'їзд збоку (джіпіси не туплять) */
@@ -452,6 +501,11 @@ IB.updateEnts=function(dt){
           const d=IB.dist(z.x,z.y,z.wt.x,z.wt.y);
           if(d>0.2)IB.moveEnt(z,(z.wt.x-z.x)/d*z.spd*0.4*dt,(z.wt.y-z.y)/d*z.spd*0.4*dt,0.24,false);
         }
+      }
+      /* БАТЧ 38: ПУЗАН не тупцює — повільно рухається прямо до цілі навіть без погляду ( він “чує” серце) */
+      if(z.type==='puza'&&z.state!=='chase'&&(z._blk||0)<=1.2){
+        const dpu=IB.dist(z.x,z.y,p.x,p.y);
+        if(dpu<6&&dpu>0.3){IB.moveEnt(z,(p.x-z.x)/dpu*z.spd*0.5*dt,(p.y-z.y)/dpu*z.spd*0.5*dt,0.24,false);}
       }
       if(z.type==='guardian'&&!IB.HIDE&&pd<z.sight){z.state='chase';}
     }
@@ -510,9 +564,9 @@ IB.updateEnts=function(dt){
         s.moving=true;s.anim+=dt*8;
       }
       if(zD<3.5){s.screamT-=dt;if(s.screamT<=0){s.screamT=2.2;IB.AUDIO.sfx('growl');IB.toast(s.name+': «ЗАРАЖЕНІ ПОБЛИЗУ!»','red');}}
-      /* ДОВЕЛИ ДО ВВ13 — герой у безпеці */
+      /* ДОВЕЛИ ДО ВВ13 — герой у безпеці (і лишається в ТАБІРІ як майбутній компаньйон) */
       const B=W.base;
-      if(B&&IB.dist(s.x,s.y,B.x,B.y)<B.r-1.2){
+      if(B&&IB.layer==='city'&&IB.dist(s.x,s.y,B.x,B.y)<B.r-1.2){
         E.survivors.splice(i,1);
         IB.G.stats.saved=(IB.G.stats.saved||0)+1;
         IB.AUDIO.sfx('mission');
@@ -520,9 +574,60 @@ IB.updateEnts=function(dt){
         const rew=[['ammo',IB.ri(6,12)],['parts',IB.ri(1,3)],['medkit',1],['food',2]][IB.ri(0,3)];
         IB.addItem(rew[0],rew[1]);
         IB.toast('+ '+(IB.SPR.itemsDB[rew[0]]||{}).n+(rew[1]>1?' ×'+rew[1]:''),'gold');
+        /* БАТЧ 38: герой лишається в таборі ВВ13 — з ним можна виходити в місто (палиця, пара/банда) */
+        if(IB.PARTY)IB.PARTY.add(s.name,s.pal);
+        IB.SYS.save();
         continue;
       }
     }
+  }
+  /* --- КОМПАНЬЙОНИ (батч 38): виходять з бази з палкою, забігають за тобою
+     в будівлі і метро (список НЕ чистається при переході шару — sys.js
+     переносить їх до гравця), бʼють заражених поруч, регенерують поза бійкою --- */
+  for(let i=E.comp.length-1;i>=0;i--){
+    const c=E.comp[i];
+    c.hurtT=IB.M.max(0,(c.hurtT||0)-dt);
+    c.stickCd=IB.M.max(0,(c.stickCd||0)-dt);
+    c.stickT=IB.M.max(0,(c.stickT||0)-dt);
+    const dc=IB.dist(c.x,c.y,p.x,p.y);
+    c.moving=false;
+    if(dc>1.6){
+      const sp=dc>5?3.8:3.05;
+      const l=IB.M.max(0.01,dc);
+      let vx=(p.x-c.x)/l*sp*dt,vy=(p.y-c.y)/l*sp*dt;
+      if((c._blk||0)>0.5){
+        if(c._side===undefined)c._side=IB.rnd(0,1)<0.5?-1:1;
+        if(IB.rnd(0,1)<0.02)c._side=-c._side;
+        const ox=vx,oy=vy;
+        vx=ox*0.35-oy*c._side;vy=oy*0.35+ox*c._side;
+      }
+      IB.moveEnt(c,vx,vy,0.22,false);
+      c.moving=true;c.anim+=dt*8;
+    } else c.anim+=dt*2;
+    /* ПАЛИЦЯ: бʼє зараженого поруч з собою або з гравцем */
+    let zC=null,zCD=1e9;
+    for(const z of E.zombies){
+      const zd2=IB.dist(z.x,z.y,c.x,c.y);
+      const zdp=IB.dist(z.x,z.y,p.x,p.y);
+      if(zd2<1.5||zdp<1.5){
+        if(zd2<zCD){zCD=zd2;zC=z;}
+      }
+    }
+    if(zC&&zCD<1.4&&c.stickCd<=0){
+      c.stickCd=1.05;c.stickT=0.22;c.anim+=2;
+      const l=IB.M.max(0.01,zCD);
+      IB.hurtZombie(zC,12+IB.ri(0,7),(zC.x-c.x)/l,(zC.y-c.y)/l,1);
+      IB.AUDIO.sfx('hit');
+      for(let k=0;k<3;k++)E.parts.push({x:zC.x,y:zC.y-0.2,vx:IB.rnd(-1,1),vy:IB.rnd(-1,1),ttl:0.25,c:'#d8b878'});
+    }
+    /* бій за компаньйона: заражені впритул чіпають компаньйона; поза бійкою — реген */
+    if(zC&&zCD<0.8){
+      c.hp-=4*dt;
+      if(c.hp<=0){
+        IB.toast(c.name+' ПОРАНЕНИЙ — ЙОГО ВІДВЕЛИ ДО ТАБІРУ ВВ13. НА БАЗІ ВІН ПОВЕРНЕТЬСЯ ДО ЛАДУ','red');
+        E.comp.splice(i,1);IB.AUDIO.sfx('zdie');
+      }
+    } else if(zC&&zCD>4&&c.hp<c.maxHp){c.hp=IB.M.min(c.maxHp,c.hp+2.5*dt);}
   }
   /* --- ШАХЕДИ: політ → падіння → вибух → пожежа горить 60-120с --- */
   for(let i=E.shaheds.length-1;i>=0;i--){
@@ -601,6 +706,7 @@ IB.updateEnts=function(dt){
   /* --- підбори --- */
   for(let i=E.pickups.length-1;i>=0;i--){
     const pk=E.pickups[i];pk.bob+=dt*4;
+    if(pk.e)continue;   /* артефакти з аномалій — тільки вручну через E (ризик!) */
     if(IB.dist(pk.x,pk.y,p.x,p.y)<0.6){
       IB.addItem(pk.item,pk.n);IB.AUDIO.sfx('pickup');
       IB.G.loot=(IB.G.loot||0)+pk.n;   /* БАТЧ 22: «зібрано» для екрана смерті */
