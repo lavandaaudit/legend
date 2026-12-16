@@ -238,7 +238,7 @@ IB.SYS={
     IB.INT={bi:-1,floor:0,base:true};
     const W=IB.buildBase();
     const B=IB.CWORLD.base;
-    W.exitTo={x:B.x,y:B.y+1.6};
+    W.exitTo={x:B.x,y:B.y+0.9};   /* батч 37: вихід прямо на килимок біля дверей — підказка E видно одразу */
     IB.layer='interior';IB.WORLD=W;
     IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];
     const dp=W.props.find(q=>q.meta==='exit');
@@ -315,7 +315,7 @@ IB.SYS={
     const wasBase=!!(IB.INT&&IB.INT.base);
     const bi=IB.INT?IB.INT.bi:-1;
     let dp=null;
-    if(wasBase){dp=IB.WORLD.exitTo||{x:IB.CWORLD.base.x,y:IB.CWORLD.base.y+1.6};}
+    if(wasBase){dp=IB.WORLD.exitTo||{x:IB.CWORLD.base.x,y:IB.CWORLD.base.y+0.9};}
     else{const b=IB.CWORLD.blds[bi];dp=b.door||{x:b.x,y:b.y+b.dT};}
     IB.layer='city';IB.WORLD=IB.CWORLD;IB.INT=null;
     IB.ENTS.zombies=[];IB.ENTS.bullets=[];IB.ENTS.fires=[];IB.ENTS.shaheds=[];IB.ENTS.parts=[];IB.ENTS.decals=[];IB.ENTS.pickups=[];IB.ENTS.survivors=[];IB.ENTS.throws=[];

@@ -26,7 +26,7 @@ IB.LMPNG=(function(){
     ['chapel','chapel',3,3],
     ['chapel2','chapel2',3,3],
     ['chapel3','chapel3',3,3],
-    ['mm13','base_vv13',4,3],
+    ['mm13','base_vv13',8,5],
     ['univ','univ',7,4],
     ['vdnh','vdnh',9,8],
     ['vokzal','vokzal',8,4],

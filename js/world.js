@@ -670,7 +670,7 @@ IB.buildWorld=function(){
     ['chapel2',223,522],
     ['chapel3',2059,312],
     ['church_blue',2120,759],
-    ['mm13',1410,1316],
+    ['mm13',1416,1317],
     ['tri_tec',2212,2429],
     ['radio_tower',1198,998],
     ['radio_tower',892,1351],
@@ -812,6 +812,7 @@ IB.buildWorld=function(){
   keep(1383,1317,1579,1418);   /* парк КПІ */
   keep(1351,1268,1424,1308);   /* зоопарк */
   keep(1406,1315,1428,1334);   /* база ВВ13 • КПІ */
+  const BBASE={x0:1414,y0:1315,x1:1427,y1:1334};   /* батч 37: двір бази ВВ13 — бетон, без доріг і дерев */
   for(let y=1728;y<=1376;y++)for(let x=1767;x<=1413;x++){
     const i=idx(x,y);
     if(inb(x,y)&&ter[i]!==T.road&&ter[i]!==T.water){ter[i]=T.plaza;vrn[i]=0;blk[i]=0;}
@@ -1216,7 +1217,7 @@ IB.buildWorld=function(){
     for(let i2=0;i2<14;i2++){const bx=1383+((hsh(i2,3,521)*115)|0)-28,by=1317+((hsh(i2,5,522)*62)|0)+9;if(inb(bx,by)&&!blk[idx(bx,by)]&&ter[idx(bx,by)]!==T.water)prop('bench',bx,by,{s:1});}
     for(let i2=0;i2<10;i2++){const px=1383+((hsh(i2,9,531)*115)|0)-28,py=1317+((hsh(i2,13,532)*62)|0)+9;if(inb(px,py)&&!blk[idx(px,py)]&&ter[idx(px,py)]!==T.water)prop('park_lamp',px,py,{s:0});}
     prop('playground',1383+66,1317+30,{s:0});
-    for(let x=1383+14;x<=1579-14;x+=3){prop('tree_chestnut',x,1317+1,{s:0});prop('tree_chestnut',x,1418-1,{s:0});}
+    for(let x=1383+14;x<=1579-14;x+=3){if(x>=BBASE.x0-1&&x<=BBASE.x1+1)continue;prop('tree_chestnut',x,1317+1,{s:0});prop('tree_chestnut',x,1418-1,{s:0});}   /* батч 37: каштани не в дворі ВВ13 */
     for(let y=1268;y<=1308;y++){prop('fence_park',1351,y,{s:0});prop('fence_park',1424,y,{s:0});}
     for(let x=1351;x<=1424;x++){prop('fence_park',x,1268,{s:0});}
     prop('park_gate',1351+26,1268-2,{s:0});
@@ -1274,14 +1275,55 @@ IB.buildWorld=function(){
     {a:[1749,1445],b:[1740,1449],n:'ПІДЗЕМНИЙ ПЕРЕХІД — ПАЛАЦ СПОРТУ'},
   ];
   for(const p of passages){prop('stairs',p.a[0],p.a[1],{s:0,meta:'pass'});prop('stairs',p.b[0],p.b[1],{s:0,meta:'pass'});}
-/* ================= 17. БАЗА ВВ13 • КПІ ================= */
-  const BASE={x:1418,y:1325,r:6.5};
-  keep(1406,1315,1428,1334);
-  prop('sandbag',1410,1320,{s:1});prop('sandbag',1421,1322,{s:1});prop('sandbag',1411,1324,{s:0});
-  prop('barr',1410,1324,{s:1});prop('barr',1421,1324,{s:1});prop('tank',1408,1327,{s:1});
-  prop('cache',1420,1327,{s:0,loot:'crate'});prop('dumpster',1407,1323,{s:1,loot:'dumpster'});
-  prop('lamp_b',1413,1327,{s:1});prop('lamp_b',1421,1329,{s:1});prop('flag',1417,1323,{s:0});
-  prop('doorp',1417,1326,{s:0,meta:'vv13'});
+/* ================= 17. БАЗА ВВ13 • КПІ (батч 37 «ДВІР БАЗИ») =================
+   Укріплений табір на кампусі КПІ, біля ст. Політехнічний інститут:
+   ШТАБ (base_vv13) з дверима на пд. фасаді, рівний бетонний двір,
+   казарми і бокси по периметру, оборонний периметр з мішків, ворота на півдні,
+   мішки, танк, прапор, ліхтарі. Жодних дерев і доріг у дворі.
+   Вхід — E на дверях штабу: СКЛАД • КРАФТ • ВІДПОЧИНОК (buildBase). */
+  const BASE={x:1420,y:1322,r:14};
+  /* 17.1 знести старі пропси фронту бази (розкидані по парку і дорозі) */
+  for(let pi=props.length-1;pi>=0;pi--){
+    const q=props[pi];
+    if(q.x>=1404&&q.x<=1429&&q.y>=1313&&q.y<=1337)props.splice(pi,1);
+  }
+  /* 17.2 двір: зняти сітку вулиць і блоки, рівний бетон */
+  for(let yy=BBASE.y0;yy<=BBASE.y1;yy++)for(let xx=BBASE.x0;xx<=BBASE.x1;xx++){
+    const i=idx(xx,yy);
+    if(!inb(xx,yy))continue;
+    ter[i]=T.concrete;vrn[i]=0;blk[i]=0;
+  }
+  /* 17.3 казарми і бокси по периметру двору (тимчасово зняти keep бази і парку КПІ) */
+  const kBi=keepOut.findIndex(k=>k.x0===1406&&k.y0===1315&&k.x1===1428&&k.y1===1334);
+  const kB=kBi>=0?keepOut.splice(kBi,1)[0]:null;
+  const kPi=keepOut.findIndex(k=>k.x0===1383&&k.y0===1317&&k.x1===1579&&k.y1===1418);
+  const kP=kPi>=0?keepOut.splice(kPi,1)[0]:null;
+  placeB(1415,1324,'bhouse1',24,true);   /* казарма захід */
+  placeB(1423,1324,'bhouse2',24,true);   /* казарма схід */
+  placeB(1415,1330,'garage',24,true);    /* бокс захід */
+  placeB(1424,1330,'garage',24,true);    /* бокс схід */
+  if(kB)keepOut.push(kB);
+  if(kP)keepOut.push(kP);
+  /* 17.4 вхід і оборона двору */
+  prop('doorp',1420,1322,{s:0,meta:'vv13'});
+  prop('doormat',1420,1323,{s:0});
+  prop('lamp_b',1418,1322,{s:1});prop('lamp_b',1422,1322,{s:1});
+  prop('sandbag',1416,1316,{s:1});prop('sandbag',1419,1316,{s:1});prop('sandbag',1422,1316,{s:1});
+  prop('sandbag',1416,1333,{s:1});prop('sandbag',1421,1333,{s:1});
+  prop('barr',1416,1322,{s:1});prop('barr',1424,1322,{s:1});
+  prop('tank',1426,1318,{s:1});
+  prop('flag',1424,1316,{s:0});
+  prop('cache',1422,1329,{s:0,loot:'crate'});
+  prop('crate',1426,1322,{s:1,loot:'crate'});
+  prop('dumpster',1415,1329,{s:1,loot:'dumpster'});
+  prop('lamp_b',1417,1329,{s:1});prop('lamp_b',1423,1329,{s:1});
+  /* 17.5 оборонний периметр з мішків по краю двору, ворота на півдні (х1417-1420).
+     Батч 37: НЕ 'fence' — кені-спрайт паркана зад величезний і ховав базу; мішки маленькі і військові */
+  for(let xx=BBASE.x0;xx<=BBASE.x1;xx++){
+    prop('sandbag',xx,BBASE.y0,{s:0});
+    if(xx<1417||xx>1420)prop('sandbag',xx,BBASE.y1,{s:0});
+  }
+  for(let yy=BBASE.y0+1;yy<BBASE.y1;yy++){prop('sandbag',BBASE.x0,yy,{s:0});prop('sandbag',BBASE.x1,yy,{s:0});}
 /* ================= 17.5 ПІРСИ І ЧОВНИ НА ВОДІ ================= */
   (function(){
     const PIERS=[[2096,1175],[1399,1677],[2239,671],[1887,186],[2513,1519],[2001,1627],[1774,1099]];
@@ -1340,7 +1382,7 @@ IB.buildWorld=function(){
     {x:2001,y:1628,n:'ОЛЯ — МЕДСЕСТРА ГІДРОПАРКУ',role:'medic'},
     {x:1504,y:1963,n:'ПАТОН — ВАРТОВИЙ МОСТУ',role:'guard'},   /* батч 36: стояв У ВОДІ (2085,1511) — тепер на Мості Патона */
     {x:2000,y:1173,n:'ГАНЯ — ЛІВОБЕРЕЖЖЯ',role:'trader2'},
-    {x:1418,y:1390,n:'ОЛЕГ — ВАРТОВИЙ КПІ',role:'guard'},
+    {x:1420,y:1333,n:'ОЛЕГ — ВАРТОВИЙ КПІ',role:'guard'},   /* батч 37: вартовий на воротах бази ВВ13 */
     {x:1698,y:1231,n:'МІКОЛА — РИБАЛКА З ПОШТОВОЇ',role:'trader2'},
     {x:2133,y:811,n:'ОЛЕКСІЙ — ТРОЄЩИНА',role:'camp'},
     {x:2384,y:1650,n:'ЗОЯ — ХАРКІВСЬКИЙ МАСИВ',role:'trader2'},
@@ -1399,11 +1441,12 @@ IB.buildWorld=function(){
     carN++;
   }
   /* ключові авто біля вузлів */
-  addCar('skoda',1744,1382,3,true,25,70); addCar('skoda',2001,1730,2,true,38,79); addCar('vaz',1695,1221,1,true,51,88); addCar('truck',2024,1504,0,true,64,97); addCar('skoda',1695,1221,3,true,37,106); addCar('vaz',1533,1352,2,true,50,115); addCar('lanos',1417,1324,1,true,63,74); addCar('taxi',1747,1382,0,true,36,83); addCar('suv',2323,1501,3,true,49,92); addCar('vaz',2472,1742,2,true,62,101); addCar('vaz',207,559,1,true,35,110); addCar('skoda',3252,885,0,true,48,119); addCar('lanos',773,1855,3,true,61,78); addCar('skoda',1459,1953,2,true,34,87); addCar('vaz',1942,1571,1,true,47,96); addCar('suv',2174,829,0,true,60,105);
+  addCar('skoda',1744,1382,3,true,25,70); addCar('skoda',2001,1730,2,true,38,79); addCar('vaz',1695,1221,1,true,51,88); addCar('truck',2024,1504,0,true,64,97); addCar('skoda',1695,1221,3,true,37,106); addCar('vaz',1533,1352,2,true,50,115); addCar('lanos',1424,1312,0,true,63,74); addCar('truck',1424,1333,1,true,64,97);   /* батч 37: ланос і бортовик бази ВВ13 */ addCar('taxi',1747,1382,0,true,36,83); addCar('suv',2323,1501,3,true,49,92); addCar('vaz',2472,1742,2,true,62,101); addCar('vaz',207,559,1,true,35,110); addCar('skoda',3252,885,0,true,48,119); addCar('lanos',773,1855,3,true,61,78); addCar('skoda',1459,1953,2,true,34,87); addCar('vaz',1942,1571,1,true,47,96); addCar('suv',2174,829,0,true,60,105);
 /* ================= 21. ДЕРЕВА + ЛІСИ ================= */
   for(let y=4;y<H-4;y+=2)for(let x=4;x<W-4;x+=2){
     const i=idx(x,y);
     if(ter[i]!==T.grass||blk[i])continue;
+    if(x>=BBASE.x0&&x<=BBASE.x1&&y>=BBASE.y0&&y<=BBASE.y1)continue;   /* батч 37: двір бази ВВ13 без дерев */
     const r=hsh(x,y,808);
     const z=zone[i];
     if(z===45||z===39||z===40||z===16||z===2){
@@ -1464,14 +1507,24 @@ IB.buildWorld=function(){
   for(const c of cars)clearArea(c.x,c.y,0.55);
   for(const p of passages){clearArea(p.a[0]+0.5,p.a[1]+0.5,1.6);clearArea(p.b[0]+0.5,p.b[1]+0.5,1.6);}
   for(const l of lms){
+    if(l.key==='mm13')continue;   /* батч 37: штаб ВВ13 — двір чистить секція 17, футпринт лишається суцільним */
     clearArea(l.x+l.wT/2,l.y-1,2.2);
     clearArea(l.x-1,l.y+l.dT/2,2.2);
     clearArea(l.x+l.wT+0.5,l.y+l.dT/2,2.2);
     clearArea(l.x+l.wT/2,l.y+l.dT+1,2.2);
   }
-  clearArea(BASE.x,BASE.y+2,3.2);
-  /* база: відновити корпус */
-  for(let yy=1316;yy<=1319;yy++)for(let xx=1413;xx<=1417;xx++){const ii=idx(xx,yy);if(inb(xx,yy)){blk[ii]=1;ter[ii]=T.concrete;}}
+  /* батч 37: штаб ВВ13 — суцільний корпус, вхід тільки через двері з пд. фасаду */
+  const hqB=lms.find(l=>l.key==='mm13');
+  if(hqB)for(let yy=hqB.y;yy<hqB.y+hqB.dT;yy++)for(let xx=hqB.x;xx<hqB.x+hqB.wT;xx++){
+    const ii=idx(xx,yy);if(inb(xx,yy)&&ter[ii]!==T.water&&ter[ii]!==T.road&&ter[ii]!==T.rail){blk[ii]=3;ter[ii]=T.concrete;vrn[ii]=0;}
+  }
+  /* батч 37: футпринти kpi_main і зоопарку більше не «плавають» у парку/зоопарку */
+  for(const l of lms){
+    if(l.key!=='zoo'&&l.key!=='kpi_main')continue;
+    for(let yy=l.y;yy<l.y+l.dT;yy++)for(let xx=l.x;xx<l.x+l.wT;xx++){
+      const ii=idx(xx,yy);if(inb(xx,yy)&&ter[ii]!==T.water&&ter[ii]!==T.road&&ter[ii]!==T.rail&&!blk[ii]){blk[ii]=3;ter[ii]=T.concrete;vrn[ii]=0;}
+    }
+  }
 /* ================= 24. АУДИТ ПРОХІДНОСТІ ================= */
   (function(){
     const spawnX=BASE.x+2,spawnY=BASE.y+7;
@@ -2404,7 +2457,11 @@ IB.buildBase=function(){
     solid:(x,y)=>{x|=0;y|=0;if(!inb(x,y))return true;return blk[idx(x,y)]!==0;},
     interior:true,bld:-1,base:true,floor:0,floors:1,zdefs:[],
   };
-  IB._x2Core(world,'base');   /* БАТЧ 22: база ×2 (меблі й кімнати вдвічі більші) */
+  /* БАТЧ 37 ФІКС «ЗАЙТИ НА БАЗУ МОЖНА»: старий виклик IB._x2Core(world,'base')
+     викидав TypeError (функцію з БАТЧА 22 прибрано — спрайти тепер масштабує
+     IB.scaleSprites2), тому ВХІД НА БАЗУ ВВ13 ЛАМАВСЯ ЩОРАЗУ: enterBase
+     падав до IB.layer='interior'. Спрайти меблів/стін уже ×2 від scaleSprites2,
+     тож апскейл світу не потрібен — просто будуємо інтер'єр як є. */
   IB.BASEWORLD=world;
   return world;
 };
