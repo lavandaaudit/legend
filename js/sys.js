@@ -857,13 +857,20 @@ IB.SYS={
       if(G.search.t<=0){const pr=G.search.prop;G.search=null;IB.SYS.finishSearch(pr);}
     }
     if(!p.alive){G.deaths++;return;}
-    /* голод/спрага */
+    /* БАТЧ 33 ФІКС «МИ НЕ ПОМИРАЄМ ВІД ВОДИ І ЇЖІ» (запит гравця):
+       показники продовжують танути, але на нулі більше НЕ віднімають HP —
+       смерті від голоду/спраги немає. Замість цього виснаження СПОВІЛЬНЮЄ
+       хід: нуль їжі → ×0.72, нуль води → ще ×0.6 (див. ents.js movePlayer).
+       Регенерація HP при ситості лишається. */
     const inCar=!!p.car;
     p.hu=IB.clamp(p.hu-dt*(100/520)*(inCar?0.7:1),0,100);
     p.wa=IB.clamp(p.wa-dt*(100/380)*(inCar?0.7:1),0,100);
-    if(p.hu<=0||p.wa<=0)p.hp-=dt*2.2;
-    else if(p.hu>50&&p.wa>50&&p.hp<100)p.hp=IB.M.min(100,p.hp+dt*0.9);
-    if(p.hp<=0&&p.alive){p.alive=false;G.deaths++;}
+    if(p.hu<=0&&!p._hu0T){p._hu0T=1;IB.toast('ГОЛОДНИЙ — ХОДИШ ПОВІЛЬНІШЕ. ЗНАЙДИ ЇЖУ','gold');IB.AUDIO.sfx('sel');}
+    else if(p.hu>10)p._hu0T=0;
+    if(p.wa<=0&&!p._wa0T){p._wa0T=1;IB.toast('СПРАГА — ХОДИШ ЩЕ ПОВІЛЬНІШЕ. ЗНАЙДИ ВОДУ','gold');IB.AUDIO.sfx('sel');}
+    else if(p.wa>10)p._wa0T=0;
+    if(p.hu>50&&p.wa>50&&p.hp<100)p.hp=IB.M.min(100,p.hp+dt*0.9);
+    if(p.hp<=0&&p.alive){p.hp=0;p.alive=false;G.deaths++;}
     /* зона відвідування */
     const z=W.zoneAt(IB.PL.x,IB.PL.y);
     if(!G.visited[z]){

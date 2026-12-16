@@ -20,7 +20,17 @@ IB.BLD_H={khrus:176,khrus2:180,panel9:420,panel9b:420,hist2:144,hist2b:148,hist2
   /* батч 16: райони області */ wood1:128,wood2:120,cottage_b:176,panel_b1:336,panel_b2:368,panel_v1:352,
   /* БАТЧ 20: нові PNG-будівлі */ moderna:360,buscenter:220,stalin:192,attic:152,clinic:176,
   /* БАТЧ 22 (спрайти 1:1) */ obol_tower:300,podil_merch:88,old_manor:136,khres_grand:246,pech_villa:118,left_panel:260,ind_hangar:122,kpi_block:150,solom_stal:124,holos_tower:330,troj_panel:240,
-  /* БАТЧ 27 (спрайти 1:1) */ market:69,school:91,kdg:57,tower16:315,glass:247,zhek:73,mall:133,panel14:520,khrus3:196,hist4:330,depo_m:210,hangar:176,gym:214,rinok:198};
+  /* БАТЧ 27 (спрайти 1:1) */ market:69,school:91,kdg:57,tower16:315,glass:247,zhek:73,mall:133,panel14:520,khrus3:196,hist4:330,depo_m:210,hangar:176,gym:214,rinok:198,
+  /* БАТЧ 33 «ПЕРЕМАЛЬОВКА 16-БІТ»: будівлі перемальовано у стилі основних
+     (вікна з рамами й тінями, менші й деталізованіші) — нові висоти шахт = PNG:
+     вежі стали нижчі (panel14 520→260, tower16 315→248, glass 247→204),
+     низькі громадські теж (mall 133→118, gym 214→104, rinok 198→68,
+     buscenter 220→76); panel15 додано (було без висоти — тінь 60 і спрайт
+     «висів у повітрі», ромб основи тепер при земляному ромбі). */
+  panel15:126};
+/* БАТЧ 33: оверрайд перемальованих категорій — висоти з gen_buildings.py */
+Object.assign(IB.BLD_H,{market:72,school:98,kdg:64,tower16:248,glass:204,zhek:72,mall:118,
+  panel14:260,panel15:126,gym:104,rinok:68,buscenter:76});
 
 IB.GFX=(function(){
   const P=IB.PAL,M=IB.M;

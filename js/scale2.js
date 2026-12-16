@@ -57,7 +57,9 @@ IB.scaleSprites2=(function(){
        міняються), вежа стає помітно нижчою. Ключ = категорія, значення =
        у скільки разів стиснути шахту (пораховано так, щоб вежі вийшли
        ≤260px екранної висоти — було до 528px на екрані 504px). */
-    const SHRINK={holos_tower:.77,obol_tower:.84,tower16:.80,tower_g:.49,panel_c1:.58,panel_c2:.56,panel_c3:.52,towerb1:.77,towerb2:.71,admin4:.66,moderna:.69};
+    /* БАТЧ 33: tower16 ВИДАЛЕНО зі списку — PNG перемальовано одразу у
+       фінальному розмірі (248px шахта), подвійне стискання більше не потрібне. */
+    const SHRINK={holos_tower:.77,obol_tower:.84,tower_g:.49,panel_c1:.58,panel_c2:.56,panel_c3:.52,towerb1:.77,towerb2:.71,admin4:.66,moderna:.69};
     function shrinkShaft(c,f){
       if(!c||!c.width||!c.height||c._shr)return c;
       const dH=(c.width-4)/2;          /* висота ґрунтового ромба = (wT+dT)*8 */
