@@ -56,10 +56,18 @@
     {id:'art5',n:'ВАНТАЖ',       c:'#e07c48',d:'Відкидання ворогів сильніше'},
     {id:'art6',n:'КВАРЦ',        c:'#d8f0ff',d:'Фонарик світить на +30% далі'},
     {id:'art7',n:'ТІННИК',       c:'#8a7cf0',d:'Коли HP нижче 50 — ходиш швидше'},
-    {id:'art8',n:'СЕРЦЕ КИЄВА',  c:'#ffd878',d:'Нагорода за всі артефакти: завжди швидший'},
+    {id:'art8',n:'СЕРЦЕ КИЄВА',  c:'#ffd878',d:'Нагорода Василя за всі сім: завжди швидший',reward:1},
   ];
+  /* БАТЧ 39-ФІКС: у аномаліях спавняться ЛИШЕ 7 артефактів (art1..art7) —
+     artFor вибирає індекс hsh*7|0 ∈ [0..6], восьмий (СЕРЦЕ КИЄВА) — ТОЛЬКО
+     нагорода Василя. artCount рахує сім збиральних — раніше він рахував
+     і art8, якого ніколи не знайти, і квест «АРТЕФАКТИ КИЄВА» БУВ
+     НЕМОЖЛИВО ЗАВЕРШИТИ (7<8). */
+  const ANOM_ART_IDS=ART_DEFS.filter(a=>!a.reward).map(a=>a.id);
   const ANOM_DEFS=[
-    {x:2870,y:2560,r:5.0,n:'«ТЕЦ»',        z:'ТРИПІЛЛЯ • ТЕЦ'},
+    /* БАТЧ 39-ФІКС: «ТЕЦ» перенесено з (2870,2560) — порожній ліс за 10 км від
+       Трипільської ТЕЦ (залишок старої карти) — до машзалу ТЕЦ (tri_tec, 2212,2429). */
+    {x:2217,y:2452,r:5.0,n:'«ТЕЦ»',        z:'ТРИПІЛЛЯ • ТЕЦ'},
     {x:2114,y:1436,r:4.5,n:'«РЕМБАЗА»',     z:'ДАРНИЦЯ • ПРОМЗОНА'},
     {x:1848,y:538, r:4.5,n:'«МУРОМЕЦЬ»',   z:'ДНІПРОВСЬКІ ОСТРОВИ'},
     {x:150, y:796, r:5.0,n:'«ІРПІНСЬКА»',  z:'ЛІС БУЧА • ІРПІНЬ'},
@@ -71,7 +79,7 @@
 
   function state(){const g=G();if(!g)return{};return g.flags.q2||(g.flags.q2={});}
   function found(){const st=state();if(!st.artFound)st.artFound={};return st.artFound;}
-  function artCount(){const f=found();let r=0;for(const a of ART_DEFS)if(f[a.id])r++;return r;}
+  function artCount(){const f=found();let r=0;for(const id of ANOM_ART_IDS)if(f[id])r++;return r;}
 
   IB.Q2={
     anoms:[],groves:[],_pk:null,_warnT:0,_detT:0,
@@ -91,8 +99,10 @@
           const f=W.freeSpot(mx,my,6);
           W.props.push({id:IDBASE+(mi++),t:'crate',x:f.x,y:f.y,s:0,loot:'metal',looted:false,meta:'q2metal'});
         }
-        /* 5 грибних полян по 3 гріб-слоти */
-        const GRV=[[905,765],[170,800],[1966,2150],[2470,665],[1520,2000]];
+        /* 5 грибних полян по 3 гри-слоти — БАТЧ 39: поляна №4 переїхала з (2470,665)
+           (порожній ліс північніше Троєщини) у ЛІСОВИЙ МАСИВ (2480,1050) — як
+           і написано в підказках Макара та журналі */
+        const GRV=[[905,765],[170,800],[1966,2150],[2480,1050],[1520,2000]];
         let si=0;
         for(let gi=0;gi<GRV.length;gi++){
           const gf=W.freeSpot(GRV[gi][0],GRV[gi][1],8);
@@ -105,6 +115,8 @@
         }
         st.mTotal=si;
       }
+      /* БАТЧ 39: перебудувати сітку пропсів одразу (час завантаження) */
+      if(IB.buildPropGrid)IB.buildPropGrid(W);
     },
     newDay(){
       const W=IB.CWORLD;if(!W)return;
@@ -184,14 +196,24 @@
         }
       }
       if(st.matkaSpawned&&!g.flags.bandFin){
-        if(this._mk&&IB.ENTS.zombies.indexOf(this._mk)<0){
+        /* БАТЧ 39-ФІКС: матка більше не губиться назавжди. Раніше після
+           перезаходу/сейву this._mk скидався, зомбі чистились при завантаженні —
+           і вилазка «ЗАГІН» зависала назавжди (matkaSpawned=1 без матки у світі). */
+        const live=IB.ENTS.zombies.find(z=>z.matka)||null;
+        if(this._mk&&!live){
           g.flags.bandFin=1;
           IB.banner('ОРДУ ДАРНИЦІ ЗЛАМАНО • ЗАГІН «ЛЕГЕНДА»');
           IB.addItem('topor2',1);IB.addItem('grenade',2);IB.addItem('ammo',25);
           IB.toast('НАГОРОДА: ТОПОР «ЛЕГЕНДИ» (SPACE), ГРАНАТИ ×2, ПАТРОНИ ×25','gold');
           IB.AUDIO.sfx('mission');IB.SYS.save();
-        } else if(!this._mk){
-          this._mk=IB.ENTS.zombies.find(z=>z.matka)||null;
+        } else if(live){
+          this._mk=live;
+        } else {
+          const f=IB.snapFree(2114,1436);
+          const mk=IB.makeZombie('alpha',f.x,f.y);
+          mk.hp=420;mk.maxHp=420;mk.dmg=24;mk.spd=1.8;mk.matka=true;
+          this._mk=mk;
+          if(IB.dist(IB.PL.x,IB.PL.y,2114,1436)<40)IB.toast('МАТКА ОРДИ ЩЕ В ПРОМЗОНІ ДАРНИЦІ — ВОНА ЧЕКАЄ','red');
         }
       }
       /* --- ТРІП --- */
@@ -209,7 +231,8 @@
           out.push({d,label:'E — ВЗЯТИ АРТЕФАКТ: '+art.n+' (АНОМАЛІЯ!)',act:()=>this.collectArt(pk),kind:'art'});
         }
       }
-      for(const pr of W.props){
+      /* БАТЧ 39 «ОПТИМІЗАЦІЯ»: сітка пропсів замість повного перебору 530к */
+      for(const pr of IB.propsInRect(W,p.x-2,p.y-2,p.x+2,p.y+2)){
         if(pr.t!=='shroomp'||pr.looted)continue;
         const d=IB.dist(p.x,p.y,pr.x,pr.y);
         if(d<1.3)out.push({d,label:'E — ЗІРВАТИ ГРИБ «ХВОЙНИК»',act:()=>this.pickShroom(pr),kind:'shroom'});
@@ -225,8 +248,8 @@
       IB.AUDIO.sfx('pickup');
       const n=artCount();
       if(!st.artIntro){st.artIntro=1;IB.banner('ЛІНІЯ «АНОМАЛІЇ» ВІДКРИТА • ВЕДИ АРТЕФАКТИ ВАСИЛЮ НА ВВ13');}
-      else IB.toast('АРТЕФАКТИ: '+n+'/8 — ВАСИЛЬ (ГЕОЛОГ) ПРИЙМЕ НА БАЗІ ВВ13','gold');
-      if(n>=8&&!st.artTurn)IB.banner('ЗІБРАНО ВСІ 8 АРТЕФАКТІВ • ВЕДИ ЇХ ВАСИЛЮ НА БАЗУ ВВ13');
+      else IB.toast('АРТЕФАКТИ: '+n+'/7 — ВАСИЛЬ (ГЕОЛОГ) ПРИЙМЕ НА БАЗІ ВВ13','gold');
+      if(n>=7&&!st.artTurn)IB.banner('ЗІБРАНО ВСІ 7 АРТЕФАКТІВ • ВЕДИ ЇХ ВАСИЛЮ НА БАЗУ ВВ13');
       IB.SYS.save();
     },
     pickShroom(pr){
@@ -356,10 +379,18 @@
   IB.Q2.turnInArt=function(){
     const st=state();
     if(st.artTurn)return;
-    if(artCount()<8){IB.toast('ВАСИЛЬ ЧЕКАЄ ВСІ 8 АРТЕФАКТІВ ('+artCount()+'/8)','red');return;}
-    let took=0;
-    for(const a of ART_DEFS)if(a.id!=='art8'&&IB.takeItem(a.id,1))took++;
+    if(artCount()<7){IB.toast('ВАСИЛЬ ЧЕКАЄ ВСІ 7 АРТЕФАКТІВ З АНОМАЛІЙ ('+artCount()+'/7)','red');return;}
+    /* БАТЧ 39-ФІКС: усі сім мають БУТИ В РЮКЗАКУ при здачі (раніше artTurn
+       ставився навіть якщо частину поклали на склад бази — квест «закривався»
+       без передачі артефактів). */
+    const missing=ANOM_ART_IDS.filter(id=>!IB.hasItem(id,1));
+    if(missing.length){
+      const nm=missing.map(id=>(ART_DEFS.find(a=>a.id===id)||{}).n||id).join(', ');
+      IB.toast('НЕМА ВСІХ СЬМИ: '+nm+' — ЗАБЕРИ ЇХ ЗІ СКЛАДУ/РЮКАЗА','red');return;
+    }
+    for(const id of ANOM_ART_IDS)IB.takeItem(id,1);
     st.artTurn=1;
+    found().art8=1;               /* компендіум розкриває восьмий */
     IB.addItem('art8',1);          /* СЕРЦЕ КИЄВА */
     IB.addItem('detector',IB.hasItem('detector')?0:1);
     IB.addItem('battery',2);IB.addItem('ammo',15);

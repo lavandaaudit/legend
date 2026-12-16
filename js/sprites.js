@@ -325,7 +325,7 @@ IB.SPR = (function(){
   mkCat('factory',3,2,52,6,4,P.r2,P.r3,P.r1,P.d01,P.y2,{roofTile:P.a3,vent:1});
   mkCat('factory2',3,2,68,5,5,P.c2,P.c3,P.c1,P.d01,P.y2,{roofTile:P.a2,vent:1,crack:1});
   mkCat('garage',1,1,32,1,2,P.gr2,P.gr3,P.gr1,P.d01,P.y2,{roofTile:P.a3});
-  mkCat('khrus_dmg',1,1,54,3,4,P.c2,P.c3,P.c1,P.d01,P.d02,{vent:1,crack:1,skip:0.55,spn:P.gr2,spn:12});
+  mkCat('khrus_dmg',1,1,54,3,4,P.c2,P.c3,P.c1,P.d01,P.d02,{vent:1,crack:1,skip:0.55,spn:12});   /* БАТЧ 39: прибрано дубльований ключ spn (працював останній spn:12) */
   mkCat('panel9_dmg',2,2,132,4,10,P.c3,P.c2,P.c1,P.d01,P.d02,{vent:1,crack:1,skip:0.6});
   mkCat('hist_ruin',1,1,26,2,2,P.a3,P.a4,P.a2,P.d01,P.d02,{roofTile:P.a1,crack:1,skip:0.8});
   /* дачі Ірпеня — великі (2x2), з двосхилими дахами, всі ВИЩІ за героя */

@@ -370,6 +370,11 @@ IB.updateEnts=function(dt){
       continue;
     }
     if(alphaNear)z.boost=1.35;else z.boost=1;
+    /* БАТЧ 38-ФІКС: pd оголошується ДО блоків ВИЙ/ТІНЬ — раніше вони зчитували
+       const з temporal dead zone і кожен кадр падав з
+       "Cannot access 'pd' before initialization": з появою ТІНЯ (ніч/метро)
+       оновлення сутностей ламалось — зомбі/кулі/підбори заморожувались. */
+    const pd=IB.dist(z.x,z.y,p.x,p.y);
     /* БАТЧ 38: ВИЙ — вожак-войовий: завиває, орда поруч прискорюється */
     if(z.type==='vij'){
       z.howlT=(z.howlT===undefined?IB.rnd(2,5):z.howlT)-dt;
@@ -400,7 +405,6 @@ IB.updateEnts=function(dt){
     /* ЦІЛЬ: гравець АБО вцілілий герой (крик HELP приваблює заражених) */
     let sNear=null,sD=1e9;
     for(const s of E.survivors){if(s.hidden)continue;const d=IB.dist(z.x,z.y,s.x,s.y);if(d<sD){sD=d;sNear=s;}}
-    const pd=IB.dist(z.x,z.y,p.x,p.y);
     const canSee=!IB.HIDE&&z.sight>0&&pd<z.sight*(night>0.5?0.6:1)*IB.WX.sight()*(IB.ART?IB.ART.sightMul():1)&&(p.alive);   /* у схованку не бачать; артефакт ПРОМАХ — бачать гірше */
     const seesS=sNear&&sD<z.sight*0.95;
     const zTgtS=(seesS&&(!canSee||sD<pd-0.5))?sNear:null;

@@ -1,26 +1,27 @@
-FILES TO UPLOAD — legend repo update v36 -> v37 (батч 38 «СЮЖЕТ • КНОПКА І»)
+FILES TO UPLOAD — legend repo update -> FINAL (батч 39 «ФІНАЛЬНИЙ ПРОХІД», білд v4.14)
 ============================================================================
 
-[(корінь)] (4 шт.)
-  index.html
-  style.css
+[(корінь)] (5 шт.)
+  index.html          (кеш ?v=38)
+  style.css           (без змін — можна не перезаливати)
   README.md
   CHANGELOG.txt
-  DEPLOY_B38.txt
+  DEPLOY_B39.txt      (НОВИЙ ФАЙЛ)
   UPLOAD_LIST.txt
 
 [js] (8 шт.)
-  js/journal.js      (НОВИЙ ФАЙЛ)
-  js/quests2.js      (НОВИЙ ФАЙЛ)
-  js/ents.js
-  js/sys.js
-  js/gfx.js
-  js/sprites.js
-  js/world.js
-  js/main.js
+  js/ents.js          (ФІКС крашу ТІНЬ/ВИЙ)
+  js/gfx.js           (сітка пропсів + A* для GPS)
+  js/journal.js       (артефакти 7/7, HTML-фікс)
+  js/letters.js       (МЕЧ «ЛЕГЕНДА», листи у своїх районах)
+  js/quests2.js       (квест артефактів, матка орди, координати)
+  js/sys.js           (метро, вежі, місії, діалоги, меч-легаси)
+  js/sprites.js       (дубльований ключ)
+  js/world.js         (сітка пропсів)
+  — js/main.js, style.css та інші БЕЗ ЗМІН
 
 [assets] (0 шт.)
   — нових PNG немає; всі 512 лишаються як є.
 
 ЦЕ ВСЕ. Розпакувати zip у корінь репозиторію з заміною, commit + push.
-Кеш браузерів скидається ?v=37 у index.html.
+Кеш браузерів скидається ?v=38 у index.html.

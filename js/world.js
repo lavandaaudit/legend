@@ -91,6 +91,52 @@ IB.ZONES=[
 ];
 IB.SEctORS=null;
 
+/* ================================================================
+   БАТЧ 39 «ОПТИМІЗАЦІЯ»: ПРОСТОРОВА СІТКА ПРОПСІВ.
+   У місті ~530 000 пропсів; interactables() і drawScene прочісували ВЕСЬ
+   масив ЩОКАДРУ (~20 мс/кадр — FPS падав до 24). Тепер пропси
+   індексуються один раз у комірки 16×16 тайлів, і за кадр перебирається
+   лише комірки навколо гравця/камери (~сотні пропсів).
+   Додані у бій (листи/тайники Q2) пропси вставляються інкрементально
+   (IB.gridProp); будь-яка розсинхронізація довжини масиву переводить
+   сітку в повну перебудову — поведінка не змінюється. */
+IB.PG_CS=16;   /* розмір комірки, тайлів */
+IB.buildPropGrid=function(W){
+  if(!W||!W.props)return null;
+  const CS=IB.PG_CS,g=new Map();
+  for(let i=0;i<W.props.length;i++){
+    const pr=W.props[i];
+    const k=(((pr.x/CS)|0))+','+(((pr.y/CS)|0));
+    let a=g.get(k);if(!a){a=[];g.set(k,a);}
+    a.push(pr);
+  }
+  W._pgrid=g;W._pgridN=W.props.length;
+  return g;
+};
+IB.gridProp=function(W,pr){   /* інкрементальне додавання (листи, Q2-тайники) */
+  if(!W||!pr)return;
+  const g=W._pgrid;
+  /* БАТЧ 39: якщо сітки нема АБО масив уже розсинхронений — не чіпаємо:
+     лінивий перебуд у propsInRect підхопить новий пропс із масиву */
+  if(!g||W._pgridN!==W.props.length){W._pgridN=-1;return;}
+  const k=(((pr.x/IB.PG_CS)|0))+','+(((pr.y/IB.PG_CS)|0));
+  let a=g.get(k);if(!a){a=[];g.set(k,a);}
+  a.push(pr);
+  W._pgridN++;                             /* синхронізуємо лічильник */
+};
+/* повертає масив пропсів у прямокутнику [x0..x1]×[y0..y1] (тайли) */
+IB.propsInRect=function(W,x0,y0,x1,y1){
+  let g=W._pgrid;
+  if(!g||W._pgridN!==W.props.length)g=IB.buildPropGrid(W);
+  const CS=IB.PG_CS,out=[];
+  const cx0=(x0/CS)|0,cx1=(x1/CS)|0,cy0=(y0/CS)|0,cy1=(y1/CS)|0;
+  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){
+    const a=g.get(cx+','+cy);
+    if(a)for(let i=0;i<a.length;i++)out.push(a[i]);
+  }
+  return out;
+};
+
 IB.buildWorld=function(){
   const W=3500,H=2856;
   const ter=new Uint8Array(W*H),vrn=new Uint8Array(W*H),rdm=new Uint8Array(W*H),
@@ -1996,7 +2042,7 @@ IB.buildMetro=function(){
   for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){g.fillStyle=MC[ter[idx(xx,yy)]]||'#101218';g.fillRect(xx,yy,1,1);}
   for(const st of stations){g.fillStyle='#cc4438';g.fillRect(st.x-1,st.y-1,3,3);}
   const world={W,H,ter,vrn,rdm,elev,zone,blk,brg,blds:[],lms:[],props,cars:[],stations,passages:[],safes:[],npcs:[],towers:[],mm,
-    base:null,bridges:[],ridx:idx,inb,clearArea,
+    bridges:[],ridx:idx,inb,   /* БАТЧ 39: прибрано дубльований ключ base (base:null перекривався base:true нижче) */clearArea,
     metro:true,
     freeSpot:(x,y,maxR=6)=>{
       x|=0;y|=0;
@@ -2332,7 +2378,7 @@ IB.buildInterior=function(bi,floor){
   if(stM){g.fillStyle='#60c8f0';g.fillRect((stM.x|0)-1,(stM.y|0)-1,3,3);}
   const zoneName='БУДИНОК • '+(IB.ZONES[b.zone]?IB.ZONES[b.zone].n:'КИЇВ')+' • ПОВЕРХ '+(floor+1)+'/'+(b.floors||2);
   const world={W,H,ter,vrn,rdm,elev,zone,blk,brg,blds:[],lms:[],props,cars:[],stations:[],passages:[],safes:[],npcs:[],towers:[],mm,
-    base:null,bridges:[],ridx:idx,inb,
+    bridges:[],ridx:idx,inb,   /* БАТЧ 39: прибрано дубльований ключ base (base:null перекривався base:true нижче) */
     clearArea:null,
     freeSpot:(x,y,maxR=5)=>{
       x|=0;y|=0;
@@ -2438,7 +2484,7 @@ IB.buildBase=function(){
   const dp2=props.find(q=>q.meta==='exit');
   if(dp2){g.fillStyle='#f0d050';g.fillRect((dp2.x|0)-1,(dp2.y|0)-1,3,3);}
   const world={W,H,ter,vrn,rdm,elev,zone,blk,brg,blds:[],lms:[],props,cars:[],stations:[],passages:[],safes:[],npcs:[],towers:[],mm,
-    base:null,bridges:[],ridx:idx,inb,
+    bridges:[],ridx:idx,inb,   /* БАТЧ 39: прибрано дубльований ключ base (base:null перекривався base:true нижче) */
     clearArea:null,
     freeSpot:(x,y,maxR=5)=>{
       x|=0;y|=0;
