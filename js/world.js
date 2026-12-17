@@ -591,7 +591,7 @@ IB.buildWorld=function(){
     if(x>=1203&&x<1350&&y>=1183&&y<1501)return 49;   /* ШУЛЯВКА — окремий район західніше кампусу (батч 36) */
     if(x>=2114&&x<2275&&y>=2331&&y<2625)return 48;   /* ТРИПІЛЛЯ • ТЕЦ */
     if(x>=1847&&x<2024&&y>=1483&&y<1789)return 8;   /* Лавра */
-    if(x>=1679&&x<1834&&y>=1305&&y<1435)return 6;   /* Майдан • Хрещатик */
+    if(x>=1660&&x<1848&&y>=1306&&y<1440)return 6;   /* Майдан • Хрещатик — батч 40: ЦЕНТР БІЛЬШИЙ (було 1679..1834/1305..1435) */
     if(x>=1477&&x<1620&&y>=1091&&y<1389)return 26;   /* Лук'янівка */
     if(x>=1607&&x<1823&&y>=1091&&y<1333)return 4;   /* Поділ */
     if(x>=1583&&x<1810&&y>=1239&&y<1483)return 5;   /* Старе місто */
@@ -659,33 +659,33 @@ IB.buildWorld=function(){
     ['sophia_cath',1705,1313],
     ['sophia_bell',1711,1324],
     ['golden_gate',1701,1393],
-    ['mykh_zol',1740,1298],
+    ['mykh_zol',1734,1366],      /* батч 40: був У ВОДІ (1740,1298) — тепер на пагорбі пд. Майдану */
     ['volodymyr_cath',1642,1415],
     ['opera',1680,1368],
     ['independence',1747,1382],
-    ['lachida',1743,1368],
+    ['lachida',1670,1356],      /* батч 40: Хрещатик, 15 — на вулиці, не в площі */
     ['besarab',1558,1337],
-    ['askoldova',1875,1371],
-    ['pamiatnyk_kh',1795,1326],
-    ['gostyny',1729,1215],
-    ['samson',1701,1200],
-    ['pyrohoscha',1704,1203],
-    ['mohyla',1698,1193],
+    ['askoldova',1772,1456],      /* батч 40: був У ВОДІ (1875,1371) — перенесений у сухий Печерськ */
+    ['pamiatnyk_kh',1700,1330],   /* батч 40: був У ВОДІ (1795,1326) — тепер на Софійській площі, перед собором */
+    ['gostyny',1683,1216],       /* батч 40: був У ВОДІ (1729,1215) — на Контрактовій площі */
+    ['samson',1696,1221],        /* батч 40: до Контрактової */
+    ['pyrohoscha',1690,1212],    /* батч 40: до Контрактової (частково у воді) */
+    ['mohyla',1687,1224],        /* батч 40: до Контрактової */
     ['funicular',1714,1256],
-    ['rport',1730,1242],
+    ['rport',1699,1236],         /* батч 40: був У ВОДІ (1730,1242) — на набережній, фронт до Дніпра */
     ['st_andrew',1694,1163],
     ['florivsky',1625,1078],
     ['kyrylo',1578,889],
-    ['mariinsky',1827,1399],
-    ['rada',1838,1392],
-    ['nbu',1827,1414],
-    ['chimeras',1823,1404],
+    ['mariinsky',1792,1412],     /* батч 40: Липки — з берега річки на сухе */
+    ['rada',1768,1420],          /* батч 40: був У ВОДІ (1838,1392) — Банкова */
+    ['nbu',1812,1434],           /* батч 40: був біля берега — Інститутська */
+    ['chimeras',1780,1424],      /* батч 40: Банкова, 10 */
     ['klov_palace',1831,1477],
     ['palats_sportu',1746,1449],
     ['palace_ukraina',1649,1585],
-    ['lavra_cath',1947,1497],
-    ['lavra_bell',1966,1511],
-    ['lavra_refect',1935,1505],
+    ['lavra_cath',1888,1494],    /* батч 40: ЛАВРА БУЛА У ВОДІ (1947,1497) — комплекс перенесений на пагорб */
+    ['lavra_bell',1902,1506],    /* батч 40: був У ВОДІ (1966,1511) */
+    ['lavra_refect',1874,1504],  /* батч 40: був частково у воді (1935,1505) */
     ['caves_chapel',1995,1617],
     ['motherland',1953,1582],
     ['museum',1942,1571],
@@ -699,10 +699,10 @@ IB.buildWorld=function(){
     ['babyn_yar_mem',1294,1145],
     ['mamsloboda',1238,1411],
     ['dream_town',1637,795],
-    ['stadium',1732,1382],
+    ['stadium',1745,1457],       /* батч 40: стояв НА Майдані (1732,1382) — реальне місце: пд. від площі, біля Палацу спорту */
     ['stadium2',2162,734],
     ['dar_vokzal',2274,1432],
-    ['darn_tec',2500,1536],
+    ['darn_tec',2494,1554],      /* батч 40: футпринт ліз у озеро Вирлиця (2500,1536) */
     ['aladdin',2330,1854],
     ['pyramid',2261,1700],
     ['bykivnia',2430,1147],
@@ -714,13 +714,13 @@ IB.buildWorld=function(){
     ['aero',1308,1803],
     ['chapel',224,680],
     ['chapel2',223,522],
-    ['chapel3',2059,312],
+    ['chapel3',2126,318],        /* батч 40: був У ВОДІ (2059,312) — на лівому березі, біля Нових Петрівців */
     ['church_blue',2120,759],
     ['mm13',1416,1317],
     ['tri_tec',2212,2429],
     ['radio_tower',1198,998],
     ['radio_tower',892,1351],
-    ['radio_tower',1918,792],
+    /* ['radio_tower',1918,792] — батч 40: ВИДАЛЕНО (у воді; вежа Троєщини вже в списку веж 2100,850) */
     ['radio_tower',2430,1165],
     ['radio_tower',2561,1539],
     ['radio_tower',237,606],
@@ -775,6 +775,10 @@ IB.buildWorld=function(){
   const POOL=k=>VARS[k]||1;
   const keepOut=[];
   function keep(x0,y0,x1,y1){keepOut.push({x0,y0,x1,y1});}
+  /* батч 40 «ВИДНІСТЬ ЛОКАЦІЙ»: у кожної домінанти ОХОРОННА ЗОНА — забудова
+     не підходить впритул (золоті ворота «заставлені будинками» — більше не буде).
+     Фінальний лист у кінці генерації (після 24.5) добиває і мостирує фронт. */
+  for(const l of lms){keep(l.x-3,l.y-3,l.x+l.wT+3,l.y+l.dT+5);}
   function blocked(x,y){
     const t=ter[idx(x,y)];
     if(t===T.water||t===T.road||t===T.rail||t===T.plaza||t===T.cobble||t===T.dirt)return true;
@@ -834,7 +838,7 @@ IB.buildWorld=function(){
     if(r>0.5&&inb(cx2-6,cy2)&&!blk[idx(cx2-6,cy2)])prop('tree_'+(hsh(cx2,cy2,63)<0.5?'o':'b'),cx2-6,cy2,{s:0});
     if(r<0.35&&inb(cx2+6,cy2)&&!blk[idx(cx2+6,cy2)])prop('bush',cx2+6,cy2,{s:0});
     if(r>0.66&&(z===1||z===11||z===14)&&inb(cx2,cy2-1)&&!blk[idx(cx2,cy2-1)]){prop('swing',cx2,cy2-1,{s:1});prop('slide',cx2+1,cy2-1,{s:1});}
-    if(r>0.52&&inb(x0,cy2)&&!blk[idx(x0,cy2)])prop('dumpster',x0,cy2,{s:1,loot:'dumpster'});
+    if(r>0.52&&inb(x0,cy2)&&!blk[idx(x0,cy2)]&&ter[idx(x0,cy2)]!==T.water)prop('dumpster',x0,cy2,{s:1,loot:'dumpster'});   /* батч 40: терен перевіряється — не у воді */
   }
 /* ================= 10. ПРОПСИ ================= */
   const props=[];
@@ -844,30 +848,37 @@ IB.buildWorld=function(){
     const p={id:propId++,t,x:x+0.5,y:y+0.5,s:!!o.s,loot:o.loot||null,looted:false,meta:o.meta||null};
     props.push(p);return p;
   }
-  /* стіни Лаври */
-  for(let x=1870;x<=1984;x++){ if(x>=1903&&x<=1908)continue; prop('wall_m',x,1492,{s:1}); prop('wall_m',x,1547,{s:1}); }
-  for(let y=1494;y<=1544;y++){ prop('wall_m',1870,y,{s:1}); if(y!==1522&&y!==1523)prop('wall_m',1984,y,{s:1}); }
-  prop('gate_m',1898,1492,{s:0});
-  /* ---- ПЛОЩІ (ДО забудови) ---- */
-  keep(1728,1376,1767,1413);   /* Майдан */
-  keep(1677,1210,1714,1235);   /* Контрактова */
-  keep(1684,1305,1726,1336);   /* Софійська */
+  /* стіни Лаври — батч 40: комплекс перенесений на пагорб (був роздертий Дніпром) */
+  for(let x=1856;x<=1916;x++){ if(x>=1882&&x<=1886)continue; prop('wall_m',x,1492,{s:1}); prop('wall_m',x,1547,{s:1}); }
+  for(let y=1494;y<=1544;y++){ prop('wall_m',1856,y,{s:1}); if(y!==1522&&y!==1523)prop('wall_m',1916,y,{s:1}); }
+  prop('gate_m',1884,1492,{s:0});
+  /* ---- ПЛОЩІ (ДО забудови) ----
+     батч 40 «ВЕЛИКИЙ ЦЕНТР» (запит гравця «збільшуй центр, хрещатик майдан,
+     щоб було пару кварталів пройти»): Майдан розширений 84×78 тайлів
+     (~1.4×1.3 км), і ВИПРАВЛЕНІ ПЕТЛІ, що НІКОЛИ НЕ ВИКОНУЛИСЬ (межі циклів
+     були переставлені місцями — площі не мощилися взагалі). */
+  keep(1706,1354,1790,1432);   /* Майдан — ВЕЛИКА ПЛОЩА */
+  keep(1670,1204,1720,1244);   /* Контрактова — ширша */
+  keep(1682,1303,1728,1338);   /* Софійська */
   keep(1154,1823,1462,1840);   /* смуга аеродрому Жуляни */
-  keep(1749,1376,1805,1415);   /* стадіон Динамо */
+  keep(1714,1440,1774,1478);   /* стадіон Динамо + Палац спорту — спортивний парк */
   keep(2181,722,2232,762);   /* стадіон Троєщина */
   keep(1383,1317,1579,1418);   /* парк КПІ */
   keep(1351,1268,1424,1308);   /* зоопарк */
   keep(1406,1315,1428,1334);   /* база ВВ13 • КПІ */
   const BBASE={x0:1414,y0:1315,x1:1427,y1:1334};   /* батч 37: двір бази ВВ13 — бетон, без доріг і дерев */
-  for(let y=1728;y<=1376;y++)for(let x=1767;x<=1413;x++){
+  /* мощення площ — батч 40: межі циклів виправлені (раніше цикли були мертві:
+     межі стояли у зворотному порядку і тіло не виконувалось жодного разу)
+     і Майдан розширений */
+  for(let y=1354;y<=1432;y++)for(let x=1706;x<=1790;x++){
     const i=idx(x,y);
     if(inb(x,y)&&ter[i]!==T.road&&ter[i]!==T.water){ter[i]=T.plaza;vrn[i]=0;blk[i]=0;}
   }
-  for(let y=1677;y<=1210;y++)for(let x=1714;x<=1235;x++){
+  for(let y=1204;y<=1244;y++)for(let x=1670;x<=1720;x++){
     const i=idx(x,y);
     if(inb(x,y)&&ter[i]!==T.road&&ter[i]!==T.water&&!blk[i])ter[i]=T.cobble;
   }
-  for(let y=1684;y<=1305;y++)for(let x=1726;x<=1336;x++){
+  for(let y=1303;y<=1338;y++)for(let x=1682;x<=1728;x++){
     const i=idx(x,y);
     if(inb(x,y)&&ter[i]!==T.road&&ter[i]!==T.water&&!blk[i])ter[i]=T.pave;
   }
@@ -939,7 +950,8 @@ IB.buildWorld=function(){
             placeB(X0+ri(0,M.max(0,X1-X0-CATS[cat][0]+1)),Y0+ri(0,M.max(0,Y1-Y0-CATS[cat][1]+1)),cat,z);
           }
         }
-        if(hsh(bx,by,1781)<0.3)prop(hsh(bx,by,1782)<0.5?'dumpster':'barrels',bx+2,by+ch,{s:1,loot:hsh(bx,by,1783)<0.5?'dumpster':'barrels'});
+        /* батч 40: контейнери/бочки не ставимо у воду і на блоки */
+        if(hsh(bx,by,1781)<0.3&&inb(bx+2,by+ch)&&blk[idx(bx+2,by+ch)]===0&&ter[idx(bx+2,by+ch)]!==T.water)prop(hsh(bx,by,1782)<0.5?'dumpster':'barrels',bx+2,by+ch,{s:1,loot:hsh(bx,by,1783)<0.5?'dumpster':'barrels'});
       }
     }
   }
@@ -1208,40 +1220,49 @@ IB.buildWorld=function(){
   })();
   /* ДЕПО МЕТРО (3) */
   placeB(2442,1417,'depo_m',17);placeB(1625,773,'depo_m',1);placeB(2656,1529,'depo_m',19);
-  /* Стадіони — майданчики */
+  /* Стадіон ім. Лобановського — батч 40: перенесений з Майдану на реальне місце
+     (пд. від площі, поруч Палац спорту і метро «Палац спорту»/«Пл. укр. героїв»),
+     навколо — спортивний парк з лавицями. Старий цикл теж був МЕРТВИЙ. */
   (function(){
-    for(let y=1749;y<=1415;y++)for(let x=1376;x<=1805;x++){
+    for(let y=1440;y<=1478;y++)for(let x=1714;x<=1774;x++){
       if(inb(x,y)&&ter[idx(x,y)]!==T.road&&ter[idx(x,y)]!==T.water&&!blk[idx(x,y)])ter[idx(x,y)]=T.park;
     }
-    for(let x=1751;x<=1802;x+=2){if(inb(x,1373)&&!blk[idx(x,1373)])prop('bench',x,1373,{s:1});}
+    for(let x=1718;x<=1736;x+=2){if(inb(x,1444)&&!blk[idx(x,1444)])prop('bench',x,1444,{s:1});}
+    for(let x=1754;x<=1770;x+=2){if(inb(x,1444)&&!blk[idx(x,1444)])prop('bench',x,1444,{s:1});}
+    prop('fountain',1726,1470,{s:0});
   })();
   (function(){
     for(let y=722;y<=762;y++)for(let x=2181;x<=2232;x++){
       if(inb(x,y)&&ter[idx(x,y)]!==T.road&&!blk[idx(x,y)])ter[idx(x,y)]=T.park;
     }
   })();
-  /* Майдан Незалежності: прибираємо будівлі, що пролізли */
+  /* Майдан, Контрактова, Софійська, спортивний парк: прибираємо будівлі, що пролізли */
   for(let bi2=blds.length-1;bi2>=0;bi2--){
     const b=blds[bi2];
-    if(b.x+b.wT>1728&&b.x<1767&&b.y+b.dT>1376&&b.y<1413)blds.splice(bi2,1);
-    if(b.x+b.wT>1677&&b.x<1714&&b.y+b.dT>1210&&b.y<1235)blds.splice(bi2,1);
-    if(b.x+b.wT>1684&&b.x<1726&&b.y+b.dT>1305&&b.y<1336)blds.splice(bi2,1);
+    if(b.x+b.wT>1706&&b.x<1790&&b.y+b.dT>1354&&b.y<1432)blds.splice(bi2,1);
+    if(b.x+b.wT>1670&&b.x<1720&&b.y+b.dT>1204&&b.y<1244)blds.splice(bi2,1);
+    if(b.x+b.wT>1682&&b.x<1728&&b.y+b.dT>1303&&b.y<1338)blds.splice(bi2,1);
+    if(b.x+b.wT>1714&&b.x<1774&&b.y+b.dT>1440&&b.y<1478)blds.splice(bi2,1);
   }
-  for(let y=1728;y<=1376;y++)for(let x=1767;x<=1413;x++){
+  /* мощення площ — батч 40: межі циклів виправлені (раніше цикли були мертві:
+     межі стояли у зворотному порядку і тіло не виконувалось жодного разу)
+     і Майдан розширений */
+  for(let y=1354;y<=1432;y++)for(let x=1706;x<=1790;x++){
     const i=idx(x,y);
     if(inb(x,y)&&ter[i]!==T.road&&ter[i]!==T.water){ter[i]=T.plaza;vrn[i]=0;blk[i]=0;}
   }
-  for(let y=1677;y<=1210;y++)for(let x=1714;x<=1235;x++){
+  for(let y=1204;y<=1244;y++)for(let x=1670;x<=1720;x++){
     const i=idx(x,y);
     if(inb(x,y)&&ter[i]!==T.road&&ter[i]!==T.water&&!blk[i])ter[i]=T.cobble;
   }
-  for(let y=1684;y<=1305;y++)for(let x=1726;x<=1336;x++){
+  for(let y=1303;y<=1338;y++)for(let x=1682;x<=1728;x++){
     const i=idx(x,y);
     if(inb(x,y)&&ter[i]!==T.road&&ter[i]!==T.water&&!blk[i])ter[i]=T.pave;
   }
-  keep(1728,1376,1767,1413);   /* Майдан — без забудови */
-  keep(1677,1210,1714,1235);   /* Контрактова */
-  keep(1684,1305,1726,1336);   /* Софійська */
+  keep(1706,1354,1790,1432);   /* Майдан — без забудови */
+  keep(1670,1204,1720,1244);   /* Контрактова */
+  keep(1682,1303,1728,1338);   /* Софійська */
+  keep(1714,1440,1774,1478);   /* спортивний парк */
 /* ================= 14. КПІ КЕМПУС • ПАРК • ЗООПАРК (v4.8: великий район КПІ) ================= */
   (function(){
     const km=1397,my=1306;                     /* kpi_main */
@@ -1371,11 +1392,13 @@ IB.buildWorld=function(){
   }
   for(let yy=BBASE.y0+1;yy<BBASE.y1;yy++){prop('sandbag',BBASE.x0,yy,{s:0});prop('sandbag',BBASE.x1,yy,{s:0});}
 /* ================= 17.5 ПІРСИ І ЧОВНИ НА ВОДІ ================= */
+  /* Пірси і човни на воді — батч 40: у човнів НЕ БУЛО ТИПУ (bt undefined —
+     спрайт не малювався), + координати поза водою виправлені */
   (function(){
     const PIERS=[[2096,1175],[1399,1677],[2239,671],[1887,186],[2513,1519],[2001,1627],[1774,1099]];
     for(const[px,py]of PIERS){if(inb(px,py)&&ter[idx(px,py)]===T.water)prop('pier_w',px,py,{s:0});}
-    const BOATS=[[1935,1072],[2061,1603],[2442,2471],[1905,46],[2204,1491],[2383,2377]];
-    for(const[bx,by,bt]of BOATS){if(inb(bx,by)&&ter[idx(bx,by)]===T.water)prop(bt,bx,by,{s:0});}
+    const BOATS=[['boat_speed',1935,1072],['boat_fish',2100,1603],['boat_tug',2442,2471],['boat_row',1905,46],['boat_cruise',2050,1491],['boat_row2',2383,2377]];
+    for(const[bt,bx,by]of BOATS){if(inb(bx,by)&&ter[idx(bx,by)]===T.water)prop(bt,bx,by,{s:0});}
   })();
 /* ================= 18. СХОВАНКИ ================= */
   const safes=[
@@ -1559,7 +1582,7 @@ IB.buildWorld=function(){
     clearArea(l.x+l.wT/2,l.y-1,2.2);
     clearArea(l.x-1,l.y+l.dT/2,2.2);
     clearArea(l.x+l.wT+0.5,l.y+l.dT/2,2.2);
-    clearArea(l.x+l.wT/2,l.y+l.dT+1,2.2);
+    clearArea(l.x+l.wT/2,l.y+l.dT+1,3.4);   /* батч 40: фронт (пд. фасад) чиститься ширше */
   }
   /* батч 37: штаб ВВ13 — суцільний корпус, вхід тільки через двері з пд. фасаду */
   const hqB=lms.find(l=>l.key==='mm13');
@@ -1639,6 +1662,59 @@ IB.buildWorld=function(){
         seen[ii]=1;q2.push([a+1,b],[a-1,b],[a,b+1],[a,b-1]);
       }
     }
+    /* батч 40: КИШЕНІ — суша, відрізана забудовою від мережі вулиць. Раніше
+       прочісувались тільки POI — замкнені двори лишались «прогалинами, які
+       пройти не можна» (запит гравця). Знаходимо всі недосяжні кишені ≥25
+       тайлів і прорубуємо прохід до найближчої досяжної точки. */
+    (function(){
+      const seen2=new Uint8Array(W*H), vis=new Uint8Array(W*H), stk=new Int32Array(W*H);
+      let sp=0;
+      const bfs=()=>{
+        seen2.fill(0);sp=0;
+        const bx=BASE.x+2|0,by=BASE.y+7|0;
+        seen2[idx(bx,by)]=1;stk[sp++]=by*W+bx;
+        while(sp>0){
+          const i=stk[--sp];const x=i%W,y=(i/W)|0;
+          if(x>1&&!seen2[i-1]&&!blk[i-1]&&ter[i-1]!==T.water){seen2[i-1]=1;stk[sp++]=i-1;}
+          if(x<W-2&&!seen2[i+1]&&!blk[i+1]&&ter[i+1]!==T.water){seen2[i+1]=1;stk[sp++]=i+1;}
+          if(y>1&&!seen2[i-W]&&!blk[i-W]&&ter[i-W]!==T.water){seen2[i-W]=1;stk[sp++]=i-W;}
+          if(y<H-2&&!seen2[i+W]&&!blk[i+W]&&ter[i+W]!==T.water){seen2[i+W]=1;stk[sp++]=i+W;}
+        }
+      };
+      const carveTo=(px,py)=>{
+        let best=null,bd=1e9;
+        for(let yy=M.max(2,py-90);yy<M.min(H-2,py+90);yy+=2)for(let xx=M.max(2,px-90);xx<M.min(W-2,px+90);xx+=2){
+          if(seen2[idx(xx,yy)]){const d=(xx-px)*(xx-px)+(yy-py)*(yy-py);if(d<bd){bd=d;best=[xx,yy];}}
+        }
+        if(!best)return false;
+        let cx=px,cy=py;
+        while(cx!==best[0]){cx+=cx<best[0]?1:-1;for(let dy=0;dy<=1;dy++){const ii=idx(cx,cy+dy);if(inb(cx,cy+dy)&&blk[ii]===1){blk[ii]=0;if(ter[ii]===T.concrete)ter[ii]=T.pave;}}}
+        while(cy!==best[1]){cy+=cy<best[1]?1:-1;for(let dx=0;dx<=1;dx++){const ii=idx(cx+dx,cy);if(inb(cx+dx,cy)&&blk[ii]===1){blk[ii]=0;if(ter[ii]===T.concrete)ter[ii]=T.pave;}}}
+        return true;
+      };
+      let pocketCarved=0;
+      for(let pass=0;pass<2&&pocketCarved<150;pass++){
+        bfs();vis.fill(0);let ck=0;
+        for(let i=0;i<W*H;i++){
+          if(vis[i]||seen2[i]||blk[i]||ter[i]===T.water)continue;
+          const x=i%W,y=(i/W)|0;
+          if(x<3||y<3||x>W-4||y>H-4)continue;
+          let size=0,sx=0,sy=0;
+          sp=0;stk[sp++]=i;vis[i]=1;
+          while(sp>0){
+            const j=stk[--sp];size++;sx+=j%W;sy+=(j/W)|0;
+            const jx=j%W,jy=(j/W)|0;
+            if(jx>2&&!vis[j-1]&&!seen2[j-1]&&!blk[j-1]&&ter[j-1]!==T.water){vis[j-1]=1;stk[sp++]=j-1;}
+            if(jx<W-3&&!vis[j+1]&&!seen2[j+1]&&!blk[j+1]&&ter[j+1]!==T.water){vis[j+1]=1;stk[sp++]=j+1;}
+            if(jy>2&&!vis[j-W]&&!seen2[j-W]&&!blk[j-W]&&ter[j-W]!==T.water){vis[j-W]=1;stk[sp++]=j-W;}
+            if(jy<H-3&&!vis[j+W]&&!seen2[j+W]&&!blk[j+W]&&ter[j+W]!==T.water){vis[j+W]=1;stk[sp++]=j+W;}
+          }
+          if(size>=25){if(carveTo((sx/size)|0,(sy/size)|0)){ck++;pocketCarved++;}}
+        }
+        if(!ck)break;
+      }
+      IB.POCKETS_CARVED=pocketCarved;
+    })();
     IB.AUDIT={reach,carved};
   })();
 /* ================= 24.5 ДОБИВКА ДО 8500 БУДІВЕЛЬ ================= */
@@ -1663,6 +1739,29 @@ IB.buildWorld=function(){
     }
     IB.FILL_N=blds.length;
   })();
+/* ================= 24.7 ФРОНТ ЛОКАЦІЙ (батч 40 «ВИДНІСТЬ») =================
+   Фінальний прохід: будівлі, що все ж підійшли впритул до локації (infill
+   і добивка), зносяться; перед пд. фасадом моститься бруківка — домінанта
+   стоїть «на передньому плані» (запит гравця), а не в полі/за панельками. */
+  let lmSweep=0;
+  for(let bi3=blds.length-1;bi3>=0;bi3--){
+    const b=blds[bi3];
+    for(const l of lms){
+      if(l.key==='mm13')continue;
+      if(b.x+b.wT>l.x-2&&b.x<l.x+l.wT+2&&b.y+b.dT>l.y-2&&b.y<l.y+l.dT+4){blds.splice(bi3,1);lmSweep++;break;}
+    }
+  }
+  for(const l of lms){
+    if(l.key==='mm13')continue;
+    for(let xx=l.x-2;xx<=l.x+l.wT+1;xx++)for(let yy=l.y+l.dT;yy<=l.y+l.dT+3;yy++){
+      if(!inb(xx,yy))continue;
+      const i=idx(xx,yy);
+      if(ter[i]===T.water||ter[i]===T.road||blk[i]===3)continue;
+      if(blk[i]===1)blk[i]=0;
+      ter[i]=T.pave;vrn[i]=0;
+    }
+  }
+  IB.LM_SWEEP=lmSweep;
 /* ================= 25. МІНІКАРТА ================= */
   const mm=IB.mk(W,H);const g=mm.g;
   const MC={[T.grass]:'#1c3a1e',[T.park]:'#225028',[T.field]:'#3e4422',[T.sidewalk]:'#3a3f4a',[T.pave]:'#40444e',[T.cobble]:'#3a3830',
@@ -1749,8 +1848,8 @@ IB.MSTATIONS=[
   {x:1396,y:1291,n:'ПОЛІТЕХНІЧНИЙ ІНСТИТУТ',line:1},
   {x:1544,y:1324,n:'ВОКАЗАЛЬНА',line:1},
   {x:1646,y:1404,n:'УНІВЕРСИТЕТ',line:1},
-  {x:1722,y:1407,n:'ТЕАТРАЛЬНА',line:1},
-  {x:1744,y:1382,n:'ХРЕЩАТИК',line:1},
+  {x:1683,y:1385,n:'ТЕАТРАЛЬНА',line:1},       /* батч 40: біля Оперного, подалі від Майдану */
+  {x:1707,y:1379,n:'ХРЕЩАТИК',line:1},         /* батч 40: свій вхід на Хрещатику (був 1744,1382 — впритул до Майдану) */
   {x:1833,y:1404,n:'АРСЕНАЛЬНА',line:1},
   {x:1884,y:1445,n:'ДНІПРО',line:1},
   {x:2047,y:1644,n:'ГІДРОПАРК',line:1},
@@ -1765,8 +1864,8 @@ IB.MSTATIONS=[
   {x:1628,y:1141,n:'ТАРАСА ШЕВЧЕНКА',line:2},
   {x:1697,y:1186,n:'КОНТРАКТОВА ПЛОЩА',line:2},
   {x:1715,y:1246,n:'ПОШТОВА ПЛОЩА',line:2},
-  {x:1746,y:1380,n:'МАЙДАН НЕЗАЛЕЖНОСТІ',line:2},
-  {x:1737,y:1445,n:'ПЛОЩА УКРАЇНСЬКИХ ГЕРОЇВ',line:2},
+  {x:1752,y:1396,n:'МАЙДАН НЕЗАЛЕЖНОСТІ',line:2},   /* батч 40: вхід на площі, за 16 тайлів від Монумента */
+  {x:1726,y:1449,n:'ПЛОЩА УКРАЇНСЬКИХ ГЕРОЇВ',line:2},   /* батч 40: у спортивному парку біля стадіону */
   {x:1621,y:1466,n:'ОЛІМПІЙСЬКА',line:2},
   {x:1649,y:1585,n:'ПАЛАЦ «УКРАЇНА»',line:2},
   {x:1656,y:1683,n:'ЛИБІДСЬКА',line:2},
@@ -1779,8 +1878,8 @@ IB.MSTATIONS=[
   {x:1198,y:998,n:'СИРЕЦЬ',line:3},
   {x:1345,y:1098,n:'ДОРОГОЖИЧІ',line:3},
   {x:1463,y:1163,n:'ЛУК\'ЯНІВСЬКА',line:3},
-  {x:1701,y:1393,n:'ЗОЛОТІ ВОРОТА',line:3},
-  {x:1746,y:1449,n:'ПАЛАЦ СПОРТУ',line:3},
+  {x:1698,y:1408,n:'ЗОЛОТІ ВОРОТА',line:3},     /* батч 40: вхід НА ПЛОЩІ перед воротами (був тильно-в-одному тайлі з пам'яткою) */
+  {x:1758,y:1458,n:'ПАЛАЦ СПОРТУ',line:3},      /* батч 40: свій вхід східніше палацу */
   {x:1837,y:1488,n:'КЛОВСЬКА',line:3},
   {x:1931,y:1540,n:'ПЕЧЕРСЬКА',line:3},
   {x:1942,y:1666,n:'ЗВІРИНЕЦЬКА',line:3},
@@ -2303,16 +2402,11 @@ IB.buildInterior=function(bi,floor){
     }
     fillRoom(r,rt);
   }
-  /* ---- зомбі поверху (спавн при вході; зачистка = смерть усіх) ---- */
-  const ndanger=Math.min(4,1+floor+((IB.ZONES[b.zone]||{}).d>=4?1:0));
+  /* ---- батч 40 «ПОРОЖНІ БУДИНКИ» (запит гравця: «коли захожу в дім — там є
+     люди, не став їх туди; з тобою може забігти в будівлю тільки той, кого ти
+     рятуєш»): всередині будинків НІКОГО НЕМА. Будинок = укриття: перечекати,
+     полкуватись, відпочити. Заражені лишаються тільки на вулицях. ---- */
   const zdefs=[];
-  const types=['walker','crawler','runner'];
-  for(let zi=0;zi<ndanger;zi++){
-    const zx=x0+1+((hsh(bi,zi+floor*3,151)*(W-4))|0);
-    const zy=y0+1+((hsh(zi,bi+floor,152)*(H-4))|0);
-    const tt=types[(hsh(zi,bi,153)*3)|0];
-    zdefs.push({x:IB.clamp(zx,x0+1,x1-1),y:IB.clamp(zy,y0+1,y1-1),t:tt,dead:false});
-  }
   /* лампа освітлення в центрі (gfx light holes) */
   prop('lamp_m',((x0+x1)/2)|0,((y0+y1)/2)|0,{s:0});
   /* блокування від пропсів (стіни/меблі з s) */
